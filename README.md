@@ -13,13 +13,13 @@ docker-compose.yml   Local PostgreSQL
 
 ## Machine setup (macOS, Apple Silicon) — all free, no Android Studio
 
-| Tool | Install | Used for |
-|---|---|---|
-| Node 24 + pnpm 10 | nvm / corepack | everything |
-| Docker Desktop | already installed | local PostgreSQL |
-| Xcode + iOS Simulator runtime | App Store, then `xcodebuild -downloadPlatform iOS` | iOS Simulator builds |
-| OpenJDK 17 | `brew install openjdk@17` | Android (Gradle) builds |
-| Android SDK command-line tools | `brew install --cask android-commandlinetools` | `sdkmanager` / `avdmanager` |
+| Tool                           | Install                                            | Used for                    |
+| ------------------------------ | -------------------------------------------------- | --------------------------- |
+| Node 24 + pnpm 10              | nvm / corepack                                     | everything                  |
+| Docker Desktop                 | already installed                                  | local PostgreSQL            |
+| Xcode + iOS Simulator runtime  | App Store, then `xcodebuild -downloadPlatform iOS` | iOS Simulator builds        |
+| OpenJDK 17                     | `brew install openjdk@17`                          | Android (Gradle) builds     |
+| Android SDK command-line tools | `brew install --cask android-commandlinetools`     | `sdkmanager` / `avdmanager` |
 
 Android SDK packages live in `~/Library/Android/sdk` (where Expo CLI looks by default):
 
@@ -68,11 +68,11 @@ After the first native build, day-to-day you only need `pnpm mobile` (Metro) —
 
 ## Everyday commands
 
-| Command | |
-|---|---|
-| `pnpm lint` / `pnpm typecheck` / `pnpm test` | checks across all workspaces |
-| `pnpm db:studio` | browse the database |
-| `pnpm doctor` | `expo-doctor` |
+| Command                                          |                                                    |
+| ------------------------------------------------ | -------------------------------------------------- |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test`     | checks across all workspaces                       |
+| `pnpm db:studio`                                 | browse the database                                |
+| `pnpm doctor`                                    | `expo-doctor`                                      |
 | `cd apps/api && pnpm db:migrate --name <change>` | new migration after editing `prisma/schema.prisma` |
 
 The app finds the API automatically in development (same host that serves Metro, port 4000). Override with `EXPO_PUBLIC_API_URL` in `apps/mobile/.env.local`.

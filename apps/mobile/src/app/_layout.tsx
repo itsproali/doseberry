@@ -27,7 +27,10 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="pet/[petId]" options={{ title: 'Pet' }} />
         {/* Notification taps deep-link here (PRD §9). */}
-        <Stack.Screen name="dose/[occurrenceId]" options={{ title: 'Dose', presentation: 'modal' }} />
+        <Stack.Screen
+          name="dose/[occurrenceId]"
+          options={{ title: 'Dose', presentation: 'modal' }}
+        />
       </Stack.Protected>
     </Stack>
   );

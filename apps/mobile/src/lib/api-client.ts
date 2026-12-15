@@ -1,6 +1,8 @@
 import { config } from '@/lib/config';
 
-export type ApiErrorBody = { error: { code: string; message: string; details?: unknown; requestId?: string } };
+export type ApiErrorBody = {
+  error: { code: string; message: string; details?: unknown; requestId?: string };
+};
 
 export class ApiError extends Error {
   constructor(
@@ -40,7 +42,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (!response.ok) {
     const err = (data as ApiErrorBody | undefined)?.error;
-    throw new ApiError(response.status, err?.code ?? 'HTTP_ERROR', err?.message ?? response.statusText, err?.details);
+    throw new ApiError(
+      response.status,
+      err?.code ?? 'HTTP_ERROR',
+      err?.message ?? response.statusText,
+      err?.details,
+    );
   }
   return data as T;
 }

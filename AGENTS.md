@@ -1,10 +1,10 @@
 Doseberry is a pet medication reminder (see `pet-medication-reminder-mvp-prd.md`). It is a pnpm-workspace monorepo:
 
-| Path | What |
-|---|---|
-| `apps/mobile` | Expo/React Native app (Expo Router, TypeScript). Prioritize mobile-first patterns, performance, and cross-platform compatibility. |
-| `apps/api` | Node.js + Express 5 + TypeScript API, PostgreSQL via Prisma 7. Modular monolith: one folder per feature in `src/modules/`. |
-| `packages/shared` | Domain constants and zod schemas used by both apps. Ships TypeScript source; no React Native or Node-only APIs. |
+| Path              | What                                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/mobile`     | Expo/React Native app (Expo Router, TypeScript). Prioritize mobile-first patterns, performance, and cross-platform compatibility. |
+| `apps/api`        | Node.js + Express 5 + TypeScript API, PostgreSQL via Prisma 7. Modular monolith: one folder per feature in `src/modules/`.        |
+| `packages/shared` | Domain constants and zod schemas used by both apps. Ships TypeScript source; no React Native or Node-only APIs.                   |
 
 ## Expo has changed — do not trust your training data
 
@@ -31,6 +31,7 @@ pnpm ios            # build + run the dev build on the iOS Simulator
 pnpm lint           # lint all workspaces
 pnpm typecheck      # typecheck all workspaces
 pnpm test           # run all tests
+pnpm format         # Prettier (format:check in CI)
 pnpm doctor         # expo-doctor
 ```
 
@@ -49,7 +50,7 @@ pnpm db:generate    # regenerate the Prisma client
 pnpm test           # vitest
 ```
 
-Run lint, typecheck and tests before declaring any task done.
+Run `pnpm format`, `pnpm lint`, `pnpm typecheck` and `pnpm test` before declaring any task done. CI (`.github/workflows/ci.yml`) runs the same checks on every PR.
 
 ## Navigation & Routing
 
@@ -64,6 +65,19 @@ Run lint, typecheck and tests before declaring any task done.
 - Every read/write checks household membership and role. Errors use `AppError` (`src/lib/errors.ts`) with a stable `code`.
 - Retry-prone writes (dose events) require an `Idempotency-Key` header backed by a DB unique constraint.
 - Store event instants in UTC; store recurring schedules as local wall time + IANA timezone.
+
+## Code style and conventions
+
+- TypeScript `strict` everywhere. No `any`; prefer `unknown` + zod parsing at boundaries (HTTP bodies, env, storage, API responses).
+- Formatting is Prettier's job (`.prettierrc.json`); don't hand-format. ESLint: `eslint-config-expo` for mobile, `typescript-eslint` for API/shared (root `eslint.config.mjs`).
+- File names are `kebab-case` (`session-provider.tsx`, `auth.service.ts`). Components `PascalCase`, hooks `useCamelCase`, constants `UPPER_SNAKE_CASE`.
+- Use `import type` for type-only imports. Mobile imports use the `@/` alias for `src/`.
+- Validation schemas and enums that both apps need go in `packages/shared`; never duplicate them.
+- Mobile: one folder per feature in `src/features/<feature>/` (hooks, API calls, components for that feature). Screens in `src/app` stay thin and compose features. Shared UI goes in `src/components`.
+- API module layout: `src/modules/<feature>/<feature>.routes.ts` (HTTP only), `<feature>.service.ts` (business rules), plus helpers. Services receive dependencies (prisma, env) as arguments so they can be tested.
+- Tests: API tests live in `apps/api/test/`, run against a real Postgres test database, and cover the PRD acceptance criteria they touch.
+- Never log secrets, tokens, passwords, or PRD-sensitive data (pet names, medication details, notes, emails).
+- Git: branch per feature (`feat/…`, `fix/…`, `chore/…`), small focused commits with imperative subjects, no direct commits to `main`.
 
 ## Building with EAS
 
