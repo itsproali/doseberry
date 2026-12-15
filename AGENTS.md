@@ -77,7 +77,7 @@ Run `pnpm format`, `pnpm lint`, `pnpm typecheck` and `pnpm test` before declarin
 - API module layout: `src/modules/<feature>/<feature>.routes.ts` (HTTP only), `<feature>.service.ts` (business rules), plus helpers. Services receive dependencies (prisma, env) as arguments so they can be tested.
 - Tests: API tests live in `apps/api/test/`, run against a real Postgres test database, and cover the PRD acceptance criteria they touch.
 - Never log secrets, tokens, passwords, or PRD-sensitive data (pet names, medication details, notes, emails).
-- Git: branch per feature (`feat/…`, `fix/…`, `chore/…`), small focused commits with imperative subjects, no direct commits to `main`.
+- Git: work directly on `main` unless the owner asks for a branch. Small focused commits with imperative subjects.
 
 ## Building with EAS
 

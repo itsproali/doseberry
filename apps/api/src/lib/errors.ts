@@ -40,6 +40,15 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     return;
   }
 
+  // Errors raised by Express/body-parser for bad client input (e.g. malformed JSON, body too large).
+  const status = typeof err?.status === 'number' ? err.status : undefined;
+  if (status && status >= 400 && status < 500) {
+    res.status(status).json({
+      error: { code: 'BAD_REQUEST', message: 'Request could not be processed', requestId },
+    });
+    return;
+  }
+
   req.log.error({ err }, 'Unhandled error');
   res.status(500).json({ error: { code: 'INTERNAL', message: 'Something went wrong', requestId } });
 };

@@ -13,7 +13,10 @@ export function Screen({ title, subtitle, children }: ScreenProps) {
   return (
     <ThemedView style={styles.fill}>
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.fill}>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive">
           <ThemedText type="subtitle">{title}</ThemedText>
           {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
           {children}

@@ -1,15 +1,16 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
-import { createApp } from '../src/app';
+import { createTestContext } from './helpers';
 
-const app = createApp({ env: { NODE_ENV: 'test', CORS_ORIGINS: [] } });
+const { app, prisma } = createTestContext();
+afterAll(() => prisma.$disconnect());
 
 describe('GET /v1/health', () => {
-  it('responds ok without a database', async () => {
+  it('reports the database as reachable', async () => {
     const res = await request(app).get('/v1/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok', database: 'skipped' });
+    expect(res.body).toEqual({ status: 'ok', database: 'ok' });
     expect(res.headers['x-request-id']).toBeTruthy();
   });
 
@@ -17,5 +18,14 @@ describe('GET /v1/health', () => {
     const res = await request(app).get('/v1/nope');
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('rejects malformed JSON with 400', async () => {
+    const res = await request(app)
+      .post('/v1/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{not json');
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_REQUEST');
   });
 });

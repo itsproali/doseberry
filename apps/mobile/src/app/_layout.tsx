@@ -1,21 +1,32 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
+
+// Keep the native splash screen up until the stored session has been checked.
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <SessionProvider>
+        <SplashScreenController />
         <RootNavigator />
       </SessionProvider>
     </ThemeProvider>
   );
 }
 
+function SplashScreenController() {
+  const { status } = useSession();
+  if (status !== 'loading') SplashScreen.hide();
+  return null;
+}
+
 function RootNavigator() {
-  const { isSignedIn } = useSession();
+  const { status } = useSession();
+  const isSignedIn = status === 'signedIn';
 
   return (
     <Stack>

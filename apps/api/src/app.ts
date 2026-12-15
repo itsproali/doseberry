@@ -8,11 +8,15 @@ import { pinoHttp } from 'pino-http';
 import type { Env } from './config/env';
 import type { PrismaClient } from './db/prisma';
 import { errorHandler, notFoundHandler } from './lib/errors';
+import { authRouter } from './modules/auth/auth.routes';
+import { createAuthService } from './modules/auth/auth.service';
+import { requireAuth } from './modules/auth/require-auth';
 import { healthRouter } from './modules/health/health.routes';
+import { usersRouter } from './modules/users/users.routes';
 
 export type AppDeps = {
-  env: Pick<Env, 'NODE_ENV' | 'CORS_ORIGINS'>;
-  prisma?: PrismaClient;
+  env: Omit<Env, 'PORT' | 'DATABASE_URL'>;
+  prisma: PrismaClient;
 };
 
 /**
@@ -39,10 +43,14 @@ export function createApp({ env, prisma }: AppDeps): Express {
   app.use(cors({ origin: env.CORS_ORIGINS }));
   app.use(express.json({ limit: '100kb' }));
 
+  const authService = createAuthService({ prisma, env });
+  const authenticated = requireAuth({ prisma, env });
+
   const v1 = express.Router();
   v1.use(healthRouter(prisma));
-  // Mount feature modules here as they are built:
-  // v1.use('/auth', authRouter(deps)); v1.use('/pets', petsRouter(deps)); ...
+  v1.use('/auth', authRouter({ authService, env }));
+  v1.use(usersRouter({ prisma, requireAuth: authenticated }));
+  // Mount feature modules here as they are built: v1.use('/pets', petsRouter(...)); ...
   app.use('/v1', v1);
 
   app.use(notFoundHandler);
