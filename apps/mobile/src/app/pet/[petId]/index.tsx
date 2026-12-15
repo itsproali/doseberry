@@ -14,7 +14,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useActiveHousehold } from '@/features/households/active-household';
-import { formatDateOnly } from '@/features/pets/format';
+import { formatDateOnly } from '@/lib/format-date';
 import { PetAvatar } from '@/features/pets/pet-avatar';
 import { useArchivePet, usePet } from '@/features/pets/pets-api';
 import { useTheme } from '@/hooks/use-theme';

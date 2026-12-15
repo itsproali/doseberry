@@ -1,13 +1,12 @@
 import { createPetSchema, type Species } from '@doseberry/shared';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { Icon } from '@/components/icon';
+import { FormError } from '@/components/form-error';
 import { TextField } from '@/components/text-field';
-import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { BirthDateField } from '@/features/pets/birth-date-field';
 import { SpeciesPicker } from '@/features/pets/species-picker';
 import { useTheme } from '@/hooks/use-theme';
@@ -123,16 +122,7 @@ export function PetForm({ initial, submitLabel, onSubmit }: PetFormProps) {
           style={styles.notes}
         />
 
-        {formError ? (
-          <View
-            style={[styles.formError, { backgroundColor: theme.dangerSoft }]}
-            accessibilityRole="alert">
-            <Icon name="alert" size={18} color="danger" />
-            <ThemedText type="label" themeColor="danger" style={styles.fill}>
-              {formError}
-            </ThemedText>
-          </View>
-        ) : null}
+        {formError ? <FormError message={formError} /> : null}
 
         <Button title={submitLabel} onPress={submit} loading={submitting} style={styles.submit} />
       </ScrollView>
@@ -144,12 +134,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { gap: Spacing.four - 4, padding: Spacing.four - 4 },
   notes: { minHeight: 96, textAlignVertical: 'top' },
-  formError: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    padding: Spacing.three - 4,
-    borderRadius: Radius.md,
-  },
   submit: { marginTop: Spacing.two },
 });

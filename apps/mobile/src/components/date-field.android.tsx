@@ -2,22 +2,36 @@ import { DatePickerDialog, Host } from '@expo/ui/jetpack-compose';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import type { DateFieldProps } from '@/components/date-field.types';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { BirthDateFieldProps } from '@/features/pets/birth-date-field.types';
-import { formatDateOnly } from '@/features/pets/format';
+import { formatDateOnly } from '@/lib/format-date';
+
+/** "YYYY-MM-DD" → the picker's UTC-midnight instant. */
+const toPickerDate = (value: string) => new Date(`${value}T00:00:00.000Z`);
 
 /** Android: a field that opens the Material 3 date picker dialog. */
-export function BirthDateField({ value, onChange, error }: BirthDateFieldProps) {
+export function DateField({
+  label,
+  value,
+  onChange,
+  icon = 'today',
+  error,
+  hint,
+  placeholder = 'Choose a date',
+  clearable,
+  min,
+  max,
+}: DateFieldProps) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 
   return (
     <View style={styles.container}>
       <ThemedText type="label" themeColor="textSecondary">
-        Birth date (optional)
+        {label}
       </ThemedText>
       <View
         style={[
@@ -26,20 +40,20 @@ export function BirthDateField({ value, onChange, error }: BirthDateFieldProps) 
         ]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={value ? `Birth date, ${formatDateOnly(value)}` : 'Choose birth date'}
-          accessibilityHint={error}
+          accessibilityLabel={value ? `${label}, ${formatDateOnly(value)}` : `${label}, not set`}
+          accessibilityHint={error ?? hint}
           onPress={() => setOpen(true)}
           android_ripple={{ color: theme.surfaceSelected }}
           style={styles.press}>
-          <Icon name="cake" size={20} color={value ? 'primary' : 'textTertiary'} />
+          <Icon name={icon} size={20} color={value ? 'primary' : 'textTertiary'} />
           <ThemedText style={styles.text} themeColor={value ? 'text' : 'textTertiary'}>
-            {value ? formatDateOnly(value) : 'Choose a date'}
+            {value ? formatDateOnly(value) : placeholder}
           </ThemedText>
         </Pressable>
-        {value ? (
+        {clearable && value ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Clear birth date"
+            accessibilityLabel={`Clear ${label.toLowerCase()}`}
             hitSlop={8}
             onPress={() => onChange(null)}
             style={styles.clear}>
@@ -51,13 +65,20 @@ export function BirthDateField({ value, onChange, error }: BirthDateFieldProps) 
         <ThemedText type="caption" themeColor="danger">
           {error}
         </ThemedText>
+      ) : hint ? (
+        <ThemedText type="caption" themeColor="textTertiary">
+          {hint}
+        </ThemedText>
       ) : null}
 
       {open ? (
         <Host>
           <DatePickerDialog
             initialDate={value ? `${value}T00:00:00.000Z` : null}
-            selectableDates={{ end: new Date() }}
+            selectableDates={{
+              start: min ? toPickerDate(min) : undefined,
+              end: max ? toPickerDate(max) : undefined,
+            }}
             confirmButtonLabel="Done"
             dismissButtonLabel="Cancel"
             color={theme.primary}
