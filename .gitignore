@@ -38,6 +38,12 @@ yarn-error.*
 
 example
 
-# generated native folders
-/ios
-/android
+# generated native folders (Continuous Native Generation)
+apps/mobile/ios
+apps/mobile/android
+
+# API
+apps/api/src/generated/
+apps/api/dist/
+.env
+!.env.example

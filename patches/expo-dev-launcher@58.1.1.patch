@@ -1,0 +1,22 @@
+diff --git a/ios/SwiftUI/Navigation/DevLauncherToolbar.swift b/ios/SwiftUI/Navigation/DevLauncherToolbar.swift
+index 23e857f2f23489abee417c94a90c52288860e9bb..a77a25cbbe2991d3bdaf945322fdd8c4a5abe42f 100644
+--- a/ios/SwiftUI/Navigation/DevLauncherToolbar.swift
++++ b/ios/SwiftUI/Navigation/DevLauncherToolbar.swift
+@@ -16,15 +16,9 @@ extension View {
+ extension ToolbarContent {
+   @ToolbarContentBuilder
+   func verticalBarPreferred() -> some ToolbarContent {
+-#if os(iOS) && compiler(>=6.4)
+-    if #available(iOS 27.1, *) {
+-      axisBehavior(.verticalPreferred)
+-    } else {
+-      self
+-    }
+-#else
++    // Patched: axisBehavior needs the iOS 27.1 SDK, but Xcode 27.0 passes the compiler(>=6.4) check without it.
++    // Remove this patch once Xcode is 27.1+.
+     self
+-#endif
+   }
+ 
+   @ToolbarContentBuilder
