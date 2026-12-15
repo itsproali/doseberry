@@ -5,7 +5,8 @@ run and checked on the Android emulator. iOS gets its own pass at the end (M13),
 is left out until then. Native code must still compile for iOS — don't break it, just don't tune it.
 
 Each milestone ships as working API + mobile UI + tests, then gets ticked off here.
-Email stays off (`EMAIL_PROVIDER=disabled`) until Resend is switched on in M12.
+Email stays off (`EMAIL_PROVIDER=disabled`) until Resend is switched on in M12. Analytics and crash
+reporting stay off until their keys are set.
 
 Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
@@ -93,17 +94,35 @@ Calm, clean, futuristic: Night/Paper grounds, berry accent, large type, dark mod
 - [x] `GET /sync/changes?householdId&cursor=` polled every minute and on foreground; reset when the cursor is missing or the change set is large
 - Not yet: membership changes don't appear in sync (a removed caregiver finds out on the next 404)
 
-## M11 — Account, privacy, analytics `[ ]` ← next
+## M11 — Account, privacy, analytics `[x]`
 
-- [ ] Account deletion request (`DELETE /me`) and core data export
-- [ ] PostHog with an event allowlist (no names, notes, emails, medication details)
-- [ ] Crash reporting
-- [ ] Settings screen: notifications, lock-screen privacy, sign out, delete account
+- [x] `DELETE /me` (password again, rate-limited): deletes owned households with everything in them, leaves the rest (doses logged there stay, shown as "Deleted account"), ends every session, wipes email and password; the phone then wipes its cache, queue and reminders
+- [x] `GET /me/export`: account + every household's pets, medications, schedules, dose events (archived too, other members not named) → JSON file via the share sheet
+- [x] PostHog over its capture API (no SDK, no autocapture) with a shared event allowlist (`packages/shared/src/analytics.ts`): enum/boolean/count properties only, unknown events or keys dropped; pseudonymous account id, no GeoIP. Off until `EXPO_PUBLIC_POSTHOG_KEY` is set
+- [x] Sentry crash reporting, release builds only: no breadcrumbs, screenshots, request data or PII. Off until `EXPO_PUBLIC_SENTRY_DSN` is set
+- [x] Settings screen (Household → Settings): email status, reminders, "Share usage data" switch (analytics + crashes), export, sign out, delete account
+- Not yet: Sentry config plugin + source-map upload (needs `SENTRY_AUTH_TOKEN`; with EAS in M13)
 
-## M12 — Email via Resend `[ ]`
+## M12 — Email via Resend `[~]` ← waiting on the Resend API key
 
-- [ ] Turn on Resend (`EMAIL_PROVIDER=resend`), verified sending domain
-- [ ] Email verification, password reset, caregiver invite emails
+- [x] Email verification and password reset with 6-digit codes (HMAC-stored, 30/15 min, 5 tries, 1 a minute); reset signs out every device. Codes, not links, so no website is needed
+- [x] Caregiver invite emails (Household → Email); link to `APP_WEB_URL/invite#<token>` once the website is up, `doseberry://` until then
+- [x] Screens: Verify email, Forgot password; email features hidden while the server has no provider
+- [ ] Verify the sending domain in Resend (e.g. `mail.mdali.dev`: SPF, DKIM, DMARC records)
+- [ ] Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` on the API; check each email in Gmail and Outlook
+
+## M12.5 — Website essentials `[ ]` (doseberry.mdali.dev; needed before M13)
+
+The website lives in the monorepo as `apps/web`. It is a framework with static pages, so the blog and
+admin in M16 can be added to it later.
+
+- [ ] Simple, modern landing page: hero, three features, screenshots, Play Store badge / "Join the alpha"
+- [ ] Legal pages: Privacy policy, Terms of service, Account & data deletion (Play Console needs the privacy and deletion URLs)
+- [ ] Support/contact page and FAQ
+- [ ] `/invite` page: reads the token from the `#fragment`, opens `doseberry://invite/<token>`, falls back to install/paste instructions
+- [ ] `/.well-known/assetlinks.json` + Android App Links for `https://doseberry.mdali.dev/invite`; set `APP_WEB_URL` on the API
+- [ ] SEO basics: titles/descriptions, Open Graph + Twitter cards, `sitemap.xml`, `robots.txt`, canonical URLs, structured data (`MobileApplication`, `Organization`)
+- [ ] Hosting (Cloudflare Pages or Vercel) with a CNAME on `mdali.dev`; privacy-friendly page analytics
 
 ## M13 — Android alpha release `[ ]`
 
@@ -116,3 +135,21 @@ Calm, clean, futuristic: Night/Paper grounds, berry accent, large type, dark mod
 - [ ] Liquid Glass tab bar and sheets, Icon Composer icon check, SF Symbols review
 - [ ] Notification behaviour and permission flow on iOS
 - [ ] TestFlight build
+
+## M15 — App Store Optimization (ASO) `[ ]`
+
+- [ ] Keyword research for Play Store and App Store (pet medication reminder, dog/cat pill tracker, vet meds…)
+- [ ] Store listing: title, short and full description (Play), subtitle, keywords and promotional text (App Store)
+- [ ] Screenshots (phone + tablet) with captions, feature graphic, optional promo video
+- [ ] Localised listings for the first launch markets
+- [ ] In-app review prompt after a run of logged doses (`expo-store-review`), never after a missed one
+- [ ] Track installs, conversion and ratings, and A/B test listings (Play store listing experiments, App Store product page optimization)
+
+## M16 — Website growth: blog, SEO pages, admin `[ ]`
+
+- [ ] Blog with MDX posts, categories, RSS, author pages; posts in the sitemap
+- [ ] SEO landing pages: per species/use case ("dog medication reminder", "cat insulin schedule", "shared pet care"), comparison and how-to guides. Care guides only, no dosing advice
+- [ ] Changelog / "What's new" page
+- [ ] Admin (`/admin`, behind an admin role in the API): write and publish posts, user and household counts (no pet or medication details), handle deletion/support requests, feature flags
+- [ ] Newsletter / waitlist signup via Resend audiences
+- [ ] Core Web Vitals and Search Console checks
