@@ -149,8 +149,9 @@ model Medication {
   /// Veterinarian-provided instructions, entered by the user. Never generated.
   instructions String
   notes        String?
-  startAt      DateTime  @db.Timestamptz(3)
-  endAt        DateTime? @db.Timestamptz(3)
+  /// Calendar dates from the vet's instructions.
+  startDate    DateTime  @db.Date
+  endDate      DateTime? @db.Date
   archivedAt   DateTime? @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
@@ -180,14 +181,20 @@ model MedicationSchedule {
   startDate      DateTime       @db.Date
   endDate        DateTime?      @db.Date
   active         Boolean        @default(true)
-  version        Int            @default(1)
+  /// Edits never change a schedule in place: they save version + 1 and retire this row,
+  /// so past dose events keep pointing at the times they were due (PRD §8).
+  version              Int       @default(1)
+  supersedesScheduleId String?   @unique @db.Uuid
+  deactivatedAt        DateTime? @db.Timestamptz(3)
   createdAt      DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
 
-  household   Household        @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  medication  Medication       @relation(fields: [householdId, medicationId], references: [householdId, id])
-  occurrences DoseOccurrence[]
-  doseEvents  DoseEvent[]
+  household    Household           @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  medication   Medication          @relation(fields: [householdId, medicationId], references: [householdId, id])
+  supersedes   MedicationSchedule? @relation("ScheduleVersion", fields: [supersedesScheduleId], references: [id])
+  supersededBy MedicationSchedule? @relation("ScheduleVersion")
+  occurrences  DoseOccurrence[]
+  doseEvents   DoseEvent[]
 
   @@index([medicationId, active])
 }

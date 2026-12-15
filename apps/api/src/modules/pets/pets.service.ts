@@ -3,12 +3,9 @@ import { z } from 'zod';
 
 import type { PrismaClient } from '../../db/prisma';
 import type { Pet as PetRow } from '../../generated/prisma/client';
+import { fromDateOnly, toDateOnly } from '../../lib/dates';
 import { AppError } from '../../lib/errors';
 import { notFound, requireMembership } from '../households/access';
-
-/** "YYYY-MM-DD" ↔ a UTC-midnight Date for Postgres `date` columns. */
-const toDateOnly = (value: string) => new Date(`${value}T00:00:00.000Z`);
-const fromDateOnly = (value: Date) => value.toISOString().slice(0, 10);
 
 const listQuerySchema = z.object({
   includeArchived: z

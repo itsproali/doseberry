@@ -38,3 +38,24 @@ export async function requireMembership(
   return { role: member.role };
 }
 
+/**
+ * Membership check for a row the caller asked for by id. A non-member gets the same 404 as
+ * for a missing row (`hidden`), so ids from other households reveal nothing (PRD §11).
+ * Owner-only failures stay 403: the caller can already see the row.
+ */
+export async function requireAccessTo(
+  prisma: PrismaClient,
+  userId: string,
+  householdId: string,
+  hidden: () => AppError,
+  options: { owner?: boolean } = {},
+): Promise<{ role: HouseholdRole }> {
+  try {
+    return await requireMembership(prisma, userId, householdId, {
+      role: options.owner ? 'OWNER' : undefined,
+    });
+  } catch (err) {
+    if (err instanceof AppError && err.status === 404) throw hidden();
+    throw err;
+  }
+}
