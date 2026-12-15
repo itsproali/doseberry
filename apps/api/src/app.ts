@@ -14,6 +14,8 @@ import { requireAuth } from './modules/auth/require-auth';
 import { healthRouter } from './modules/health/health.routes';
 import { householdsRouter } from './modules/households/households.routes';
 import { createHouseholdsService } from './modules/households/households.service';
+import { petsRouter } from './modules/pets/pets.routes';
+import { createPetsService } from './modules/pets/pets.service';
 import { usersRouter } from './modules/users/users.routes';
 
 export type AppDeps = {
@@ -59,6 +61,7 @@ export function createApp({ env, prisma }: AppDeps): Express {
       requireAuth: authenticated,
     }),
   );
+  v1.use(petsRouter({ petsService: createPetsService({ prisma }), requireAuth: authenticated }));
   app.use('/v1', v1);
 
   app.use(notFoundHandler);

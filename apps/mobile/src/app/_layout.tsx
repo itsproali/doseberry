@@ -73,7 +73,12 @@ function RootNavigator() {
 
         <Stack.Protected guard={isSignedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="pet/[petId]" options={{ title: 'Pet' }} />
+          <Stack.Screen name="pet/[petId]/index" options={{ title: '' }} />
+          <Stack.Screen name="pet/new" options={{ title: 'Add a pet', presentation: 'modal' }} />
+          <Stack.Screen
+            name="pet/[petId]/edit"
+            options={{ title: 'Edit pet', presentation: 'modal' }}
+          />
           {/* Notification taps deep-link here (PRD §9). */}
           <Stack.Screen
             name="dose/[occurrenceId]"

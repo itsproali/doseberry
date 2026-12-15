@@ -1,20 +1,12 @@
 import { z } from 'zod';
 
-import { DOSE_STATUSES, RECURRENCE_KINDS, SPECIES } from './domain';
+import { DOSE_STATUSES, RECURRENCE_KINDS } from './domain';
 
 /** Local wall-clock time, 24h "HH:mm". Recurrence is never stored as fixed UTC (PRD §13). */
 export const localTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm (24h)');
 
 /** IANA timezone identifier such as "Asia/Dhaka". */
 export const timezoneSchema = z.string().min(1).max(64);
-
-export const createPetSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  species: z.enum(SPECIES),
-  birthDate: z.iso.date().optional(),
-  notes: z.string().max(2000).optional(),
-});
-export type CreatePetInput = z.infer<typeof createPetSchema>;
 
 export const createScheduleSchema = z.object({
   timezone: timezoneSchema,
