@@ -2,6 +2,7 @@ import type { CreateMedicationInput, Medication, UpdateMedicationInput } from '@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/session-provider';
+import { analytics } from '@/lib/telemetry/analytics';
 import { doseKeys } from '@/features/doses/doses-api';
 
 export const medicationKeys = {
@@ -52,7 +53,10 @@ export function useCreateMedication(petId: string) {
   return useMutation({
     mutationFn: (input: CreateMedicationInput) =>
       authRequest<Medication>(`/pets/${petId}/medications`, { method: 'POST', body: input }),
-    onSuccess: store,
+    onSuccess: (medication) => {
+      analytics.track('medication_created');
+      return store(medication);
+    },
   });
 }
 

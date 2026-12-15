@@ -51,6 +51,12 @@ const ICONS = {
   personRemove: { ios: 'person.badge.minus', android: 'person_remove' },
   sync: { ios: 'arrow.triangle.2.circlepath', android: 'sync' },
   swap: { ios: 'arrow.left.arrow.right', android: 'swap_horiz' },
+  settings: { ios: 'gearshape', android: 'settings' },
+  download: { ios: 'square.and.arrow.down', android: 'download' },
+  privacy: { ios: 'hand.raised', android: 'privacy_tip' },
+  verified: { ios: 'checkmark.seal.fill', android: 'verified' },
+  key: { ios: 'key', android: 'key' },
+  insights: { ios: 'chart.bar', android: 'insights' },
 } as const satisfies Record<string, { ios: SFSymbol; android: AndroidSymbol }>;
 
 export type IconName = keyof typeof ICONS;

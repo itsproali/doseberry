@@ -1,4 +1,9 @@
-import { AUTH_ERROR_CODES, type AuthResponse, type AuthUser } from '@doseberry/shared';
+import {
+  AUTH_ERROR_CODES,
+  type AuthResponse,
+  type AuthUser,
+  type ResetPasswordInput,
+} from '@doseberry/shared';
 import {
   createContext,
   use,
@@ -11,6 +16,8 @@ import {
 } from 'react';
 
 import { ApiError, apiRequest } from '@/lib/api-client';
+import { analytics } from '@/lib/telemetry/analytics';
+import { identifyTelemetry } from '@/lib/telemetry/telemetry';
 
 import * as authApi from './auth-api';
 import { clearStoredSession, readStoredSession, writeStoredSession } from './token-storage';
@@ -24,7 +31,11 @@ type Session = {
   user: AuthUser | null;
   signIn: (credentials: Credentials) => Promise<void>;
   signUp: (credentials: Credentials) => Promise<void>;
+  /** Sets a new password with an emailed code and signs in. */
+  resetPassword: (input: ResetPasswordInput) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Keeps the cached profile in step after a change such as verifying the email. */
+  updateUser: (user: AuthUser) => void;
   /** Calls the API as the signed-in user, refreshing the access token when needed. */
   authRequest: <T>(path: string, options?: Omit<RequestOptions, 'accessToken'>) => Promise<T>;
 };
@@ -48,6 +59,8 @@ function isRejectedSession(err: unknown): boolean {
 export function SessionProvider({ children }: PropsWithChildren) {
   const [status, setStatus] = useState<Status>('loading');
   const [user, setUser] = useState<AuthUser | null>(null);
+  // Pseudonymous id for analytics and crash reports; cleared when signed out.
+  useEffect(() => identifyTelemetry(user?.id ?? null), [user?.id]);
   const accessTokenRef = useRef<AccessToken | null>(null);
   const refreshInFlight = useRef<Promise<AccessToken> | null>(null);
 
@@ -57,6 +70,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       expiresAt: Date.parse(res.tokens.accessTokenExpiresAt),
     };
     await writeStoredSession({ refreshToken: res.tokens.refreshToken, user: res.user });
+    identifyTelemetry(res.user.id);
     setUser(res.user);
     setStatus('signedIn');
     return accessTokenRef.current;
@@ -151,6 +165,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
       },
       signUp: async (credentials) => {
         await applyAuthResponse(await authApi.register(credentials));
+        analytics.track('account_created');
+      },
+      resetPassword: async (input) => {
+        await applyAuthResponse(await authApi.resetPassword(input));
+      },
+      updateUser: (next) => {
+        setUser(next);
+        void readStoredSession().then((stored) => {
+          if (stored) void writeStoredSession({ ...stored, user: next });
+        });
       },
       signOut: async () => {
         const stored = await readStoredSession();

@@ -1,29 +1,43 @@
 import {
+  ACCOUNT_ERROR_CODES,
   AUTH_ERROR_CODES,
   type AuthResponse,
   type AuthUser,
+  forgotPasswordSchema,
   loginSchema,
+  RESET_CODE_TTL_MINUTES,
   refreshTokenSchema,
   registerSchema,
+  resetPasswordSchema,
+  VERIFY_CODE_TTL_MINUTES,
+  verifyEmailSchema,
 } from '@doseberry/shared';
 
 import type { Env } from '../../config/env';
 import type { PrismaClient } from '../../db/prisma';
 import { Prisma } from '../../generated/prisma/client';
+import { resetPasswordMessage, verifyEmailMessage } from '../../lib/email-templates';
 import { AppError } from '../../lib/errors';
+import type { Mailer } from '../../lib/mailer';
 import { createOwnedHousehold } from '../households/households.service';
+import { createEmailCodes, invalidCode } from './email-codes';
 import { hashPassword, verifyAgainstDummy, verifyPassword } from './password';
 import { generateRefreshToken, hashToken, signAccessToken } from './tokens';
 
 type AuthServiceDeps = {
   prisma: PrismaClient;
   env: Pick<Env, 'JWT_SECRET' | 'ACCESS_TOKEN_TTL_SECONDS' | 'REFRESH_TOKEN_TTL_DAYS'>;
+  mailer: Mailer;
+  now?: () => Date;
 };
 
 type DeviceInfo = { platform?: string; model?: string } | undefined;
 
 const invalidCredentials = () =>
   new AppError(401, AUTH_ERROR_CODES.INVALID_CREDENTIALS, 'Email or password is incorrect');
+
+export const emailUnavailable = () =>
+  new AppError(503, ACCOUNT_ERROR_CODES.EMAIL_UNAVAILABLE, 'Email isn’t available right now.');
 
 const invalidRefreshToken = () =>
   new AppError(401, AUTH_ERROR_CODES.INVALID_REFRESH_TOKEN, 'Session expired, sign in again');
@@ -40,7 +54,13 @@ export function toAuthUser(user: {
   };
 }
 
-export function createAuthService({ prisma, env }: AuthServiceDeps) {
+export function createAuthService({
+  prisma,
+  env,
+  mailer,
+  now = () => new Date(),
+}: AuthServiceDeps) {
+  const codes = createEmailCodes({ prisma, secret: env.JWT_SECRET, now });
   const refreshTtlMs = env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000;
 
   async function issueTokens(
@@ -91,6 +111,15 @@ export function createAuthService({ prisma, env }: AuthServiceDeps) {
           await createOwnedHousehold(tx, created.id);
           return created;
         });
+        // The sign-up code skips the cooldown; a failed send can be retried from the app.
+        if (mailer.enabled) {
+          await codes
+            .issue(user.id, 'VERIFY_EMAIL', VERIFY_CODE_TTL_MINUTES, { skipCooldown: true })
+            .then((code) =>
+              mailer.send(verifyEmailMessage(user.email, code, VERIFY_CODE_TTL_MINUTES)),
+            )
+            .catch(() => console.error('verify-email: sign-up send failed'));
+        }
         return await startSession(user, input.device);
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
@@ -145,6 +174,71 @@ export function createAuthService({ prisma, env }: AuthServiceDeps) {
         user: toAuthUser(session.user),
         tokens: await issueTokens(session.userId, session.id, nextToken, expiresAt),
       };
+    },
+
+    /** Emails a new verification code. No-op once verified. */
+    async sendVerification(userId: string): Promise<void> {
+      if (!mailer.enabled) throw emailUnavailable();
+      const user = await prisma.user.findUnique({ where: { id: userId } });
+      if (!user || user.deletedAt || user.emailVerifiedAt) return;
+      const code = await codes.issue(user.id, 'VERIFY_EMAIL', VERIFY_CODE_TTL_MINUTES);
+      await mailer.send(verifyEmailMessage(user.email, code, VERIFY_CODE_TTL_MINUTES));
+    },
+
+    async verifyEmail(userId: string, body: unknown): Promise<AuthUser> {
+      const { code } = verifyEmailSchema.parse(body);
+      const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+      if (user.emailVerifiedAt) return toAuthUser(user);
+      const updated = await prisma.$transaction(async (tx) => {
+        await codes.consume(tx, userId, 'VERIFY_EMAIL', code);
+        return tx.user.update({ where: { id: userId }, data: { emailVerifiedAt: now() } });
+      });
+      return toAuthUser(updated);
+    },
+
+    /**
+     * Emails a reset code when the account exists. Answers the same either way, so it can't be
+     * used to find out who has an account.
+     */
+    async forgotPassword(body: unknown): Promise<void> {
+      const { email } = forgotPasswordSchema.parse(body);
+      if (!mailer.enabled) throw emailUnavailable();
+      const user = await prisma.user.findUnique({ where: { email } });
+      if (!user || user.deletedAt) return;
+      try {
+        const code = await codes.issue(user.id, 'RESET_PASSWORD', RESET_CODE_TTL_MINUTES);
+        await mailer.send(resetPasswordMessage(user.email, code, RESET_CODE_TTL_MINUTES));
+      } catch (err) {
+        // A cooldown hit would reveal the account exists; the earlier code still works.
+        if (err instanceof AppError && err.code === ACCOUNT_ERROR_CODES.CODE_COOLDOWN) return;
+        throw err;
+      }
+    },
+
+    /**
+     * Sets a new password with an emailed code, signs out every device, and signs in here.
+     * Proves the person reads the inbox, so the email also counts as verified.
+     */
+    async resetPassword(body: unknown): Promise<AuthResponse> {
+      const input = resetPasswordSchema.parse(body);
+      const user = await prisma.user.findUnique({ where: { email: input.email } });
+      if (!user || user.deletedAt) {
+        await verifyAgainstDummy(input.password);
+        throw invalidCode();
+      }
+      const passwordHash = await hashPassword(input.password);
+      const updated = await prisma.$transaction(async (tx) => {
+        await codes.consume(tx, user.id, 'RESET_PASSWORD', input.code);
+        await tx.session.updateMany({
+          where: { userId: user.id, revokedAt: null },
+          data: { revokedAt: now() },
+        });
+        return tx.user.update({
+          where: { id: user.id },
+          data: { passwordHash, emailVerifiedAt: user.emailVerifiedAt ?? now() },
+        });
+      });
+      return startSession(updated, undefined);
     },
 
     /** Revokes the session. Always succeeds, so it reveals nothing about the token. */

@@ -29,6 +29,11 @@ const envSchema = z
     RESEND_API_KEY: z.string().min(1).optional(),
     /** Sender, e.g. "Doseberry <hello@doseberry.app>". Required when EMAIL_PROVIDER=resend. */
     EMAIL_FROM: z.string().min(1).optional(),
+    /**
+     * Public website, e.g. https://doseberry.mdali.dev. Invite emails link to <APP_WEB_URL>/invite
+     * when set (email apps don't open doseberry:// links); otherwise they use the app scheme.
+     */
+    APP_WEB_URL: z.url().optional(),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_PROVIDER !== 'resend') return;

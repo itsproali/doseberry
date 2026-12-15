@@ -1,4 +1,10 @@
-import type { AuthResponse, LoginInput, RegisterInput } from '@doseberry/shared';
+import type {
+  AuthResponse,
+  ForgotPasswordInput,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+} from '@doseberry/shared';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
@@ -27,4 +33,13 @@ export function refresh(refreshToken: string, signal?: AbortSignal): Promise<Aut
 
 export function logout(refreshToken: string): Promise<void> {
   return apiRequest('/auth/logout', { method: 'POST', body: { refreshToken } });
+}
+
+/** Emails a reset code if the account exists; answers the same either way. */
+export function forgotPassword(body: ForgotPasswordInput): Promise<void> {
+  return apiRequest('/auth/password/forgot', { method: 'POST', body });
+}
+
+export function resetPassword(body: ResetPasswordInput): Promise<AuthResponse> {
+  return apiRequest('/auth/password/reset', { method: 'POST', body });
 }

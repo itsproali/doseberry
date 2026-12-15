@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import {
   ACCESS_ERROR_CODES,
   type CreatedInvitation,
+  createInvitationSchema,
   type HouseholdSummary,
   INVITE_ERROR_CODES,
   INVITE_TTL_DAYS,
@@ -11,11 +12,15 @@ import {
   MAX_CAREGIVERS,
   MAX_PENDING_INVITES,
   inviteTokenBodySchema,
+  inviteWebUrl,
 } from '@doseberry/shared';
 
 import type { PrismaClient } from '../../db/prisma';
 import type { Invitation as InvitationRow } from '../../generated/prisma/client';
+import { inviteMessage } from '../../lib/email-templates';
 import { AppError } from '../../lib/errors';
+import type { Mailer } from '../../lib/mailer';
+import { emailUnavailable } from '../auth/auth.service';
 import { notFound, requireAccessTo, requireMembership } from '../households/access';
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -52,9 +57,14 @@ const withCreator = { createdBy: { select: { id: true, email: true } } } as cons
 export function createInvitationsService({
   prisma,
   now = () => new Date(),
+  mailer,
+  webUrl,
 }: {
   prisma: PrismaClient;
   now?: () => Date;
+  mailer: Mailer;
+  /** Public site for links in invite emails; the app scheme when unset. */
+  webUrl?: string;
 }) {
   const pendingWhere = (householdId: string) => ({
     householdId,
@@ -81,9 +91,15 @@ export function createInvitationsService({
   }
 
   return {
-    /** Owner only. The token is returned once; only its hash is stored. */
-    async create(userId: string, householdId: string): Promise<CreatedInvitation> {
+    /**
+     * Owner only. The token is returned once; only its hash is stored. With an email, the link
+     * is also emailed (PRD §7 "enters an invitee email or shares a link"). Whoever opens the
+     * link can accept it, as with a shared link.
+     */
+    async create(userId: string, householdId: string, body?: unknown): Promise<CreatedInvitation> {
+      const email = createInvitationSchema.parse(body)?.email;
       await requireMembership(prisma, userId, householdId, { role: 'OWNER' });
+      if (email && !mailer.enabled) throw emailUnavailable();
       const [pending, caregivers] = await Promise.all([
         prisma.invitation.count({ where: pendingWhere(householdId) }),
         activeCaregivers(householdId),
@@ -101,13 +117,31 @@ export function createInvitationsService({
         data: {
           householdId,
           role: 'CAREGIVER',
+          invitedEmail: email,
           tokenHash: hashToken(token),
           expiresAt: new Date(now().getTime() + INVITE_TTL_DAYS * 86_400_000),
           createdByUserId: userId,
         },
-        include: withCreator,
+        include: { ...withCreator, household: { select: { name: true } } },
       });
-      return { ...toInvitation(row), token };
+      if (email) {
+        try {
+          await mailer.send(
+            inviteMessage({
+              to: email,
+              inviterEmail: row.createdBy.email,
+              householdName: row.household.name,
+              link: inviteWebUrl(token, webUrl),
+              ttlDays: INVITE_TTL_DAYS,
+            }),
+          );
+        } catch (err) {
+          // Unsent, the invite would only block a slot: take it back.
+          await prisma.invitation.update({ where: { id: row.id }, data: { revokedAt: now() } });
+          throw err;
+        }
+      }
+      return { ...toInvitation(row), token, emailed: !!email };
     },
 
     /** Open invites, owner only. */

@@ -1,12 +1,14 @@
-import { Router } from 'express';
+import { type RequestHandler, Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 
 import type { Env } from '../../config/env';
 import { AppError } from '../../lib/errors';
 import type { AuthService } from './auth.service';
+import { getAuth } from './require-auth';
 
 export function authRouter(deps: {
   authService: AuthService;
+  requireAuth: RequestHandler;
   env: Pick<Env, 'AUTH_RATE_LIMIT'>;
 }): Router {
   const router = Router();
@@ -32,6 +34,25 @@ export function authRouter(deps: {
 
   router.post('/refresh', limiter, async (req, res) => {
     res.json(await authService.refresh(req.body));
+  });
+
+  // Email codes (PRD §14: rate-limit reset endpoints). Codes travel in bodies, never URLs.
+  router.post('/verify-email/send', limiter, deps.requireAuth, async (req, res) => {
+    await authService.sendVerification(getAuth(req).userId);
+    res.status(204).end();
+  });
+
+  router.post('/verify-email', limiter, deps.requireAuth, async (req, res) => {
+    res.json(await authService.verifyEmail(getAuth(req).userId, req.body));
+  });
+
+  router.post('/password/forgot', limiter, async (req, res) => {
+    await authService.forgotPassword(req.body);
+    res.status(204).end();
+  });
+
+  router.post('/password/reset', limiter, async (req, res) => {
+    res.json(await authService.resetPassword(req.body));
   });
 
   router.post('/logout', async (req, res) => {

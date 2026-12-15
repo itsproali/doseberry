@@ -11,9 +11,11 @@ import { HistoryList } from '@/features/doses/history-list';
 import { usePet } from '@/features/pets/pets-api';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/form-errors';
+import { useTrackOnFocus } from '@/lib/telemetry/use-track-on-focus';
 
 /** One pet's dose timeline. */
 export default function PetHistoryScreen() {
+  useTrackOnFocus('history_viewed', { scope: 'pet' });
   const theme = useTheme();
   const { petId } = useLocalSearchParams<{ petId: string }>();
   const { data: pet } = usePet(petId);

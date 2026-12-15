@@ -10,8 +10,10 @@ import { HistoryList } from '@/features/doses/history-list';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/form-errors';
+import { useTrackOnFocus } from '@/lib/telemetry/use-track-on-focus';
 
 export default function HistoryScreen() {
+  useTrackOnFocus('history_viewed', { scope: 'household' });
   const theme = useTheme();
   const { household } = useActiveHousehold();
   const history = useHouseholdHistory(household?.id);

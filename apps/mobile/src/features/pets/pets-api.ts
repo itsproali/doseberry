@@ -2,6 +2,7 @@ import type { CreatePetInput, Pet, UpdatePetInput } from '@doseberry/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/session-provider';
+import { analytics } from '@/lib/telemetry/analytics';
 import { doseKeys } from '@/features/doses/doses-api';
 
 export const petKeys = {
@@ -49,7 +50,10 @@ export function useCreatePet(householdId: string) {
   return useMutation({
     mutationFn: (input: CreatePetInput) =>
       authRequest<Pet>(`/households/${householdId}/pets`, { method: 'POST', body: input }),
-    onSuccess: invalidate,
+    onSuccess: (pet) => {
+      analytics.track('pet_created', { species: pet.species });
+      return invalidate(pet);
+    },
   });
 }
 

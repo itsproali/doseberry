@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef } from 'react';
 
+import { analytics } from '@/lib/telemetry/analytics';
+
 import { ACTION_GIVEN, ACTION_SKIP, reminderData } from './notifications';
 
 /** What a notification button asks the dose screen to record. */
@@ -37,6 +39,7 @@ export function useNotificationResponses(enabled: boolean) {
       const action = ACTIONS[response.actionIdentifier];
       const isTap = response.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER;
       if (!data || (!action && !isTap)) return;
+      analytics.track('dose_reminder_opened');
       router.push({
         pathname: '/dose/[occurrenceId]',
         params: { occurrenceId: data.key, ...(action ? { action } : {}) },

@@ -8,6 +8,7 @@ import { pinoHttp } from 'pino-http';
 import type { Env } from './config/env';
 import type { PrismaClient } from './db/prisma';
 import { errorHandler, notFoundHandler } from './lib/errors';
+import { createMailer, type Mailer } from './lib/mailer';
 import { authRouter } from './modules/auth/auth.routes';
 import { createAuthService } from './modules/auth/auth.service';
 import { requireAuth } from './modules/auth/require-auth';
@@ -27,19 +28,22 @@ import { createPetsService } from './modules/pets/pets.service';
 import { schedulesRouter } from './modules/schedules/schedules.routes';
 import { createSchedulesService } from './modules/schedules/schedules.service';
 import { usersRouter } from './modules/users/users.routes';
+import { createUsersService } from './modules/users/users.service';
 
 export type AppDeps = {
   env: Omit<Env, 'PORT' | 'DATABASE_URL'>;
   prisma: PrismaClient;
   /** The clock for time-dependent rules; tests pin it. */
   now?: () => Date;
+  /** Outbound email; built from env when omitted. Tests pass a recording fake. */
+  mailer?: Mailer;
 };
 
 /**
  * Modular monolith (PRD §12): each feature lives in src/modules/<name>/ with its own
  * routes → validation → service → data access, and is mounted under /v1 here.
  */
-export function createApp({ env, prisma, now }: AppDeps): Express {
+export function createApp({ env, prisma, now, mailer = createMailer(env) }: AppDeps): Express {
   const app = express();
 
   app.disable('x-powered-by');
@@ -59,13 +63,19 @@ export function createApp({ env, prisma, now }: AppDeps): Express {
   app.use(cors({ origin: env.CORS_ORIGINS }));
   app.use(express.json({ limit: '100kb' }));
 
-  const authService = createAuthService({ prisma, env });
+  const authService = createAuthService({ prisma, env, mailer, now });
   const authenticated = requireAuth({ prisma, env });
 
   const v1 = express.Router();
   v1.use(healthRouter(prisma));
-  v1.use('/auth', authRouter({ authService, env }));
-  v1.use(usersRouter({ prisma, requireAuth: authenticated }));
+  v1.use('/auth', authRouter({ authService, requireAuth: authenticated, env }));
+  v1.use(
+    usersRouter({
+      usersService: createUsersService({ prisma, emailEnabled: mailer.enabled, now }),
+      requireAuth: authenticated,
+      env,
+    }),
+  );
   v1.use(
     '/households',
     householdsRouter({
@@ -91,7 +101,12 @@ export function createApp({ env, prisma, now }: AppDeps): Express {
   );
   v1.use(
     invitationsRouter({
-      invitationsService: createInvitationsService({ prisma, now }),
+      invitationsService: createInvitationsService({
+        prisma,
+        now,
+        mailer,
+        webUrl: env.APP_WEB_URL,
+      }),
       requireAuth: authenticated,
       env,
     }),

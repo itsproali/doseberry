@@ -2,13 +2,14 @@ import type { Express } from 'express';
 
 import { type AppDeps, createApp } from '../src/app';
 import { createPrismaClient, type PrismaClient } from '../src/db/prisma';
+import type { EmailMessage, Mailer } from '../src/lib/mailer';
 import { testDatabaseUrl } from './test-db';
 
 export const TEST_PASSWORD = 'correct horse battery staple';
 
 export function createTestContext(
   envOverrides: Partial<AppDeps['env']> = {},
-  options: Pick<AppDeps, 'now'> = {},
+  options: Pick<AppDeps, 'now' | 'mailer'> = {},
 ): {
   app: Express;
   prisma: PrismaClient;
@@ -17,6 +18,7 @@ export function createTestContext(
   const app = createApp({
     prisma,
     now: options.now,
+    mailer: options.mailer,
     env: {
       NODE_ENV: 'test',
       CORS_ORIGINS: [],
@@ -52,5 +54,22 @@ export async function signUp(app: Express, email: string) {
     auth,
     userId: res.body.user.id as string,
     householdId: households.body[0].id as string,
+  };
+}
+
+/** A mailer that keeps what it was asked to send, for tests. */
+export function recordingMailer(): Mailer & { sent: EmailMessage[]; lastCode: () => string } {
+  const sent: EmailMessage[] = [];
+  return {
+    enabled: true,
+    sent,
+    async send(message) {
+      sent.push(message);
+    },
+    lastCode() {
+      const code = /\b(\d{6})\b/.exec(sent.at(-1)?.text ?? '')?.[1];
+      if (!code) throw new Error('no code in the last email');
+      return code;
+    },
   };
 }

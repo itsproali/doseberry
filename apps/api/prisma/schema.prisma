@@ -32,6 +32,11 @@ enum DoseStatus {
   SKIPPED
 }
 
+enum EmailCodePurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
 enum RecurrenceKind {
   DAILY
   WEEKDAYS
@@ -53,6 +58,24 @@ model User {
   ownedHouseholds    Household[]       @relation("HouseholdOwner")
   invitationsCreated Invitation[]
   doseEvents         DoseEvent[]
+  emailCodes         EmailCode[]
+}
+
+/// One-time 6-digit codes sent by email. Only an HMAC of the code is stored; a new code
+/// replaces older unused ones, and a code stops working after a few wrong tries.
+model EmailCode {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  purpose    EmailCodePurpose
+  codeHash   String
+  attempts   Int              @default(0)
+  expiresAt  DateTime         @db.Timestamptz(3)
+  consumedAt DateTime?        @db.Timestamptz(3)
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt])
 }
 
 model Session {

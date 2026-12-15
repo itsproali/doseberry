@@ -1,4 +1,5 @@
 import { loginSchema, registerSchema } from '@doseberry/shared';
+import { Link } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -164,6 +165,13 @@ export default function SignInScreen() {
               returnKeyType="go"
               onSubmitEditing={submit}
             />
+            {isSignUp ? null : (
+              <Link href="/forgot-password" style={styles.forgot}>
+                <ThemedText type="label" themeColor="primary">
+                  Forgot password?
+                </ThemedText>
+              </Link>
+            )}
 
             {formError ? (
               <View
@@ -238,6 +246,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   form: { gap: Spacing.three },
+  forgot: { alignSelf: 'flex-end', paddingVertical: Spacing.one },
   formError: {
     flexDirection: 'row',
     alignItems: 'center',

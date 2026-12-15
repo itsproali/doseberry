@@ -1,4 +1,5 @@
 import {
+  type CreateInvitationInput,
   type CreatedInvitation,
   type HouseholdSummary,
   type Invitation,
@@ -11,6 +12,7 @@ import { Share } from 'react-native';
 
 import { useSession } from '@/features/auth/session-provider';
 import { apiRequest } from '@/lib/api-client';
+import { analytics } from '@/lib/telemetry/analytics';
 
 import { householdKeys } from './households-api';
 
@@ -28,20 +30,26 @@ export function useInvitations(householdId: string | undefined, enabled: boolean
   });
 }
 
-/** Creates a single-use link and opens the share sheet. The token is never shown again. */
+/**
+ * Creates a single-use link. With an email, the server emails it; otherwise the share sheet
+ * opens. The token is never shown again.
+ */
 export function useCreateInvitation(household: HouseholdSummary | undefined) {
   const { authRequest } = useSession();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (input: CreateInvitationInput = {}) => {
       if (!household) throw new Error('No household');
       const invite = await authRequest<CreatedInvitation>(
         `/households/${household.id}/invitations`,
-        { method: 'POST' },
+        { method: 'POST', body: input },
       );
-      await Share.share({
-        message: `Join “${household.name}” on Doseberry to help with our pets’ medication: ${inviteUrl(invite.token)}`,
-      });
+      analytics.track('caregiver_invite_sent', { channel: input?.email ? 'email' : 'link' });
+      if (!invite.emailed) {
+        await Share.share({
+          message: `Join “${household.name}” on Doseberry to help with our pets’ medication: ${inviteUrl(invite.token)}`,
+        });
+      }
       return invite;
     },
     onSettled: () =>
@@ -86,7 +94,10 @@ export function useAcceptInvite() {
   return useMutation({
     mutationFn: (token: string) =>
       authRequest<HouseholdSummary>('/invitations/accept', { method: 'POST', body: { token } }),
-    onSuccess: () => client.invalidateQueries({ queryKey: householdKeys.all }),
+    onSuccess: () => {
+      analytics.track('caregiver_invite_accepted');
+      return client.invalidateQueries({ queryKey: householdKeys.all });
+    },
   });
 }
 

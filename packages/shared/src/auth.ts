@@ -55,6 +55,8 @@ export type AuthResponse = { user: AuthUser; tokens: AuthTokens };
 
 export type MeResponse = {
   user: AuthUser;
+  /** Whether the server can send email (verification codes, reset codes, email invites). */
+  emailEnabled: boolean;
   memberships: { householdId: string; householdName: string; role: HouseholdRole }[];
 };
 

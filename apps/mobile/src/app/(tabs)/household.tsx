@@ -1,4 +1,5 @@
 import {
+  emailSchema,
   householdNameSchema,
   type HouseholdMemberView,
   type Invitation,
@@ -18,6 +19,7 @@ import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
+import { useMe } from '@/features/account/account-api';
 import { useSession } from '@/features/auth/session-provider';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { useHouseholdDetail, useRenameHousehold } from '@/features/households/households-api';
@@ -36,7 +38,9 @@ const ROLE_LABEL = { OWNER: 'Owner', CAREGIVER: 'Caregiver' } as const;
 
 export default function HouseholdScreen() {
   const theme = useTheme();
-  const { user, signOut } = useSession();
+  const { user } = useSession();
+  const me = useMe();
+  const [emailing, setEmailing] = useState(false);
   const { household, households, isOwner, setActive } = useActiveHousehold();
   const detail = useHouseholdDetail(household?.id);
   const [editing, setEditing] = useState(false);
@@ -133,14 +137,31 @@ export default function HouseholdScreen() {
 
       {isOwner ? (
         <Animated.View entering={FadeInDown.delay(140).duration(400)} style={styles.inviteBlock}>
-          <Button
-            variant="tonal"
-            icon="share"
-            title={full ? `${MAX_CAREGIVERS} caregivers max` : 'Invite a caregiver'}
-            disabled={full || !household}
-            loading={createInvite.isPending}
-            onPress={() => createInvite.mutate()}
-          />
+          <View style={styles.renameRow}>
+            <Button
+              variant="tonal"
+              icon="share"
+              title={full ? `${MAX_CAREGIVERS} caregivers max` : 'Invite a caregiver'}
+              disabled={full || !household}
+              loading={createInvite.isPending && !emailing}
+              onPress={() => createInvite.mutate({})}
+              style={styles.fill}
+            />
+            {me.data?.emailEnabled && !full ? (
+              <Button
+                variant={emailing ? 'tonal' : 'outline'}
+                icon="mail"
+                title="Email"
+                onPress={() => setEmailing((v) => !v)}
+              />
+            ) : null}
+          </View>
+          {emailing ? (
+            <EmailInviteCard
+              sending={createInvite.isPending}
+              onSend={(email) => createInvite.mutateAsync({ email }).then(() => setEmailing(false))}
+            />
+          ) : null}
           <ThemedText type="caption" themeColor="textTertiary" style={styles.center}>
             Caregivers see and log every pet · link works once, for 7 days
           </ThemedText>
@@ -203,6 +224,12 @@ export default function HouseholdScreen() {
           title="Join with a link"
           onPress={() => router.push('/join')}
         />
+        <ListItem
+          leading={<Icon name="settings" size={22} color="textSecondary" />}
+          title="Settings"
+          onPress={() => router.push('/settings')}
+          trailing={<Icon name="chevronRight" size={20} color="textTertiary" />}
+        />
       </Card>
       {__DEV__ ? (
         <ThemedText type="caption" themeColor="textTertiary">
@@ -237,7 +264,6 @@ export default function HouseholdScreen() {
           />
         )
       ) : null}
-      <Button variant="outline" icon="logout" title="Sign out" onPress={signOut} />
     </Screen>
   );
 }
@@ -290,6 +316,42 @@ function RenameCard(props: { householdId: string; initialName: string; onDone: (
           style={styles.fill}
         />
       </View>
+    </Card>
+  );
+}
+
+function EmailInviteCard(props: { sending: boolean; onSend: (email: string) => Promise<void> }) {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string>();
+
+  function send() {
+    const parsed = emailSchema.safeParse(email);
+    if (!parsed.success) return setError('Enter a valid email address');
+    // Failures show under the invite buttons.
+    props.onSend(parsed.data).catch(() => {});
+  }
+
+  return (
+    <Card style={styles.rename}>
+      <TextField
+        label="Caregiver’s email"
+        icon="mail"
+        value={email}
+        onChangeText={(t) => {
+          setEmail(t);
+          setError(undefined);
+        }}
+        error={error}
+        placeholder="name@example.com"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        keyboardType="email-address"
+        autoFocus
+        returnKeyType="send"
+        onSubmitEditing={send}
+      />
+      <Button icon="mail" title="Send invite" loading={props.sending} onPress={send} />
     </Card>
   );
 }

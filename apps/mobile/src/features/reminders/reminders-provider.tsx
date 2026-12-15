@@ -16,6 +16,7 @@ import { useDosesWindow } from '@/features/doses/doses-api';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { useDoseQueue } from '@/features/sync/dose-queue';
 import { deviceTimeZone } from '@/lib/format-date';
+import { analytics } from '@/lib/telemetry/analytics';
 
 import {
   clearAllReminders,
@@ -154,6 +155,9 @@ export function RemindersProvider({ children }: PropsWithChildren) {
       },
       request: async () => {
         const next = await requestPermission();
+        analytics.track('notification_permission_result', {
+          result: next.state === 'granted' ? 'granted' : next.canAskAgain ? 'denied' : 'blocked',
+        });
         setPermission(next);
         return next;
       },

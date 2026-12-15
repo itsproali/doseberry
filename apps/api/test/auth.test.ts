@@ -89,6 +89,7 @@ describe('GET /v1/me', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       user: body.user,
+      emailEnabled: false,
       memberships: [
         { householdId: expect.any(String), householdName: 'My household', role: 'OWNER' },
       ],

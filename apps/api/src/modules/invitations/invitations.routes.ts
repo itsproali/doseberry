@@ -29,7 +29,7 @@ export function invitationsRouter(deps: {
 
   router.post('/households/:householdId/invitations', auth, async (req, res) => {
     const householdId = parseId(req.params.householdId, 'Household not found');
-    res.status(201).json(await service.create(getAuth(req).userId, householdId));
+    res.status(201).json(await service.create(getAuth(req).userId, householdId, req.body));
   });
 
   router.get('/households/:householdId/invitations', auth, async (req, res) => {

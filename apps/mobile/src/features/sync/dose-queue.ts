@@ -15,6 +15,7 @@ import { useSyncExternalStore } from 'react';
 
 import { ApiError } from '@/lib/api-client';
 import { secureDb } from '@/lib/secure-db';
+import { analytics } from '@/lib/telemetry/analytics';
 
 export type QueuedDose = {
   /** Also the Idempotency-Key. */
@@ -98,6 +99,10 @@ export async function enqueueDose(
     state: 'pending',
   };
   emit([...entries, entry]);
+  analytics.track('dose_status_recorded', {
+    status: entry.status,
+    correction: request.kind === 'correct',
+  });
   // If the encrypted store is unavailable the entry still lives in memory and is sent.
   await save(entry).catch(() => {});
   return entry;
@@ -160,11 +165,13 @@ export function flushQueue(send: Send): Promise<{ sent: number }> {
         sent += 1;
       } catch (err) {
         if (!isFinal(err)) break;
+        analytics.track('dose_event_sync_failed', { reason: 'rejected' });
         const failed: QueuedDose = { ...entry, state: 'failed', error: refusal(err) };
         emit(entries.map((e) => (e.id === entry.id ? failed : e)));
         await save(failed).catch(() => {});
       }
     }
+    if (sent > 0) analytics.track('dose_event_sync_succeeded', { count: sent });
     return { sent };
   })().finally(() => {
     flushing = null;

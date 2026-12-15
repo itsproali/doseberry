@@ -33,6 +33,7 @@ import { fromDateOnly, toDateOnly } from '../../lib/dates';
 import { AppError } from '../../lib/errors';
 import { notFound, requireAccessTo, requireMembership } from '../households/access';
 import { ruleOf } from '../schedules/schedules.service';
+import { displayEmail } from '../users/users.service';
 
 type EventWithActor = DoseEventRow & { recordedBy: { id: string; email: string } };
 type ScheduleWithContext = ScheduleRow & { medication: MedicationRow & { pet: PetRow } };
@@ -72,7 +73,7 @@ export function toDoseEvent(row: EventWithActor): DoseEvent {
     status: row.status,
     scheduledForUtc: row.scheduledForUtc.toISOString(),
     recordedAtUtc: row.recordedAtUtc.toISOString(),
-    recordedBy: row.recordedBy,
+    recordedBy: { id: row.recordedBy.id, email: displayEmail(row.recordedBy.email) },
     note: row.note,
     supersedesEventId: row.supersedesEventId,
   };

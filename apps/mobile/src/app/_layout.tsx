@@ -13,11 +13,17 @@ import { SyncProvider } from '@/features/sync/sync-provider';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { persistOptions, queryClient } from '@/lib/query-client';
+import { initCrashReporting, wrapRoot } from '@/lib/telemetry/crash-reporting';
+import { loadTelemetryPreference } from '@/lib/telemetry/telemetry';
 
 // Keep the native splash screen up until the stored session has been checked.
 SplashScreen.preventAutoHideAsync();
+initCrashReporting();
+void loadTelemetryPreference();
 
-export default function RootLayout() {
+export default wrapRoot(RootLayout);
+
+function RootLayout() {
   const scheme = useColorScheme();
   const theme = useTheme();
   const navTheme = useMemo(() => {
@@ -80,6 +86,10 @@ function RootNavigator() {
             }}>
             <Stack.Protected guard={!isSignedIn}>
               <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="forgot-password"
+                options={{ title: 'Reset password', presentation: 'modal' }}
+              />
             </Stack.Protected>
 
             <Stack.Protected guard={isSignedIn}>
@@ -122,6 +132,15 @@ function RootNavigator() {
               <Stack.Screen name="pet/[petId]/history" options={{ title: 'Doses' }} />
               <Stack.Screen name="sync" options={{ title: 'Sync', presentation: 'modal' }} />
               <Stack.Screen name="join" options={{ title: 'Join', presentation: 'modal' }} />
+              <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+              <Stack.Screen
+                name="verify-email"
+                options={{ title: 'Verify email', presentation: 'modal' }}
+              />
+              <Stack.Screen
+                name="account/delete"
+                options={{ title: 'Delete account', presentation: 'modal' }}
+              />
             </Stack.Protected>
 
             {/* Invite links open signed in or out (PRD §8). */}

@@ -2,6 +2,7 @@ import type { CreateScheduleInput, Schedule, UpdateScheduleInput } from '@dosebe
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/session-provider';
+import { analytics } from '@/lib/telemetry/analytics';
 import { doseKeys } from '@/features/doses/doses-api';
 import { medicationKeys } from '@/features/medications/medications-api';
 
@@ -48,7 +49,13 @@ export function useCreateSchedule(medicationId: string) {
         method: 'POST',
         body: input,
       }),
-    onSuccess: refresh,
+    onSuccess: (schedule) => {
+      analytics.track('schedule_created', {
+        recurrence: schedule.recurrence.kind,
+        times_per_day: schedule.times.length,
+      });
+      return refresh();
+    },
   });
 }
 
