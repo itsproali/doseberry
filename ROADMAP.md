@@ -56,41 +56,44 @@ Calm, clean, futuristic: Night/Paper grounds, berry accent, large type, dark mod
 - [x] API: `GET/POST /medications/:id/schedules`, `GET/PATCH/DELETE /schedules/:id` (PATCH saves version + 1 and retires the old row; DELETE turns it off)
 - [x] Schedule editor with native time picker, live next-dose preview; timezone shown
 
-## M6 — Today and dose logging `[ ]` ← next
+## M6 — Today and dose logging `[x]`
 
-- [ ] Due occurrences computed from schedules; overdue after a grace period (inferred, styled differently)
-- [ ] `POST /dose-events` with `Idempotency-Key` (same key + same body → same event; different body → 409)
-- [ ] `POST /dose-events/:id/corrections` (append-only)
-- [ ] Today screen: next dose, due / overdue / given / skipped, one-tap Given / Skip
-- [ ] Dose screen (deep-link target) showing actor and recorded time
+- [x] Due occurrences computed from schedules (`GET /households/:id/doses?from&to`); overdue after a 60-minute grace period (`OVERDUE_GRACE_MINUTES`), inferred at read time and drawn with a dashed outline
+- [x] `POST /dose-events` with `Idempotency-Key` (same key + same body → same event; different body → 409); one first report per dose, enforced by a unique column, so a second report gets `ALREADY_RECORDED`
+- [x] `POST /dose-events/:id/corrections` (append-only, must target the latest event)
+- [x] Today screen: next dose, due / overdue / given / skipped, one-tap Given / Skip
+- [x] Dose screen (`/dose/<scheduleId>.<ms>`, `GET /doses/:key`) showing actor, recorded time and correction history
 
-## M7 — Local notifications (Android) `[ ]`
+## M7 — Local notifications (Android) `[x]`
 
-- [ ] Ask for permission in context with an explanation; clear state when denied
-- [ ] Android notification channel; Given / Skip actions on the notification
-- [ ] Rolling scheduling horizon; reconcile on launch, edits, timezone and permission changes, reboot
-- [ ] Tap opens the dose screen; stale reminders show current status
-- [ ] Generic lock-screen wording option
+- [x] Ask for permission in context with an explanation; clear state when denied (Today card + Reminders screen, "Open phone settings" once Android stops asking)
+- [x] Android notification channel; Given / Skip actions on the notification (they open the app, which records the dose in view, only if nobody has yet)
+- [x] Rolling 7-day horizon (max 48); rebuilt on launch, resume, edits and logging, timezone and permission changes, hourly; Android re-arms alarms after reboot
+- [x] Tap opens the dose screen; stale reminders show current status; reminders for logged doses are dismissed; sign-out clears them
+- [x] Generic lock-screen wording option
 
-## M8 — History `[ ]`
+## M8 — History `[x]`
 
-- [ ] `GET /pets/:petId/doses` with cursor pagination
-- [ ] History tab and pet timeline; user-reported vs inferred clearly distinct
+- [x] `GET /households/:id/history` and `GET /pets/:petId/doses`, newest first, cursor pagination; unreported past doses inferred as missed (never stored)
+- [x] History tab grouped by day with "Show older"; pet screen "Recent doses" plus a full pet timeline
+- [x] Reported vs inferred distinct: who logged it vs a dashed "Missed" pill
 
-## M9 — Caregivers `[ ]`
+## M9 — Caregivers `[x]`
 
-- [ ] Invite by shareable link (email invites wait for M12): random, hashed, single-use, expiring
-- [ ] Accept flow (sign in or sign up, then join); household-wide sharing disclosed
-- [ ] Revoke membership; caregiver limits enforced server-side
-- [ ] Android deep links for invite URLs
+- [x] Invite by shareable link (email invites wait for M12): 256-bit random, stored hashed, single-use, 7-day expiry, share sheet
+- [x] Accept flow: preview works signed out; sign in, then the invite resumes; "see and log every pet" disclosed
+- [x] Owner removes caregivers and revokes open invites; caregivers can leave; 5 caregivers / 5 open invites enforced server-side
+- [x] `doseberry://invite/<token>` deep links, plus a paste-a-link Join screen; household switcher when in several
+- Not yet: https App Links (need a hosted domain)
 
-## M10 — Offline and sync `[ ]`
+## M10 — Offline and sync `[x]`
 
-- [ ] Encrypted local cache of household data and recent history
-- [ ] Offline dose queue with client idempotency keys; "saved on this device" state
-- [ ] `GET /sync/changes?cursor=` incremental sync; visible sync errors
+- [x] SQLCipher-encrypted SQLite (key in the keystore) holding the persisted query cache (7 days) and the dose queue; wiped on sign-out
+- [x] Every Given/Skip/correction goes through the queue with a client Idempotency-Key; "on this phone" pill; sends on reconnect, foreground and every 30 s; refusals shown with retry/discard
+- [x] `GET /sync/changes?householdId&cursor=` polled every minute and on foreground; reset when the cursor is missing or the change set is large
+- Not yet: membership changes don't appear in sync (a removed caregiver finds out on the next 404)
 
-## M11 — Account, privacy, analytics `[ ]`
+## M11 — Account, privacy, analytics `[ ]` ← next
 
 - [ ] Account deletion request (`DELETE /me`) and core data export
 - [ ] PostHog with an event allowlist (no names, notes, emails, medication details)
