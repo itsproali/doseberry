@@ -97,7 +97,7 @@ function placeMark(mode, x, y, size, id = 'm') {
   return `<g transform="translate(${x - MARK_BOX.x * s} ${y - MARK_BOX.y * s}) scale(${s})">${markGroup(mode, id)}</g>`;
 }
 
-const WORD = textPath(sora600, 'doseberry', 200, -0.025);
+const WORD = textPath(sora600, 'Doseberry', 200, -0.025);
 const TAG = textPath(sora500, 'PET MEDICATION REMINDERS', 44, 0.16);
 
 function wordAt(x, y, h, fill) {
