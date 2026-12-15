@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img"><title>Doseberry</title><defs>
+  <linearGradient id="m-berry" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#FF6A95"/>
+    <stop offset="0.55" stop-color="#E8346E"/>
+    <stop offset="1" stop-color="#8E3CF5"/>
+  </linearGradient>
+  <linearGradient id="m-leaf" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#12B886"/>
+    <stop offset="1" stop-color="#5CEBB8"/>
+  </linearGradient>
+  <linearGradient id="m-shine" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient><linearGradient id="bg-berry" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FF5C8D"/><stop offset=".5" stop-color="#E02F6B"/><stop offset="1" stop-color="#7B34E8"/></linearGradient>
+  <radialGradient id="bg-glow" cx=".28" cy=".18" r=".7">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><linearGradient id="bg-night" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#241A33"/><stop offset="1" stop-color="#0B0810"/></linearGradient>
+  <radialGradient id="bg-nglow" cx=".5" cy=".55" r=".55">
+    <stop offset="0" stop-color="#E8346E" stop-opacity=".35"/><stop offset="1" stop-color="#E8346E" stop-opacity="0"/></radialGradient></defs><g transform="translate(160.9142857142857 165.66857142857145) scale(2.742857142857143)"><g fill="#FFFFFF">
+    <path d="M128 64C181 64 220 101 220 150C220 195 176 226 128 242C80 226 36 195 36 150C36 101 75 64 128 64ZM128 156C147 156 163 172 163 189C163 203 151 208 141 206C135 205 132 201 128 201C124 201 121 205 115 206C105 208 93 203 93 189C93 172 109 156 128 156ZM79.5 146a12.5 12.5 0 1 0 25 0a12.5 12.5 0 1 0 -25 0ZM99.5 124a12.5 12.5 0 1 0 25 0a12.5 12.5 0 1 0 -25 0ZM131.5 124a12.5 12.5 0 1 0 25 0a12.5 12.5 0 1 0 -25 0ZM151.5 146a12.5 12.5 0 1 0 25 0a12.5 12.5 0 1 0 -25 0Z" fill-rule="evenodd"/>
+    <path d="M126 58C112 38 88 31 64 38C75 59 100 66 126 58Z"/><path d="M130 58C139 32 163 18 194 20C190 49 162 64 130 58Z"/>
+  </g></g></svg>

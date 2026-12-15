@@ -20,6 +20,7 @@ export function createTestContext(envOverrides: Partial<AppDeps['env']> = {}): {
       ACCESS_TOKEN_TTL_SECONDS: 900,
       REFRESH_TOKEN_TTL_DAYS: 30,
       AUTH_RATE_LIMIT: 1000,
+      EMAIL_PROVIDER: 'disabled',
       ...envOverrides,
     },
   });

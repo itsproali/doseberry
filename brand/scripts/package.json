@@ -1,0 +1,13 @@
+{
+  "name": "doseberry-brand-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs ../.."
+  },
+  "devDependencies": {
+    "@fontsource/sora": "5.3.1",
+    "opentype.js": "2.0.2",
+    "sharp": "0.35.6"
+  }
+}

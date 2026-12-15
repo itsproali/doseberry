@@ -1,29 +1,47 @@
 import { z } from 'zod';
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive().default(4000),
-  DATABASE_URL: z.string().min(1),
-  CORS_ORIGINS: z
-    .string()
-    .default('')
-    .transform((value) =>
-      value
-        .split(',')
-        .map((origin) => origin.trim())
-        .filter(Boolean),
-    ),
-  /** HMAC secret for access tokens. Generate with: openssl rand -base64 48 */
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
-  ACCESS_TOKEN_TTL_SECONDS: z.coerce
-    .number()
-    .int()
-    .positive()
-    .default(15 * 60),
-  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
-  /** Max auth attempts per IP per 15 minutes (register, login, refresh). */
-  AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
-});
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(4000),
+    DATABASE_URL: z.string().min(1),
+    CORS_ORIGINS: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+      ),
+    /** HMAC secret for access tokens. Generate with: openssl rand -base64 48 */
+    JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+    ACCESS_TOKEN_TTL_SECONDS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(15 * 60),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+    /** Max auth attempts per IP per 15 minutes (register, login, refresh). */
+    AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+    /** Outbound email. `disabled` drops every message (default until Resend is set up). */
+    EMAIL_PROVIDER: z.enum(['disabled', 'resend']).default('disabled'),
+    RESEND_API_KEY: z.string().min(1).optional(),
+    /** Sender, e.g. "Doseberry <hello@doseberry.app>". Required when EMAIL_PROVIDER=resend. */
+    EMAIL_FROM: z.string().min(1).optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.EMAIL_PROVIDER !== 'resend') return;
+    for (const key of ['RESEND_API_KEY', 'EMAIL_FROM'] as const) {
+      if (!env[key]) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: `${key} is required when EMAIL_PROVIDER=resend`,
+        });
+      }
+    }
+  });
 
 export type Env = z.infer<typeof envSchema>;
 
