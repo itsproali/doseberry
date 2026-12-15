@@ -1,46 +1,83 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type PressableProps,
+} from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Icon, type IconName } from '@/components/icon';
+import { Fonts, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+
+export type ButtonVariant = 'primary' | 'tonal' | 'outline' | 'ghost' | 'danger';
 
 type ButtonProps = Omit<PressableProps, 'children'> & {
   title: string;
-  variant?: 'primary' | 'secondary';
+  variant?: ButtonVariant;
+  size?: 'md' | 'sm';
+  icon?: IconName;
   loading?: boolean;
+};
+
+const VARIANTS: Record<
+  ButtonVariant,
+  { bg: ThemeColor | null; fg: ThemeColor; border?: ThemeColor }
+> = {
+  primary: { bg: 'primary', fg: 'onPrimary' },
+  tonal: { bg: 'primarySoft', fg: 'onPrimarySoft' },
+  outline: { bg: null, fg: 'text', border: 'borderStrong' },
+  ghost: { bg: null, fg: 'primary' },
+  danger: { bg: 'dangerSoft', fg: 'danger' },
 };
 
 export function Button({
   title,
   variant = 'primary',
+  size = 'md',
+  icon,
   loading,
   disabled,
   style,
   ...rest
 }: ButtonProps) {
   const theme = useTheme();
-  const isPrimary = variant === 'primary';
+  const v = VARIANTS[variant];
   const isDisabled = disabled || loading;
+  const fg = theme[v.fg];
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
+      android_ripple={{
+        color: variant === 'primary' ? 'rgba(255,255,255,0.25)' : theme.surfaceSelected,
+      }}
       style={(state) => [
         styles.base,
+        size === 'sm' ? styles.sm : styles.md,
         {
-          backgroundColor: isPrimary ? theme.primary : theme.backgroundElement,
-          opacity: isDisabled ? 0.6 : state.pressed ? 0.85 : 1,
+          backgroundColor: v.bg ? theme[v.bg] : 'transparent',
+          borderColor: v.border ? theme[v.border] : 'transparent',
+          borderWidth: v.border ? 1 : 0,
+          opacity: isDisabled ? 0.5 : Platform.OS === 'ios' && state.pressed ? 0.8 : 1,
         },
         typeof style === 'function' ? style(state) : style,
       ]}
       {...rest}>
       {loading ? (
-        <ActivityIndicator color={isPrimary ? theme.onPrimary : theme.text} />
+        <ActivityIndicator color={fg} />
       ) : (
-        <Text style={[styles.label, { color: isPrimary ? theme.onPrimary : theme.text }]}>
-          {title}
-        </Text>
+        <View style={styles.row}>
+          {icon ? <Icon name={icon} size={size === 'sm' ? 18 : 20} tintColor={fg} /> : null}
+          <Text style={[styles.label, size === 'sm' && styles.labelSm, { color: fg }]}>
+            {title}
+          </Text>
+        </View>
       )}
     </Pressable>
   );
@@ -48,11 +85,14 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 50,
-    borderRadius: 12,
-    paddingHorizontal: Spacing.four,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
-  label: { fontSize: 17, fontWeight: 600 },
+  md: { minHeight: 54, paddingHorizontal: Spacing.four },
+  sm: { minHeight: 40, paddingHorizontal: Spacing.three },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  label: { fontFamily: Fonts.display, fontSize: 16, fontWeight: 600, letterSpacing: -0.1 },
+  labelSm: { fontSize: 14 },
 });

@@ -1,8 +1,21 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { useTheme } from '@/hooks/use-theme';
+
 export default function TabsLayout() {
+  const theme = useTheme();
   return (
-    <NativeTabs>
+    <NativeTabs
+      backgroundColor={theme.surface}
+      tintColor={theme.primary}
+      iconColor={{ default: theme.textSecondary, selected: theme.onPrimarySoft }}
+      indicatorColor={theme.primarySoft}
+      rippleColor={theme.surfaceSelected}
+      labelStyle={{
+        default: { color: theme.textSecondary },
+        selected: { color: theme.text },
+      }}
+      labelVisibilityMode="labeled">
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="checklist" md="today" />

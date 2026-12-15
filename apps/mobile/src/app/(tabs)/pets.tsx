@@ -8,7 +8,7 @@ export default function PetsScreen() {
     <Screen title="Pets" subtitle="Pet profiles and their medications.">
       {/* TODO: list pets from GET /v1/pets */}
       <Link href={{ pathname: '/pet/[petId]', params: { petId: 'example' } }}>
-        <ThemedText type="linkPrimary">Open an example pet</ThemedText>
+        <ThemedText type="label" themeColor="primary">Open an example pet</ThemedText>
       </Link>
     </Screen>
   );

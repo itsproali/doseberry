@@ -1,6 +1,6 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Doseberry design tokens. Colours mirror brand/README.md.
+ * Light = Paper ground, dark = Night ground; the berry accent glows on dark.
  */
 
 import '@/global.css';
@@ -9,55 +9,77 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    primary: '#208AEF',
-    onPrimary: '#ffffff',
-    border: '#D9D9E0',
-    danger: '#CE2C31',
+    background: '#FFF7FA',
+    surface: '#FFFFFF',
+    surfaceMuted: '#F7EEF3',
+    surfaceSelected: '#F0E3EA',
+    surfaceRaised: '#FFFFFF',
+    border: '#EFE2E9',
+    borderStrong: '#D9C8D2',
+
+    text: '#120E1A',
+    textSecondary: '#6E6478',
+    textTertiary: '#968CA0',
+
+    primary: '#D6295F',
+    primaryPressed: '#B81F50',
+    onPrimary: '#FFFFFF',
+    primarySoft: '#FFE3EC',
+    onPrimarySoft: '#A0164A',
+    accent: '#8E3CF5',
+
+    success: '#0B8F67',
+    successSoft: '#DAF6EC',
+    warning: '#A45F00',
+    warningSoft: '#FFF0D2',
+    danger: '#CF2443',
+    dangerSoft: '#FFE2E6',
+
+    scrim: 'rgba(18, 14, 26, 0.4)',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-    primary: '#3B9BF5',
-    onPrimary: '#ffffff',
-    border: '#3A3D42',
-    danger: '#FF6369',
+    background: '#0F0B16',
+    surface: '#1A1424',
+    surfaceMuted: '#221B2E',
+    surfaceSelected: '#2C2339',
+    surfaceRaised: '#352A47',
+    border: '#2A2236',
+    borderStrong: '#3D3250',
+
+    text: '#F6F1F8',
+    textSecondary: '#A99FB4',
+    textTertiary: '#776D85',
+
+    primary: '#FF6A95',
+    primaryPressed: '#FF8BAD',
+    onPrimary: '#1A0710',
+    primarySoft: '#3A1426',
+    onPrimarySoft: '#FFB3C9',
+    accent: '#B38CFF',
+
+    success: '#3DDBA4',
+    successSoft: '#0F3328',
+    warning: '#FFBF5C',
+    warningSoft: '#3A2A0E',
+    danger: '#FF6B7F',
+    dangerSoft: '#3F1520',
+
+    scrim: 'rgba(0, 0, 0, 0.6)',
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColors = { [K in keyof typeof Colors.light]: string };
+export type ThemeColor = keyof ThemeColors;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+/**
+ * Sora (display) is embedded by the expo-font config plugin as one family with
+ * several weights; pick a face with fontWeight. Body text uses the system font.
+ */
+export const Fonts = {
+  display: 'Sora',
+  body: Platform.select({ ios: 'System', default: undefined }),
+  mono: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+} as const;
 
 export const Spacing = {
   half: 2,
@@ -69,5 +91,15 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Radius = {
+  sm: 10,
+  md: 14,
+  lg: 20,
+  xl: 28,
+  pill: 999,
+} as const;
+
+/** Minimum touch target (Material: 48dp). */
+export const TouchTarget = 48;
+
+export const MaxContentWidth = 720;

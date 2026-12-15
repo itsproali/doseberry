@@ -45,6 +45,39 @@
         {
           "enableRemoteNotifications": false
         }
+      ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Sora",
+                "fontDefinitions": [
+                  {
+                    "path": "./node_modules/@expo-google-fonts/sora/400Regular/Sora_400Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./node_modules/@expo-google-fonts/sora/600SemiBold/Sora_600SemiBold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./node_modules/@expo-google-fonts/sora/700Bold/Sora_700Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "./node_modules/@expo-google-fonts/sora/400Regular/Sora_400Regular.ttf",
+              "./node_modules/@expo-google-fonts/sora/600SemiBold/Sora_600SemiBold.ttf",
+              "./node_modules/@expo-google-fonts/sora/700Bold/Sora_700Bold.ttf"
+            ]
+          }
+        }
       ]
     ],
     "experiments": {

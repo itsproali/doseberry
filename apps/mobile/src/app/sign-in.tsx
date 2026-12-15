@@ -1,12 +1,24 @@
 import { loginSchema, registerSchema } from '@doseberry/shared';
 import { type ComponentRef, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, type TextInput } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  type TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BrandGradient } from '@/components/brand-gradient';
 import { Button } from '@/components/button';
-import { Screen } from '@/components/screen';
+import { Icon } from '@/components/icon';
+import { Illustration } from '@/components/illustrations/illustration';
+import { Logo } from '@/components/logo';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { authErrorMessage } from '@/features/auth/auth-errors';
 import { useSession } from '@/features/auth/session-provider';
 import { useTheme } from '@/hooks/use-theme';
@@ -17,6 +29,7 @@ type FieldErrors = { email?: string; password?: string };
 export default function SignInScreen() {
   const { signIn, signUp } = useSession();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const [mode, setMode] = useState<Mode>('signIn');
@@ -57,85 +70,179 @@ export default function SignInScreen() {
     }
   }
 
-  function switchMode() {
-    setMode(isSignUp ? 'signIn' : 'signUp');
+  function switchMode(next: Mode) {
+    setMode(next);
     setFieldErrors({});
     setFormError(undefined);
   }
 
   return (
     <KeyboardAvoidingView
-      style={styles.fill}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen
-        title="Doseberry"
-        subtitle={
-          isSignUp
-            ? 'Create an account to set up your pets’ medication routines.'
-            : 'Sign in to see today’s doses.'
-        }>
-        <TextField
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          error={fieldErrors.email}
-          placeholder="you@example.com"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          returnKeyType="next"
-          submitBehavior="submit"
-          onSubmitEditing={() => passwordRef.current?.focus()}
-        />
-        <TextField
-          ref={passwordRef}
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          error={fieldErrors.password}
-          placeholder={isSignUp ? 'At least 8 characters' : undefined}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete={isSignUp ? 'new-password' : 'current-password'}
-          textContentType={isSignUp ? 'newPassword' : 'password'}
-          returnKeyType="go"
-          onSubmitEditing={submit}
-        />
+      style={[styles.fill, { backgroundColor: theme.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive">
+        <BrandGradient style={[styles.hero, { paddingTop: insets.top + Spacing.three }]}>
+          <View style={styles.heroBrand}>
+            <View style={styles.markBadge}>
+              <Logo size={26} showWordmark={false} />
+            </View>
+            <ThemedText type="headline" style={styles.white}>
+              Doseberry
+            </ThemedText>
+          </View>
+          <Illustration name="petPals" tone="onBrand" width={300} style={styles.heroArt} />
+        </BrandGradient>
 
-        {formError ? (
+        <View style={[styles.sheet, { backgroundColor: theme.background }]}>
+          <View style={styles.headline}>
+            <ThemedText type="display">
+              {isSignUp ? 'Every dose, together' : 'Welcome back'}
+            </ThemedText>
+            <ThemedText themeColor="textSecondary">
+              {isSignUp
+                ? 'Create an account to set up your pets’ medication routines.'
+                : 'Sign in to see today’s doses.'}
+            </ThemedText>
+          </View>
+
+          <View
+            style={[styles.segment, { backgroundColor: theme.surfaceMuted }]}
+            accessibilityRole="tablist">
+            {(['signIn', 'signUp'] as const).map((m) => {
+              const selected = mode === m;
+              return (
+                <Pressable
+                  key={m}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                  disabled={submitting}
+                  onPress={() => switchMode(m)}
+                  style={[
+                    styles.segmentItem,
+                    selected && { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
+                  ]}>
+                  <ThemedText type="bodyStrong" themeColor={selected ? 'text' : 'textSecondary'}>
+                    {m === 'signIn' ? 'Sign in' : 'Create account'}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={styles.form}>
+            <TextField
+              label="Email"
+              icon="mail"
+              value={email}
+              onChangeText={setEmail}
+              error={fieldErrors.email}
+              placeholder="you@example.com"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+            />
+            <TextField
+              ref={passwordRef}
+              label="Password"
+              icon="lock"
+              value={password}
+              onChangeText={setPassword}
+              error={fieldErrors.password}
+              hint={isSignUp ? 'At least 8 characters' : undefined}
+              secureTextEntry
+              autoCapitalize="none"
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              textContentType={isSignUp ? 'newPassword' : 'password'}
+              returnKeyType="go"
+              onSubmitEditing={submit}
+            />
+
+            {formError ? (
+              <View
+                style={[styles.formError, { backgroundColor: theme.dangerSoft }]}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="assertive">
+                <Icon name="alert" size={18} color="danger" />
+                <ThemedText type="label" themeColor="danger" style={styles.fill}>
+                  {formError}
+                </ThemedText>
+              </View>
+            ) : null}
+
+            <Button
+              title={isSignUp ? 'Create account' : 'Sign in'}
+              onPress={submit}
+              loading={submitting}
+            />
+          </View>
+
           <ThemedText
-            type="small"
-            style={{ color: theme.danger }}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="assertive">
-            {formError}
+            type="caption"
+            themeColor="textTertiary"
+            style={[styles.center, { paddingBottom: insets.bottom }]}>
+            Doseberry helps you organize medication routines. It does not give medical advice.
+            Always follow your veterinarian’s instructions.
           </ThemedText>
-        ) : null}
-
-        <Button
-          title={isSignUp ? 'Create account' : 'Sign in'}
-          onPress={submit}
-          loading={submitting}
-        />
-        <Button
-          variant="secondary"
-          title={isSignUp ? 'I already have an account' : 'Create an account'}
-          onPress={switchMode}
-          disabled={submitting}
-        />
-
-        <ThemedText type="small" themeColor="textSecondary" style={styles.note}>
-          Doseberry helps you organize medication routines. It does not give medical advice. Always
-          follow your veterinarian’s instructions.
-        </ThemedText>
-      </Screen>
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  note: { marginTop: Spacing.two },
+  scroll: { flexGrow: 1 },
+  hero: {
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+    paddingHorizontal: Spacing.four,
+    paddingBottom: Spacing.two,
+  },
+  heroBrand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  markBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  white: { color: '#FFFFFF' },
+  heroArt: { alignSelf: 'center', marginTop: Spacing.two },
+  sheet: {
+    flexGrow: 1,
+    gap: Spacing.four - 4,
+    padding: Spacing.four,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+  },
+  headline: { gap: Spacing.one },
+  center: { textAlign: 'center' },
+  segment: { flexDirection: 'row', padding: 4, borderRadius: Radius.pill },
+  segmentItem: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'transparent',
+  },
+  form: { gap: Spacing.three },
+  formError: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    padding: Spacing.three - 4,
+    borderRadius: Radius.md,
+  },
 });

@@ -21,7 +21,7 @@ export default function HouseholdScreen() {
   return (
     <Screen title="Household" subtitle="Caregivers, invitations and account settings.">
       <ThemedText>Signed in as {me?.user.email ?? user?.email}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="label" themeColor="textSecondary">
         {loadError
           ? 'Offline: showing saved account details.'
           : me
@@ -30,11 +30,11 @@ export default function HouseholdScreen() {
       </ThemedText>
       {/* TODO: members, invitations, data export, account deletion request. */}
       {__DEV__ ? (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="label" themeColor="textSecondary">
           API: {config.apiUrl}
         </ThemedText>
       ) : null}
-      <Button variant="secondary" title="Sign out" onPress={signOut} />
+      <Button variant="outline" title="Sign out" onPress={signOut} />
     </Screen>
   );
 }
