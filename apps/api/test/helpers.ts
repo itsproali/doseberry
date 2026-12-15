@@ -36,3 +36,17 @@ export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   const list = tables.map((t) => `"public"."${t.tablename}"`).join(', ');
   await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${list} RESTART IDENTITY CASCADE`);
 }
+
+/** Registers a user and returns a bearer header plus their auto-created household. */
+export async function signUp(app: Express, email: string) {
+  const { default: request } = await import('supertest');
+  const res = await request(app).post('/v1/auth/register').send({ email, password: TEST_PASSWORD });
+  if (res.status !== 201) throw new Error(`register failed: ${res.status}`);
+  const auth = { Authorization: `Bearer ${res.body.tokens.accessToken}` };
+  const households = await request(app).get('/v1/households').set(auth);
+  return {
+    auth,
+    userId: res.body.user.id as string,
+    householdId: households.body[0].id as string,
+  };
+}

@@ -87,7 +87,12 @@ describe('GET /v1/me', () => {
       .get('/v1/me')
       .set('Authorization', `Bearer ${body.tokens.accessToken}`);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ user: body.user, memberships: [] });
+    expect(res.body).toEqual({
+      user: body.user,
+      memberships: [
+        { householdId: expect.any(String), householdName: 'My household', role: 'OWNER' },
+      ],
+    });
   });
 
   it('rejects missing, malformed and forged tokens', async () => {

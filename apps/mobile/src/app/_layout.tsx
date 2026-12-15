@@ -5,6 +5,7 @@ import { useEffect, useMemo } from 'react';
 
 import { Fonts } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
+import { ActiveHouseholdProvider } from '@/features/households/active-household';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { queryClient } from '@/lib/query-client';
@@ -60,24 +61,26 @@ function RootNavigator() {
   }, [status]);
 
   return (
-    <Stack
-      screenOptions={{
-        headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: Fonts.display, fontWeight: 600 },
-      }}>
-      <Stack.Protected guard={!isSignedIn}>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-      </Stack.Protected>
+    <ActiveHouseholdProvider enabled={isSignedIn}>
+      <Stack
+        screenOptions={{
+          headerShadowVisible: false,
+          headerTitleStyle: { fontFamily: Fonts.display, fontWeight: 600 },
+        }}>
+        <Stack.Protected guard={!isSignedIn}>
+          <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        </Stack.Protected>
 
-      <Stack.Protected guard={isSignedIn}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="pet/[petId]" options={{ title: 'Pet' }} />
-        {/* Notification taps deep-link here (PRD §9). */}
-        <Stack.Screen
-          name="dose/[occurrenceId]"
-          options={{ title: 'Dose', presentation: 'modal' }}
-        />
-      </Stack.Protected>
-    </Stack>
+        <Stack.Protected guard={isSignedIn}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="pet/[petId]" options={{ title: 'Pet' }} />
+          {/* Notification taps deep-link here (PRD §9). */}
+          <Stack.Screen
+            name="dose/[occurrenceId]"
+            options={{ title: 'Dose', presentation: 'modal' }}
+          />
+        </Stack.Protected>
+      </Stack>
+    </ActiveHouseholdProvider>
   );
 }

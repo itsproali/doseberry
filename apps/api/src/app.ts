@@ -12,6 +12,8 @@ import { authRouter } from './modules/auth/auth.routes';
 import { createAuthService } from './modules/auth/auth.service';
 import { requireAuth } from './modules/auth/require-auth';
 import { healthRouter } from './modules/health/health.routes';
+import { householdsRouter } from './modules/households/households.routes';
+import { createHouseholdsService } from './modules/households/households.service';
 import { usersRouter } from './modules/users/users.routes';
 
 export type AppDeps = {
@@ -50,7 +52,13 @@ export function createApp({ env, prisma }: AppDeps): Express {
   v1.use(healthRouter(prisma));
   v1.use('/auth', authRouter({ authService, env }));
   v1.use(usersRouter({ prisma, requireAuth: authenticated }));
-  // Mount feature modules here as they are built: v1.use('/pets', petsRouter(...)); ...
+  v1.use(
+    '/households',
+    householdsRouter({
+      householdsService: createHouseholdsService({ prisma }),
+      requireAuth: authenticated,
+    }),
+  );
   app.use('/v1', v1);
 
   app.use(notFoundHandler);

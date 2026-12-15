@@ -11,6 +11,7 @@ import type { Env } from '../../config/env';
 import type { PrismaClient } from '../../db/prisma';
 import { Prisma } from '../../generated/prisma/client';
 import { AppError } from '../../lib/errors';
+import { createOwnedHousehold } from '../households/households.service';
 import { hashPassword, verifyAgainstDummy, verifyPassword } from './password';
 import { generateRefreshToken, hashToken, signAccessToken } from './tokens';
 
@@ -84,7 +85,12 @@ export function createAuthService({ prisma, env }: AuthServiceDeps) {
       const input = registerSchema.parse(body);
       const passwordHash = await hashPassword(input.password);
       try {
-        const user = await prisma.user.create({ data: { email: input.email, passwordHash } });
+        // Every new account starts as the owner of its own household (PRD §7).
+        const user = await prisma.$transaction(async (tx) => {
+          const created = await tx.user.create({ data: { email: input.email, passwordHash } });
+          await createOwnedHousehold(tx, created.id);
+          return created;
+        });
         return await startSession(user, input.device);
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
