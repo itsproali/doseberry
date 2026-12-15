@@ -28,7 +28,7 @@ const listQuerySchema = z.object({
 const scheduleNotFound = () => notFound('Schedule not found');
 const medicationNotFound = () => notFound('Medication not found');
 
-function ruleOf(row: ScheduleRow): RecurrenceRule {
+export function ruleOf(row: ScheduleRow): RecurrenceRule {
   const base = {
     timezone: row.timezone,
     times: row.localTimes,

@@ -11,6 +11,12 @@ import { errorHandler, notFoundHandler } from './lib/errors';
 import { authRouter } from './modules/auth/auth.routes';
 import { createAuthService } from './modules/auth/auth.service';
 import { requireAuth } from './modules/auth/require-auth';
+import { dosesRouter } from './modules/doses/doses.routes';
+import { createDosesService } from './modules/doses/doses.service';
+import { invitationsRouter } from './modules/invitations/invitations.routes';
+import { createInvitationsService } from './modules/invitations/invitations.service';
+import { syncRouter } from './modules/sync/sync.routes';
+import { createSyncService } from './modules/sync/sync.service';
 import { healthRouter } from './modules/health/health.routes';
 import { householdsRouter } from './modules/households/households.routes';
 import { createHouseholdsService } from './modules/households/households.service';
@@ -25,13 +31,15 @@ import { usersRouter } from './modules/users/users.routes';
 export type AppDeps = {
   env: Omit<Env, 'PORT' | 'DATABASE_URL'>;
   prisma: PrismaClient;
+  /** The clock for time-dependent rules; tests pin it. */
+  now?: () => Date;
 };
 
 /**
  * Modular monolith (PRD §12): each feature lives in src/modules/<name>/ with its own
  * routes → validation → service → data access, and is mounted under /v1 here.
  */
-export function createApp({ env, prisma }: AppDeps): Express {
+export function createApp({ env, prisma, now }: AppDeps): Express {
   const app = express();
 
   app.disable('x-powered-by');
@@ -77,6 +85,19 @@ export function createApp({ env, prisma }: AppDeps): Express {
       schedulesService: createSchedulesService({ prisma }),
       requireAuth: authenticated,
     }),
+  );
+  v1.use(
+    dosesRouter({ dosesService: createDosesService({ prisma, now }), requireAuth: authenticated }),
+  );
+  v1.use(
+    invitationsRouter({
+      invitationsService: createInvitationsService({ prisma, now }),
+      requireAuth: authenticated,
+      env,
+    }),
+  );
+  v1.use(
+    syncRouter({ syncService: createSyncService({ prisma, now }), requireAuth: authenticated }),
   );
   app.use('/v1', v1);
 

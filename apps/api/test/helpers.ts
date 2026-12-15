@@ -6,13 +6,17 @@ import { testDatabaseUrl } from './test-db';
 
 export const TEST_PASSWORD = 'correct horse battery staple';
 
-export function createTestContext(envOverrides: Partial<AppDeps['env']> = {}): {
+export function createTestContext(
+  envOverrides: Partial<AppDeps['env']> = {},
+  options: Pick<AppDeps, 'now'> = {},
+): {
   app: Express;
   prisma: PrismaClient;
 } {
   const prisma = createPrismaClient(testDatabaseUrl());
   const app = createApp({
     prisma,
+    now: options.now,
     env: {
       NODE_ENV: 'test',
       CORS_ORIGINS: [],

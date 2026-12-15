@@ -166,28 +166,28 @@ model Medication {
 }
 
 model MedicationSchedule {
-  id             String         @id @default(uuid()) @db.Uuid
-  householdId    String         @db.Uuid
-  medicationId   String         @db.Uuid
+  id                   String         @id @default(uuid()) @db.Uuid
+  householdId          String         @db.Uuid
+  medicationId         String         @db.Uuid
   /// IANA timezone identifier, e.g. "Asia/Dhaka".
-  timezone       String
+  timezone             String
   /// Local wall-clock times, "HH:mm".
-  localTimes     String[]
-  recurrenceKind RecurrenceKind
+  localTimes           String[]
+  recurrenceKind       RecurrenceKind
   /// 0 = Sunday … 6 = Saturday. Used when recurrenceKind = WEEKDAYS.
-  weekdays       Int[]
+  weekdays             Int[]
   /// Used when recurrenceKind = INTERVAL.
-  everyNDays     Int?
-  startDate      DateTime       @db.Date
-  endDate        DateTime?      @db.Date
-  active         Boolean        @default(true)
+  everyNDays           Int?
+  startDate            DateTime       @db.Date
+  endDate              DateTime?      @db.Date
+  active               Boolean        @default(true)
   /// Edits never change a schedule in place: they save version + 1 and retire this row,
   /// so past dose events keep pointing at the times they were due (PRD §8).
-  version              Int       @default(1)
-  supersedesScheduleId String?   @unique @db.Uuid
-  deactivatedAt        DateTime? @db.Timestamptz(3)
-  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
+  version              Int            @default(1)
+  supersedesScheduleId String?        @unique @db.Uuid
+  deactivatedAt        DateTime?      @db.Timestamptz(3)
+  createdAt            DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime       @updatedAt @db.Timestamptz(3)
 
   household    Household           @relation(fields: [householdId], references: [id], onDelete: Cascade)
   medication   Medication          @relation(fields: [householdId, medicationId], references: [householdId, id])
@@ -208,32 +208,37 @@ model DoseOccurrence {
 
   schedule   MedicationSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
   doseEvents DoseEvent[]
+  firstEvent DoseEvent?         @relation("FirstEvent")
 
   @@unique([scheduleId, scheduledForUtc])
 }
 
 model DoseEvent {
-  id                String     @id @default(uuid()) @db.Uuid
-  householdId       String     @db.Uuid
-  medicationId      String     @db.Uuid
-  scheduleId        String?    @db.Uuid
-  occurrenceId      String?    @db.Uuid
-  status            DoseStatus
-  scheduledForUtc   DateTime   @db.Timestamptz(3)
-  recordedAtUtc     DateTime   @default(now()) @db.Timestamptz(3)
-  recordedByUserId  String     @db.Uuid
-  note              String?
+  id                   String     @id @default(uuid()) @db.Uuid
+  householdId          String     @db.Uuid
+  medicationId         String     @db.Uuid
+  scheduleId           String?    @db.Uuid
+  occurrenceId         String?    @db.Uuid
+  status               DoseStatus
+  scheduledForUtc      DateTime   @db.Timestamptz(3)
+  recordedAtUtc        DateTime   @default(now()) @db.Timestamptz(3)
+  recordedByUserId     String     @db.Uuid
+  note                 String?
   /// Client-generated UUID; retries with the same key return the original event.
-  idempotencyKey    String
+  idempotencyKey       String
   /// SHA-256 of the request body, to reject the same key with a different payload.
-  requestHash       String
+  requestHash          String
   /// Corrections append a new event that supersedes an earlier one; history is never overwritten.
-  supersedesEventId String?    @unique @db.Uuid
+  supersedesEventId    String?    @unique @db.Uuid
+  /// Set only on an occurrence's first event (NULL on corrections). Unique, so two people can't
+  /// both report the same dose: the second one gets ALREADY_RECORDED and corrects instead.
+  firstForOccurrenceId String?    @unique @db.Uuid
 
   household    Household           @relation(fields: [householdId], references: [id], onDelete: Cascade)
   medication   Medication          @relation(fields: [householdId, medicationId], references: [householdId, id])
   schedule     MedicationSchedule? @relation(fields: [scheduleId], references: [id])
   occurrence   DoseOccurrence?     @relation(fields: [occurrenceId], references: [id])
+  firstFor     DoseOccurrence?     @relation("FirstEvent", fields: [firstForOccurrenceId], references: [id])
   recordedBy   User                @relation(fields: [recordedByUserId], references: [id])
   supersedes   DoseEvent?          @relation("Correction", fields: [supersedesEventId], references: [id])
   supersededBy DoseEvent?          @relation("Correction")
@@ -241,4 +246,5 @@ model DoseEvent {
   @@unique([householdId, idempotencyKey])
   @@index([householdId, recordedAtUtc])
   @@index([medicationId, scheduledForUtc])
+  @@index([scheduleId, scheduledForUtc])
 }
