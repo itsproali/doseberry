@@ -14,6 +14,8 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useActiveHousehold } from '@/features/households/active-household';
+import { MedicationCard } from '@/features/medications/medication-card';
+import { useMedications } from '@/features/medications/medications-api';
 import { formatDateOnly } from '@/lib/format-date';
 import { PetAvatar } from '@/features/pets/pet-avatar';
 import { useArchivePet, usePet } from '@/features/pets/pets-api';
@@ -27,6 +29,7 @@ export default function PetScreen() {
   const { isOwner } = useActiveHousehold();
   const archive = useArchivePet(pet);
   const [confirmArchive, setConfirmArchive] = useState(false);
+  const medications = useMedications(pet?.id);
 
   if (isPending) {
     return (
@@ -42,6 +45,9 @@ export default function PetScreen() {
       </Screen>
     );
   }
+
+  const addMedication = () =>
+    router.push({ pathname: '/medication/new', params: { petId: pet.id } });
 
   const facts = [
     { icon: 'pets' as const, label: 'Species', value: SPECIES_LABELS[pet.species] },
@@ -123,16 +129,42 @@ export default function PetScreen() {
           </Animated.View>
         ) : null}
 
-        <Animated.View entering={FadeInDown.delay(200).duration(400)}>
-          <Card style={styles.meds}>
-            <Illustration name="petPals" width={200} float={false} />
-            <ThemedText type="headline" style={styles.center}>
-              Medications are coming next
+        <Animated.View entering={FadeInDown.delay(200).duration(400)} style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <ThemedText type="headline" style={styles.fill}>
+              Medications
             </ThemedText>
-            <ThemedText type="label" themeColor="textSecondary" style={styles.center}>
-              Soon you’ll add {pet.name}’s medications and reminder times here.
-            </ThemedText>
-          </Card>
+            {isOwner && !pet.archivedAt && medications.data?.length ? (
+              <Button variant="ghost" size="sm" icon="add" title="Add" onPress={addMedication} />
+            ) : null}
+          </View>
+          {medications.isPending ? (
+            <ActivityIndicator color={theme.primary} />
+          ) : medications.data?.length ? (
+            medications.data.map((m) => <MedicationCard key={m.id} medication={m} />)
+          ) : (
+            <Card style={styles.meds}>
+              <Illustration name="doseLog" width={200} float={false} />
+              <ThemedText type="headline" style={styles.center}>
+                No medications yet
+              </ThemedText>
+              <ThemedText type="label" themeColor="textSecondary" style={styles.center}>
+                {medications.error
+                  ? errorMessage(medications.error)
+                  : isOwner
+                    ? `Add ${pet.name}’s medication from your vet’s instructions, then set reminder times.`
+                    : `The household owner hasn’t added medications for ${pet.name} yet.`}
+              </ThemedText>
+              {isOwner && !pet.archivedAt && !medications.error ? (
+                <Button
+                  icon="add"
+                  title="Add a medication"
+                  onPress={addMedication}
+                  style={styles.stretch}
+                />
+              ) : null}
+            </Card>
+          )}
         </Animated.View>
 
         {isOwner ? (
@@ -215,6 +247,9 @@ const styles = StyleSheet.create({
   fact: { flex: 1, gap: Spacing.one },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   meds: { alignItems: 'center', paddingVertical: Spacing.four },
+  section: { gap: Spacing.three - 4 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 40 },
+  stretch: { alignSelf: 'stretch', marginTop: Spacing.two },
   center: { textAlign: 'center' },
   confirm: { gap: Spacing.two },
   confirmRow: { flexDirection: 'row', gap: Spacing.three - 4, marginTop: Spacing.one },

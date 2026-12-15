@@ -79,6 +79,23 @@ function RootNavigator() {
             name="pet/[petId]/edit"
             options={{ title: 'Edit pet', presentation: 'modal' }}
           />
+          <Stack.Screen name="medication/[medicationId]/index" options={{ title: '' }} />
+          <Stack.Screen
+            name="medication/new"
+            options={{ title: 'Add a medication', presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="medication/[medicationId]/edit"
+            options={{ title: 'Edit medication', presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="schedule/new"
+            options={{ title: 'Reminder times', presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="schedule/[scheduleId]/edit"
+            options={{ title: 'Edit reminder times', presentation: 'modal' }}
+          />
           {/* Notification taps deep-link here (PRD §9). */}
           <Stack.Screen
             name="dose/[occurrenceId]"

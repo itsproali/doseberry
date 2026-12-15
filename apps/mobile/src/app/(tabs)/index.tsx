@@ -13,6 +13,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useActiveHousehold } from '@/features/households/active-household';
+import { useMedications } from '@/features/medications/medications-api';
 import { usePets } from '@/features/pets/pets-api';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -58,7 +59,30 @@ export default function TodayScreen() {
   const { household, isOwner } = useActiveHousehold();
   const pets = usePets(household?.id);
   const firstPet = pets.data?.[0];
-  const done = [!!firstPet, false, false];
+  const medications = useMedications(firstPet?.id);
+  const firstMedication = medications.data?.[0];
+  const done = [!!firstPet, !!firstMedication, false];
+  const subtitles = [
+    firstPet ? `${firstPet.name} is all set` : undefined,
+    firstMedication ? `${firstMedication.name} added` : undefined,
+  ];
+  const actions: ((() => void) | undefined)[] = [
+    !firstPet
+      ? isOwner
+        ? () => router.push('/pet/new')
+        : undefined
+      : () => router.push({ pathname: '/pet/[petId]', params: { petId: firstPet.id } }),
+    firstMedication
+      ? () =>
+          router.push({
+            pathname: '/medication/[medicationId]',
+            params: { medicationId: firstMedication.id },
+          })
+      : firstPet && isOwner
+        ? () => router.push({ pathname: '/medication/new', params: { petId: firstPet.id } })
+        : undefined,
+    undefined,
+  ];
   // Occurrences arrive in M6; until then Today shows progress 0/0 and the setup guide.
   return (
     <Screen eyebrow={<Logo size={28} />}>
@@ -94,15 +118,8 @@ export default function TodayScreen() {
               <ListItem
                 key={step.title}
                 title={`${i + 1}. ${step.title}`}
-                subtitle={done[i] && firstPet ? `${firstPet.name} is all set` : step.body}
-                onPress={
-                  i === 0 && !done[0] && isOwner
-                    ? () => router.push('/pet/new')
-                    : i === 0 && firstPet
-                      ? () =>
-                          router.push({ pathname: '/pet/[petId]', params: { petId: firstPet.id } })
-                      : undefined
-                }
+                subtitle={subtitles[i] ?? step.body}
+                onPress={actions[i]}
                 trailing={
                   done[i] ? <Icon name="checkCircle" size={24} color="success" /> : undefined
                 }

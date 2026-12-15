@@ -35,6 +35,15 @@ const ICONS = {
   home: { ios: 'house.fill', android: 'home' },
   star: { ios: 'star.fill', android: 'star' },
   personAdd: { ios: 'person.badge.plus', android: 'person_add' },
+  info: { ios: 'info.circle', android: 'info' },
+  event: { ios: 'calendar', android: 'event' },
+  eventEnd: { ios: 'calendar.badge.checkmark', android: 'event_available' },
+  globe: { ios: 'globe', android: 'public' },
+  repeat: { ios: 'repeat', android: 'repeat' },
+  remove: { ios: 'minus', android: 'remove' },
+  delete: { ios: 'trash', android: 'delete' },
+  instructions: { ios: 'list.clipboard', android: 'assignment' },
+  strength: { ios: 'scalemass', android: 'scale' },
 } as const satisfies Record<string, { ios: SFSymbol; android: AndroidSymbol }>;
 
 export type IconName = keyof typeof ICONS;
