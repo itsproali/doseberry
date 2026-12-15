@@ -2,6 +2,7 @@ import type { CreateMedicationInput, Medication, UpdateMedicationInput } from '@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/session-provider';
+import { doseKeys } from '@/features/doses/doses-api';
 
 export const medicationKeys = {
   all: ['medications'] as const,
@@ -39,6 +40,8 @@ export function useStoreMedication() {
   const client = useQueryClient();
   return (medication: Medication) => {
     client.setQueryData(medicationKeys.detail(medication.id), medication);
+    // Names and date ranges show on doses and reminders.
+    void client.invalidateQueries({ queryKey: doseKeys.all });
     return client.invalidateQueries({ queryKey: medicationKeys.list(medication.petId) });
   };
 }
@@ -74,6 +77,7 @@ export function useArchiveMedication(medication: Medication | undefined) {
     onSuccess: () => {
       if (!medication) return;
       client.removeQueries({ queryKey: medicationKeys.detail(medication.id) });
+      void client.invalidateQueries({ queryKey: doseKeys.all });
       return client.invalidateQueries({ queryKey: medicationKeys.list(medication.petId) });
     },
   });

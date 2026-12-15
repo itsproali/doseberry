@@ -1,14 +1,18 @@
-import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useEffect, useMemo } from 'react';
 
 import { Fonts } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
 import { ActiveHouseholdProvider } from '@/features/households/active-household';
+import { pendingInvite } from '@/features/households/invitations-api';
+import { RemindersProvider } from '@/features/reminders/reminders-provider';
+import { useNotificationResponses } from '@/features/reminders/use-notification-responses';
+import { SyncProvider } from '@/features/sync/sync-provider';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
-import { queryClient } from '@/lib/query-client';
+import { persistOptions, queryClient } from '@/lib/query-client';
 
 // Keep the native splash screen up until the stored session has been checked.
 SplashScreen.preventAutoHideAsync();
@@ -35,12 +39,12 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
         <SessionProvider>
           <SplashScreenController />
           <RootNavigator />
         </SessionProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </ThemeProvider>
   );
 }
@@ -55,54 +59,79 @@ function RootNavigator() {
   const { status } = useSession();
   const isSignedIn = status === 'signedIn';
 
-  // Never show one account's cached data to the next.
+  // An invite opened while signed out picks up right after signing in.
   useEffect(() => {
-    if (status === 'signedOut') queryClient.clear();
-  }, [status]);
+    if (!isSignedIn) return;
+    void pendingInvite.take().then((token) => {
+      if (token) router.push({ pathname: '/invite/[token]', params: { token } });
+    });
+  }, [isSignedIn]);
+
+  useNotificationResponses(isSignedIn);
 
   return (
     <ActiveHouseholdProvider enabled={isSignedIn}>
-      <Stack
-        screenOptions={{
-          headerShadowVisible: false,
-          headerTitleStyle: { fontFamily: Fonts.display, fontWeight: 600 },
-        }}>
-        <Stack.Protected guard={!isSignedIn}>
-          <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-        </Stack.Protected>
+      <SyncProvider>
+        <RemindersProvider>
+          <Stack
+            screenOptions={{
+              headerShadowVisible: false,
+              headerTitleStyle: { fontFamily: Fonts.display, fontWeight: 600 },
+            }}>
+            <Stack.Protected guard={!isSignedIn}>
+              <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+            </Stack.Protected>
 
-        <Stack.Protected guard={isSignedIn}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="pet/[petId]/index" options={{ title: '' }} />
-          <Stack.Screen name="pet/new" options={{ title: 'Add a pet', presentation: 'modal' }} />
-          <Stack.Screen
-            name="pet/[petId]/edit"
-            options={{ title: 'Edit pet', presentation: 'modal' }}
-          />
-          <Stack.Screen name="medication/[medicationId]/index" options={{ title: '' }} />
-          <Stack.Screen
-            name="medication/new"
-            options={{ title: 'Add a medication', presentation: 'modal' }}
-          />
-          <Stack.Screen
-            name="medication/[medicationId]/edit"
-            options={{ title: 'Edit medication', presentation: 'modal' }}
-          />
-          <Stack.Screen
-            name="schedule/new"
-            options={{ title: 'Reminder times', presentation: 'modal' }}
-          />
-          <Stack.Screen
-            name="schedule/[scheduleId]/edit"
-            options={{ title: 'Edit reminder times', presentation: 'modal' }}
-          />
-          {/* Notification taps deep-link here (PRD §9). */}
-          <Stack.Screen
-            name="dose/[occurrenceId]"
-            options={{ title: 'Dose', presentation: 'modal' }}
-          />
-        </Stack.Protected>
-      </Stack>
+            <Stack.Protected guard={isSignedIn}>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="pet/[petId]/index" options={{ title: '' }} />
+              <Stack.Screen
+                name="pet/new"
+                options={{ title: 'Add a pet', presentation: 'modal' }}
+              />
+              <Stack.Screen
+                name="pet/[petId]/edit"
+                options={{ title: 'Edit pet', presentation: 'modal' }}
+              />
+              <Stack.Screen name="medication/[medicationId]/index" options={{ title: '' }} />
+              <Stack.Screen
+                name="medication/new"
+                options={{ title: 'Add a medication', presentation: 'modal' }}
+              />
+              <Stack.Screen
+                name="medication/[medicationId]/edit"
+                options={{ title: 'Edit medication', presentation: 'modal' }}
+              />
+              <Stack.Screen
+                name="schedule/new"
+                options={{ title: 'Reminder times', presentation: 'modal' }}
+              />
+              <Stack.Screen
+                name="schedule/[scheduleId]/edit"
+                options={{ title: 'Edit reminder times', presentation: 'modal' }}
+              />
+              {/* Notification taps deep-link here (PRD §9). */}
+              <Stack.Screen
+                name="dose/[occurrenceId]"
+                options={{ title: 'Dose', presentation: 'modal' }}
+              />
+              <Stack.Screen
+                name="reminders"
+                options={{ title: 'Reminders', presentation: 'modal' }}
+              />
+              <Stack.Screen name="pet/[petId]/history" options={{ title: 'Doses' }} />
+              <Stack.Screen name="sync" options={{ title: 'Sync', presentation: 'modal' }} />
+              <Stack.Screen name="join" options={{ title: 'Join', presentation: 'modal' }} />
+            </Stack.Protected>
+
+            {/* Invite links open signed in or out (PRD §8). */}
+            <Stack.Screen
+              name="invite/[token]"
+              options={{ title: 'Invite', presentation: 'modal' }}
+            />
+          </Stack>
+        </RemindersProvider>
+      </SyncProvider>
     </ActiveHouseholdProvider>
   );
 }

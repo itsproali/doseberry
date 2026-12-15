@@ -44,6 +44,13 @@ const ICONS = {
   delete: { ios: 'trash', android: 'delete' },
   instructions: { ios: 'list.clipboard', android: 'assignment' },
   strength: { ios: 'scalemass', android: 'scale' },
+  cloudOff: { ios: 'icloud.slash', android: 'cloud_off' },
+  cloudUpload: { ios: 'icloud.and.arrow.up', android: 'cloud_upload' },
+  share: { ios: 'square.and.arrow.up', android: 'share' },
+  link: { ios: 'link', android: 'link' },
+  personRemove: { ios: 'person.badge.minus', android: 'person_remove' },
+  sync: { ios: 'arrow.triangle.2.circlepath', android: 'sync' },
+  swap: { ios: 'arrow.left.arrow.right', android: 'swap_horiz' },
 } as const satisfies Record<string, { ios: SFSymbol; android: AndroidSymbol }>;
 
 export type IconName = keyof typeof ICONS;

@@ -1,3 +1,4 @@
+import type { DoseDisplayStatus } from '@doseberry/shared';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -5,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export type DoseDisplayStatus = 'given' | 'skipped' | 'due' | 'overdue' | 'upcoming';
+export type { DoseDisplayStatus };
 
 const STATUS: Record<
   DoseDisplayStatus,
@@ -19,13 +20,35 @@ const STATUS: Record<
   upcoming: { label: 'Upcoming', icon: 'clock', fg: 'textSecondary', bg: 'surfaceMuted' },
 };
 
-/** Dose status with colour, icon and label, so it never relies on colour alone. */
-export function StatusPill({ status }: { status: DoseDisplayStatus }) {
+/**
+ * Dose status with colour, icon and label, so it never relies on colour alone.
+ * `pending`: reported on this phone, not yet synced. `label` overrides the text (e.g. "Missed").
+ */
+export function StatusPill({
+  status,
+  pending,
+  label,
+}: {
+  status: DoseDisplayStatus;
+  pending?: boolean;
+  label?: string;
+}) {
   const theme = useTheme();
-  const s = STATUS[status];
+  const base = STATUS[status];
+  const s = {
+    ...base,
+    label: label ?? base.label,
+    icon: pending ? ('cloudUpload' as const) : base.icon,
+  };
   return (
     <View
-      accessibilityLabel={s.inferred ? `${s.label}, not confirmed` : s.label}
+      accessibilityLabel={
+        s.inferred
+          ? `${s.label}, not confirmed`
+          : pending
+            ? `${s.label}, saved on this phone, not synced yet`
+            : s.label
+      }
       style={[
         styles.pill,
         s.inferred

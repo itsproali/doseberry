@@ -2,6 +2,7 @@ import type { CreatePetInput, Pet, UpdatePetInput } from '@doseberry/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/session-provider';
+import { doseKeys } from '@/features/doses/doses-api';
 
 export const petKeys = {
   list: (householdId: string) => ['pets', 'list', householdId] as const,
@@ -37,6 +38,7 @@ function useInvalidatePets() {
   const client = useQueryClient();
   return (pet: Pet) => {
     client.setQueryData(petKeys.detail(pet.id), pet);
+    void client.invalidateQueries({ queryKey: doseKeys.all });
     return client.invalidateQueries({ queryKey: petKeys.list(pet.householdId) });
   };
 }
@@ -72,6 +74,7 @@ export function useArchivePet(pet: Pet | undefined) {
     onSuccess: () => {
       if (!pet) return;
       client.removeQueries({ queryKey: petKeys.detail(pet.id) });
+      void client.invalidateQueries({ queryKey: doseKeys.all });
       return client.invalidateQueries({ queryKey: petKeys.list(pet.householdId) });
     },
   });

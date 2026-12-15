@@ -1,4 +1,10 @@
-import { householdNameSchema, type HouseholdMemberView } from '@doseberry/shared';
+import {
+  householdNameSchema,
+  type HouseholdMemberView,
+  type Invitation,
+  MAX_CAREGIVERS,
+} from '@doseberry/shared';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -7,7 +13,6 @@ import { BrandGradient } from '@/components/brand-gradient';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
-import { Illustration } from '@/components/illustrations/illustration';
 import { ListItem } from '@/components/list-item';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
@@ -16,7 +21,14 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { useHouseholdDetail, useRenameHousehold } from '@/features/households/households-api';
+import {
+  useCreateInvitation,
+  useInvitations,
+  useRemoveMember,
+  useRevokeInvitation,
+} from '@/features/households/invitations-api';
 import { useTheme } from '@/hooks/use-theme';
+import { formatShortDate } from '@/lib/format-date';
 import { config } from '@/lib/config';
 import { apiFieldErrors, errorMessage } from '@/lib/form-errors';
 
@@ -25,16 +37,21 @@ const ROLE_LABEL = { OWNER: 'Owner', CAREGIVER: 'Caregiver' } as const;
 export default function HouseholdScreen() {
   const theme = useTheme();
   const { user, signOut } = useSession();
-  const { household, isOwner } = useActiveHousehold();
+  const { household, households, isOwner, setActive } = useActiveHousehold();
   const detail = useHouseholdDetail(household?.id);
   const [editing, setEditing] = useState(false);
+  const invites = useInvitations(household?.id, isOwner);
+  const createInvite = useCreateInvitation(household);
+  const remove = useRemoveMember(household?.id ?? '');
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   const members = detail.data?.members ?? [];
+  const caregivers = members.filter((m) => m.role === 'CAREGIVER').length;
+  const full = caregivers >= MAX_CAREGIVERS;
 
   return (
     <Screen
       title="Household"
-      subtitle="The people who share your pets’ care."
       refreshControl={
         <RefreshControl
           refreshing={detail.isRefetching}
@@ -93,40 +110,132 @@ export default function HouseholdScreen() {
             </ThemedText>
           ) : (
             members.map((m) => (
-              <MemberRow key={m.userId} member={m} isYou={m.userId === user?.id} />
+              <MemberRow
+                key={m.userId}
+                member={m}
+                isYou={m.userId === user?.id}
+                canRemove={isOwner && m.role === 'CAREGIVER'}
+                confirming={confirming === m.userId}
+                removing={remove.isPending && remove.variables === m.userId}
+                onRemove={() => setConfirming(m.userId)}
+                onCancel={() => setConfirming(null)}
+                onConfirm={() => remove.mutate(m.userId, { onSettled: () => setConfirming(null) })}
+              />
             ))
           )}
+          {remove.error ? (
+            <ThemedText type="label" themeColor="danger">
+              {errorMessage(remove.error)}
+            </ThemedText>
+          ) : null}
         </Card>
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(140).duration(400)}>
-        <Card style={styles.invite}>
-          <Illustration name="careCircle" width={220} float={false} />
-          <ThemedText type="headline" style={styles.center}>
-            Share the care
+      {isOwner ? (
+        <Animated.View entering={FadeInDown.delay(140).duration(400)} style={styles.inviteBlock}>
+          <Button
+            variant="tonal"
+            icon="share"
+            title={full ? `${MAX_CAREGIVERS} caregivers max` : 'Invite a caregiver'}
+            disabled={full || !household}
+            loading={createInvite.isPending}
+            onPress={() => createInvite.mutate()}
+          />
+          <ThemedText type="caption" themeColor="textTertiary" style={styles.center}>
+            Caregivers see and log every pet · link works once, for 7 days
           </ThemedText>
-          <ThemedText type="label" themeColor="textSecondary" style={styles.center}>
-            Invite a partner, family member or pet sitter so everyone knows when a dose was given.
-            Invitations are coming in the next update.
+          {createInvite.error ? (
+            <ThemedText type="label" themeColor="danger">
+              {errorMessage(createInvite.error)}
+            </ThemedText>
+          ) : null}
+          {invites.data?.length ? (
+            <Card style={styles.members}>
+              {invites.data.map((invite) => (
+                <InviteRow key={invite.id} invite={invite} householdId={invite.householdId} />
+              ))}
+            </Card>
+          ) : null}
+        </Animated.View>
+      ) : null}
+
+      {households.length > 1 ? (
+        <>
+          <ThemedText type="label" themeColor="textSecondary" style={styles.section}>
+            Your households
           </ThemedText>
-          <Button variant="tonal" icon="personAdd" title="Invite a caregiver" disabled />
-        </Card>
-      </Animated.View>
+          <Card style={styles.members}>
+            {households.map((h) => (
+              <ListItem
+                key={h.id}
+                leading={
+                  <Icon
+                    name="home"
+                    size={22}
+                    color={h.id === household?.id ? 'primary' : 'textSecondary'}
+                  />
+                }
+                title={h.name}
+                subtitle={ROLE_LABEL[h.role]}
+                onPress={h.id === household?.id ? undefined : () => setActive(h.id)}
+                trailing={
+                  h.id === household?.id ? (
+                    <Icon name="check" size={20} color="primary" />
+                  ) : undefined
+                }
+              />
+            ))}
+          </Card>
+        </>
+      ) : null}
 
       <ThemedText type="label" themeColor="textSecondary" style={styles.section}>
         Account
       </ThemedText>
-      <Card>
+      <Card style={styles.members}>
         <ListItem
           leading={<Initial email={user?.email ?? ''} />}
           title={user?.email ?? ''}
-          subtitle="Signed in on this device"
+          subtitle="Signed in"
+        />
+        <ListItem
+          leading={<Icon name="link" size={22} color="textSecondary" />}
+          title="Join with a link"
+          onPress={() => router.push('/join')}
         />
       </Card>
       {__DEV__ ? (
         <ThemedText type="caption" themeColor="textTertiary">
           API: {config.apiUrl}
         </ThemedText>
+      ) : null}
+      {!isOwner && household && user ? (
+        confirming === 'leave' ? (
+          <View style={styles.renameRow}>
+            <Button
+              variant="outline"
+              size="sm"
+              title="Stay"
+              onPress={() => setConfirming(null)}
+              style={styles.fill}
+            />
+            <Button
+              variant="danger"
+              size="sm"
+              title="Leave"
+              loading={remove.isPending}
+              onPress={() => remove.mutate(user.id, { onSuccess: () => setConfirming(null) })}
+              style={styles.fill}
+            />
+          </View>
+        ) : (
+          <Button
+            variant="ghost"
+            icon="logout"
+            title={`Leave ${household.name}`}
+            onPress={() => setConfirming('leave')}
+          />
+        )
       ) : null}
       <Button variant="outline" icon="logout" title="Sign out" onPress={signOut} />
     </Screen>
@@ -196,25 +305,90 @@ function Initial({ email }: { email: string }) {
   );
 }
 
-function MemberRow({ member, isYou }: { member: HouseholdMemberView; isYou: boolean }) {
+function MemberRow(props: {
+  member: HouseholdMemberView;
+  isYou: boolean;
+  canRemove: boolean;
+  confirming: boolean;
+  removing: boolean;
+  onRemove: () => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
   const theme = useTheme();
+  const { member } = props;
   const owner = member.role === 'OWNER';
+  if (props.confirming) {
+    return (
+      <View style={styles.confirm}>
+        <ThemedText type="bodyStrong" numberOfLines={1}>
+          Remove {member.email}?
+        </ThemedText>
+        <View style={styles.renameRow}>
+          <Button
+            variant="outline"
+            size="sm"
+            title="Cancel"
+            onPress={props.onCancel}
+            style={styles.fill}
+          />
+          <Button
+            variant="danger"
+            size="sm"
+            icon="personRemove"
+            title="Remove"
+            loading={props.removing}
+            onPress={props.onConfirm}
+            style={styles.fill}
+          />
+        </View>
+      </View>
+    );
+  }
   return (
     <ListItem
       leading={<Initial email={member.email} />}
       title={member.email}
-      subtitle={`${isYou ? 'You · ' : ''}Joined ${new Date(member.joinedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}`}
+      subtitle={`${props.isYou ? 'You · ' : ''}${ROLE_LABEL[member.role]}`}
       trailing={
-        <View
-          style={[
-            styles.role,
-            { backgroundColor: owner ? theme.primarySoft : theme.surfaceMuted },
-          ]}>
-          {owner ? <Icon name="star" size={12} color="onPrimarySoft" /> : null}
-          <ThemedText type="caption" themeColor={owner ? 'onPrimarySoft' : 'textSecondary'}>
-            {ROLE_LABEL[member.role]}
-          </ThemedText>
-        </View>
+        props.canRemove ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Remove ${member.email}`}
+            hitSlop={8}
+            onPress={props.onRemove}
+            style={[styles.iconButton, { backgroundColor: theme.surfaceMuted }]}>
+            <Icon name="personRemove" size={18} color="textSecondary" />
+          </Pressable>
+        ) : owner ? (
+          <Icon name="star" size={18} color="primary" />
+        ) : undefined
+      }
+    />
+  );
+}
+
+function InviteRow({ invite, householdId }: { invite: Invitation; householdId: string }) {
+  const theme = useTheme();
+  const revoke = useRevokeInvitation(householdId);
+  return (
+    <ListItem
+      leading={<Icon name="link" size={22} color="textSecondary" />}
+      title="Open invite"
+      subtitle={`Until ${formatShortDate(invite.expiresAt.slice(0, 10))}`}
+      trailing={
+        revoke.isPending ? (
+          <ActivityIndicator color={theme.primary} />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Revoke invite"
+            hitSlop={8}
+            onPress={() => revoke.mutate(invite.id)}
+            style={[styles.iconButton, { backgroundColor: theme.surfaceMuted }]}>
+            <Icon name="close" size={18} color="textSecondary" />
+          </Pressable>
+        )
       }
     />
   );
@@ -241,7 +415,15 @@ const styles = StyleSheet.create({
   section: { marginTop: Spacing.two },
   members: { paddingVertical: Spacing.one },
   loading: { marginVertical: Spacing.three },
-  invite: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.four },
+  inviteBlock: { gap: Spacing.two },
+  confirm: { gap: Spacing.two, paddingVertical: Spacing.two },
+  iconButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   center: { textAlign: 'center' },
   rename: { gap: Spacing.three },
   renameRow: { flexDirection: 'row', gap: Spacing.three - 4 },

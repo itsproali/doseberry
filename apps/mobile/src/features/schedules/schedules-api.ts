@@ -2,6 +2,7 @@ import type { CreateScheduleInput, Schedule, UpdateScheduleInput } from '@dosebe
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/session-provider';
+import { doseKeys } from '@/features/doses/doses-api';
 import { medicationKeys } from '@/features/medications/medications-api';
 
 export const scheduleKeys = {
@@ -25,10 +26,17 @@ export function useSchedule(id: string | undefined) {
   });
 }
 
-/** Schedules are shown inside medications: refresh every medication query after a change. */
+/**
+ * Schedules are shown inside medications, and decide which doses are due (and so which
+ * reminders this phone schedules): refresh both after a change.
+ */
 function useRefreshMedications() {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: medicationKeys.all });
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: medicationKeys.all }),
+      client.invalidateQueries({ queryKey: doseKeys.all }),
+    ]);
 }
 
 export function useCreateSchedule(medicationId: string) {

@@ -140,11 +140,6 @@ export default function MedicationScreen() {
               <ThemedText type="bodyStrong" style={styles.center}>
                 No reminder times yet
               </ThemedText>
-              <ThemedText type="label" themeColor="textSecondary" style={styles.center}>
-                {isOwner
-                  ? 'Set when each dose is due so everyone knows what’s next.'
-                  : 'The household owner hasn’t set times for this medication yet.'}
-              </ThemedText>
               {isOwner ? (
                 <Button
                   icon="clock"
@@ -183,7 +178,7 @@ export default function MedicationScreen() {
             <Card tone="muted" style={styles.confirm}>
               <ThemedText type="bodyStrong">Archive {medication.name}?</ThemedText>
               <ThemedText type="label" themeColor="textSecondary">
-                Reminders stop, but doses already logged stay in history.
+                Reminders stop. History is kept.
               </ThemedText>
               {archive.error ? (
                 <ThemedText type="label" themeColor="danger">
@@ -283,7 +278,7 @@ function ScheduleCard({ schedule, canEdit }: { schedule: Schedule; canEdit: bool
         confirmRemove ? (
           <View style={styles.confirm}>
             <ThemedText type="label" themeColor="textSecondary">
-              Stop these reminders? Doses already logged stay in history.
+              Remove these times? History is kept.
             </ThemedText>
             {remove.error ? (
               <ThemedText type="label" themeColor="danger">

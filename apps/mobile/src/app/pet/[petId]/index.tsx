@@ -13,6 +13,8 @@ import { Illustration } from '@/components/illustrations/illustration';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
+import { usePetHistory } from '@/features/doses/doses-api';
+import { HistoryList } from '@/features/doses/history-list';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { MedicationCard } from '@/features/medications/medication-card';
 import { useMedications } from '@/features/medications/medications-api';
@@ -30,6 +32,8 @@ export default function PetScreen() {
   const archive = useArchivePet(pet);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const medications = useMedications(pet?.id);
+  const history = usePetHistory(pet?.id);
+  const recent = history.data?.pages[0]?.items.slice(0, 5) ?? [];
 
   if (isPending) {
     return (
@@ -148,13 +152,11 @@ export default function PetScreen() {
               <ThemedText type="headline" style={styles.center}>
                 No medications yet
               </ThemedText>
-              <ThemedText type="label" themeColor="textSecondary" style={styles.center}>
-                {medications.error
-                  ? errorMessage(medications.error)
-                  : isOwner
-                    ? `Add ${pet.name}’s medication from your vet’s instructions, then set reminder times.`
-                    : `The household owner hasn’t added medications for ${pet.name} yet.`}
-              </ThemedText>
+              {medications.error ? (
+                <ThemedText type="label" themeColor="danger" style={styles.center}>
+                  {errorMessage(medications.error)}
+                </ThemedText>
+              ) : null}
               {isOwner && !pet.archivedAt && !medications.error ? (
                 <Button
                   icon="add"
@@ -167,12 +169,31 @@ export default function PetScreen() {
           )}
         </Animated.View>
 
+        {recent.length > 0 ? (
+          <Animated.View entering={FadeInDown.delay(260).duration(400)} style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <ThemedText type="headline" style={styles.fill}>
+                Recent doses
+              </ThemedText>
+              <Button
+                variant="ghost"
+                size="sm"
+                title="See all"
+                onPress={() =>
+                  router.push({ pathname: '/pet/[petId]/history', params: { petId: pet.id } })
+                }
+              />
+            </View>
+            <HistoryList items={recent} showPet={false} />
+          </Animated.View>
+        ) : null}
+
         {isOwner ? (
           confirmArchive ? (
             <Card tone="muted" style={styles.confirm}>
               <ThemedText type="bodyStrong">Archive {pet.name}?</ThemedText>
               <ThemedText type="label" themeColor="textSecondary">
-                {pet.name} disappears from your lists, but past records stay in history.
+                History is kept.
               </ThemedText>
               {archive.error ? (
                 <ThemedText type="label" themeColor="danger">
