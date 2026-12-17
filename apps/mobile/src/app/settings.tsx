@@ -1,5 +1,6 @@
 import * as Application from 'expo-application';
 import { router } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
 import { ActivityIndicator, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -13,6 +14,7 @@ import { useExportData, useMe } from '@/features/account/account-api';
 import { useSession } from '@/features/auth/session-provider';
 import { useReminders } from '@/features/reminders/reminders-provider';
 import { useTheme } from '@/hooks/use-theme';
+import { config } from '@/lib/config';
 import { errorMessage } from '@/lib/form-errors';
 import { telemetryAvailable, useTelemetrySharing } from '@/lib/telemetry/telemetry';
 
@@ -89,6 +91,24 @@ export default function SettingsScreen() {
             {errorMessage(exportData.error)}
           </ThemedText>
         ) : null}
+      </Section>
+
+      <Section title="About">
+        <ListItem
+          leading={<Icon name="help" size={22} color="textSecondary" />}
+          title="Help & support"
+          onPress={() => void openBrowserAsync(`${config.siteUrl}/support`)}
+        />
+        <ListItem
+          leading={<Icon name="privacy" size={22} color="textSecondary" />}
+          title="Privacy policy"
+          onPress={() => void openBrowserAsync(`${config.siteUrl}/privacy`)}
+        />
+        <ListItem
+          leading={<Icon name="document" size={22} color="textSecondary" />}
+          title="Terms"
+          onPress={() => void openBrowserAsync(`${config.siteUrl}/terms`)}
+        />
       </Section>
 
       <Button variant="outline" icon="logout" title="Sign out" onPress={signOut} />

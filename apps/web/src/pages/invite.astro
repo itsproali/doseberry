@@ -4,8 +4,8 @@ import { ALPHA_MAILTO, SITE } from '../site';
 
 /*
  * Invite links look like /invite#<token>. The token stays in the fragment, which browsers never
- * send to a server, so it isn't in any log. With Android App Links verified, the app opens
- * these links itself and this page is only seen when the app isn't installed (or on a computer).
+ * send to a server, so it isn't in any log. With Android App Links and iOS Universal Links verified, the
+ * app opens these links itself and this page is only seen when the app isn't installed (or on a computer).
  */
 ---
 
@@ -27,13 +27,14 @@ import { ALPHA_MAILTO, SITE } from '../site';
         <h2>Don’t have the app yet?</h2>
         <ol>
           <li>
-            Doseberry is in alpha on Android.{' '}
+            Install Doseberry (in alpha):{' '}
+            {SITE.playStoreUrl && <a href={SITE.playStoreUrl}>Google Play</a>}
+            {SITE.playStoreUrl && SITE.appStoreUrl && ' · '}
+            {SITE.appStoreUrl && <a href={SITE.appStoreUrl}>iPhone (TestFlight)</a>}
             {
-              SITE.playStoreUrl ? (
-                <a href={SITE.playStoreUrl}>Install it from Google Play</a>
-              ) : (
+              !SITE.playStoreUrl && !SITE.appStoreUrl && (
                 <>
-                  Ask the person who invited you to add you as a tester, or{' '}
+                  ask the person who invited you to add you as a tester, or{' '}
                   <a href={ALPHA_MAILTO}>email us to join</a>.
                 </>
               )
@@ -76,6 +77,7 @@ import { ALPHA_MAILTO, SITE } from '../site';
   if (valid) {
     const isAndroid = /Android/i.test(navigator.userAgent);
     // On Android an intent: URL opens the app if it's installed, or its Play listing if not.
+    // iPhone and others use the app scheme (Universal Links skip this page when installed).
     document.getElementById('open').href = isAndroid
       ? `intent://invite/${token}#Intent;scheme=doseberry;package=${androidPackage};end`
       : `doseberry://invite/${token}`;

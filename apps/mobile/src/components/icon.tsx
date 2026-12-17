@@ -57,6 +57,8 @@ const ICONS = {
   verified: { ios: 'checkmark.seal.fill', android: 'verified' },
   key: { ios: 'key', android: 'key' },
   insights: { ios: 'chart.bar', android: 'insights' },
+  help: { ios: 'questionmark.circle', android: 'help' },
+  document: { ios: 'doc.text', android: 'description' },
 } as const satisfies Record<string, { ios: SFSymbol; android: AndroidSymbol }>;
 
 export type IconName = keyof typeof ICONS;

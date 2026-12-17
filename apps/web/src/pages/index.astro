@@ -1,7 +1,8 @@
 ---
 import PhoneMockup from '../components/phone-mockup.astro';
 import Base from '../layouts/base.astro';
-import { ALPHA_MAILTO, SITE } from '../site';
+import StoreButtons from '../components/store-buttons.astro';
+import { SITE } from '../site';
 
 const structuredData = [
   {
@@ -18,7 +19,7 @@ const structuredData = [
     name: SITE.name,
     description: SITE.description,
     url: SITE.url,
-    operatingSystem: 'Android',
+    operatingSystem: 'Android, iOS',
     applicationCategory: 'LifestyleApplication',
     image: `${SITE.url}/icon-512.png`,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -64,13 +65,11 @@ const steps = [
         whole household, so every dose is given once, on time.
       </p>
       <div class="cta-row">
-        <a class="btn" href={SITE.playStoreUrl ?? ALPHA_MAILTO}>
-          {SITE.playStoreUrl ? 'Get it on Google Play' : 'Join the Android alpha'}
-        </a>
+        <StoreButtons />
         <a class="btn btn-ghost" href="#how">How it works</a>
       </div>
       <p class="muted small">
-        Free during the alpha · Android now, iPhone later · No ads, and your data is never sold
+        Free during the alpha · Android and iPhone · No ads, and your data is never sold
       </p>
     </div>
     <div class="hero-art">
@@ -166,12 +165,10 @@ const steps = [
   <section class="section wrap final-cta">
     <h2>Be one of the first households on Doseberry</h2>
     <p class="muted">
-      The Android alpha is free. Tell us the Google account you use on Play and we’ll send you an
+      The alpha is free on Android and iPhone. Tell us which phone you use and we’ll send you an
       invite.
     </p>
-    <a class="btn" href={SITE.playStoreUrl ?? ALPHA_MAILTO}>
-      {SITE.playStoreUrl ? 'Get it on Google Play' : 'Join the Android alpha'}
-    </a>
+    <div class="cta-row center"><StoreButtons /></div>
     <p class="muted small disclaimer">
       Doseberry is a reminder and logging tool. It doesn’t give veterinary or dosing advice. Always
       follow your veterinarian’s instructions.
@@ -196,6 +193,9 @@ const steps = [
     flex-wrap: wrap;
     gap: 0.75rem;
     margin: 2rem 0 1rem;
+  }
+  .cta-row.center {
+    justify-content: center;
   }
   .hero-art {
     display: flex;

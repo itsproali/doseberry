@@ -117,7 +117,13 @@ export async function scheduleReminders(
     const data: ReminderData = { key: dose.key, url: `/dose/${dose.key}` };
     await Notifications.scheduleNotificationAsync({
       identifier: dose.key,
-      content: { ...contentFor(dose, generic), data, categoryIdentifier: CATEGORY_ID },
+      content: {
+        ...contentFor(dose, generic),
+        data,
+        categoryIdentifier: CATEGORY_ID,
+        // iOS: a due dose may break through Focus (people can turn this off per app).
+        interruptionLevel: 'timeSensitive',
+      },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: new Date(dose.scheduledForUtc),

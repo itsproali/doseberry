@@ -1,0 +1,23 @@
+---
+import { ALPHA_MAILTO, SITE } from '../site';
+
+/* Store buttons once the links exist; until then one "Join the alpha" email button. */
+const stores = [
+  SITE.playStoreUrl && { href: SITE.playStoreUrl, label: 'Get it on Google Play' },
+  SITE.appStoreUrl && { href: SITE.appStoreUrl, label: 'Get it for iPhone' },
+].filter((s): s is { href: string; label: string } => !!s);
+---
+
+{
+  stores.length > 0 ? (
+    stores.map((s, i) => (
+      <a class:list={['btn', i > 0 && 'btn-ghost']} href={s.href}>
+        {s.label}
+      </a>
+    ))
+  ) : (
+    <a class="btn" href={ALPHA_MAILTO}>
+      Join the alpha
+    </a>
+  )
+}

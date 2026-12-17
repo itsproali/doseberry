@@ -27,7 +27,7 @@ const envSchema = z
     /** Outbound email. `disabled` drops every message (default until Resend is set up). */
     EMAIL_PROVIDER: z.enum(['disabled', 'resend']).default('disabled'),
     RESEND_API_KEY: z.string().min(1).optional(),
-    /** Sender, e.g. "Doseberry <hello@doseberry.app>". Required when EMAIL_PROVIDER=resend. */
+    /** Sender, e.g. "Doseberry <doseberry@mdali.dev>". Required when EMAIL_PROVIDER=resend. */
     EMAIL_FROM: z.string().min(1).optional(),
     /**
      * Public website, e.g. https://doseberry.mdali.dev. Invite emails link to <APP_WEB_URL>/invite

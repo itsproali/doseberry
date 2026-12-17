@@ -38,6 +38,8 @@ export function Screen({
         edges={underHeader ? ['left', 'right'] : ['top', 'left', 'right']}
         style={styles.fill}>
         <ScrollView
+          // iOS 26 headers are see-through (Liquid Glass): start content below them.
+          contentInsetAdjustmentBehavior={underHeader ? 'automatic' : 'never'}
           refreshControl={refreshControl}
           contentContainerStyle={[styles.content, { paddingBottom: Spacing.six + insets.bottom }]}
           keyboardShouldPersistTaps="handled"

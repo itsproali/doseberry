@@ -80,6 +80,8 @@ function RootNavigator() {
           <Stack
             screenOptions={{
               headerShadowVisible: false,
+              // iOS: chevron only, never the previous route's name (e.g. "(tabs)").
+              headerBackButtonDisplayMode: 'minimal',
               headerTitleStyle: { fontFamily: Fonts.display, fontWeight: 600 },
             }}>
             <Stack.Protected guard={!isSignedIn}>

@@ -45,8 +45,10 @@ Cloudflare → Workers & Pages → Create → Pages → connect the GitHub repo:
 Then add the custom domain `doseberry.mdali.dev` and turn on **Web Analytics** for the project
 (cookieless, already described in the privacy policy).
 
-**Support inbox:** Cloudflare → `mdali.dev` → Email → Email Routing: route
-`support@doseberry.mdali.dev` to your own address (Cloudflare adds the MX/TXT records).
+**Inbox:** one address for everything, `doseberry@mdali.dev` (support, privacy, deletion
+requests, and the sender of app emails). Cloudflare → `mdali.dev` → Email → Email Routing: add a
+custom address `doseberry` → your own inbox (Cloudflare adds the MX/SPF records). If `mdali.dev`
+already receives mail elsewhere, add the forward there instead.
 
 Check after deploy: `/`, `/privacy`, `/terms`, `/delete-account`, `/support`,
 `/invite#<43 chars>`, `/sitemap-index.xml`, `/robots.txt`, `/.well-known/assetlinks.json`

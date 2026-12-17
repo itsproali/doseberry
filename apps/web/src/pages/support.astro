@@ -5,11 +5,11 @@ import { SITE } from '../site';
 const faqs: { q: string; a: string }[] = [
   {
     q: 'Is Doseberry free?',
-    a: 'Yes. Doseberry is free while it’s in alpha testing on Android.',
+    a: 'Yes. Doseberry is free while it’s in alpha testing.',
   },
   {
     q: 'Is there an iPhone app?',
-    a: 'Not yet. Android comes first; an iPhone version is planned after the Android alpha.',
+    a: 'Yes. The alpha runs on Android (Google Play testing) and iPhone (TestFlight). Email us with the phone you use to join.',
   },
   {
     q: 'Does Doseberry tell me how much medication to give?',
@@ -17,7 +17,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'I’m not getting reminders. What should I check?',
-    a: 'Open Today or Household → Settings → Notifications and make sure reminders are on for this phone. If Android stopped asking for permission, tap Settings and allow notifications for Doseberry. Some phones also pause apps to save battery: set Doseberry’s battery usage to “Unrestricted”. Reminders are scheduled up to a week ahead and refreshed each time you open the app.',
+    a: 'Open Today or Household → Settings → Notifications and make sure reminders are on for this phone. If your phone stopped asking for permission, tap Settings and allow notifications for Doseberry. On iPhone, also check that a Focus mode isn’t silencing them. Some Android phones pause apps to save battery: set Doseberry’s battery usage to “Unrestricted”. Reminders are scheduled up to a week ahead and refreshed each time you open the app.',
   },
   {
     q: 'Can I hide pet and medication names on the lock screen?',
@@ -86,7 +86,7 @@ const structuredData = [
         >Email {SITE.supportEmail}</a
       >
       <p class="muted small">
-        Reporting a bug? Tell us your phone model, Android version and app version (Household →
+        Reporting a bug? Tell us your phone model, Android or iOS version and app version (Household →
         Settings, at the bottom). Please don’t include pet medical details you’d rather keep private.
       </p>
     </div>

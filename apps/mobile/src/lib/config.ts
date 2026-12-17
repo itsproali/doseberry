@@ -23,7 +23,11 @@ function resolveApiUrl(): string {
  */
 const webUrl = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, '') || undefined;
 
+/** Where the help, privacy and terms pages live, with or without EXPO_PUBLIC_WEB_URL. */
+const SITE_URL = 'https://doseberry.mdali.dev';
+
 export const config = {
   apiUrl: resolveApiUrl(),
   webUrl,
+  siteUrl: webUrl ?? SITE_URL,
 } as const;

@@ -107,15 +107,16 @@ Calm, clean, futuristic: Night/Paper grounds, berry accent, large type, dark mod
 - [x] Email verification and password reset with 6-digit codes (HMAC-stored, 30/15 min, 5 tries, 1 a minute); reset signs out every device. Codes, not links, so no website is needed
 - [x] Caregiver invite emails (Household → Email); link to `APP_WEB_URL/invite#<token>` once the website is up, `doseberry://` until then
 - [x] Screens: Verify email, Forgot password; email features hidden while the server has no provider
-- [ ] Verify the sending domain in Resend (e.g. `mail.mdali.dev`: SPF, DKIM, DMARC records)
-- [ ] Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` on the API; check each email in Gmail and Outlook
+- [ ] Verify `mdali.dev` in Resend (DKIM `resend._domainkey`, SPF/MX on the `send` subdomain, DMARC); sender `Doseberry <doseberry@mdali.dev>` (already in `render.yaml`)
+- [ ] Set `EMAIL_PROVIDER=resend` and `RESEND_API_KEY` on Render; check each email in Gmail and Outlook
 
 ## M12.5 — Website essentials `[~]` (doseberry.mdali.dev; needed before M13) ← code done, waiting on deploy
 
 The website lives in the monorepo as `apps/web`: Astro, static pages, so the blog and admin in M16
 can be added to it later. Deploy steps: `docs/android-release.md`.
 
-- [x] Simple, modern landing page: hero, three features, HTML phone mockups (real screenshots in M15), "Join the alpha" by email until `SITE.playStoreUrl` is set
+- [x] Simple, modern landing page: hero, three features, HTML phone mockups (real screenshots in M15), "Join the alpha" by email until `SITE.playStoreUrl` / `SITE.appStoreUrl` are set; Android and iPhone copy
+- [x] One email for everything: `doseberry@mdali.dev` (support, legal pages, app sender)
 - [x] Legal pages: `/privacy`, `/terms`, `/delete-account` (in-app and by-email deletion), written against what the code does
 - [x] `/support`: contact and FAQ (FAQPage structured data)
 - [x] `/invite` page: reads the token from the `#fragment`, "Open in Doseberry" (`intent://` on Android), install and paste fallbacks; `noindex`
@@ -123,7 +124,7 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [x] SEO basics: titles/descriptions, Open Graph + Twitter cards (`og.png`), `sitemap-index.xml`, `robots.txt`, canonical URLs, `MobileApplication` + `Organization` JSON-LD
 - [ ] Fill the two SHA-256 fingerprints in `public/.well-known/assetlinks.json` (EAS upload key, Play app signing key)
 - [ ] Cloudflare Pages project + `doseberry.mdali.dev` CNAME + Web Analytics; set `APP_WEB_URL` on the API
-- [ ] Make `support@doseberry.mdali.dev` receive mail (Cloudflare Email Routing)
+- [ ] Make `doseberry@mdali.dev` receive mail (Cloudflare Email Routing); it is the one address for support, privacy and app emails
 
 ## M13 — Android alpha release `[~]` ← config done, waiting on accounts and hosting
 
@@ -137,11 +138,16 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [ ] `eas init`, first production build (EAS-managed keystore), Play Console app + internal testing track, first manual AAB upload
 - [ ] Test on real devices across Android versions and timezones
 
-## M14 — iOS pass `[ ]`
+## M14 — iOS pass `[~]` ← code done, waiting on the Apple Developer account
 
-- [ ] Liquid Glass tab bar and sheets, Icon Composer icon check, SF Symbols review
-- [ ] Notification behaviour and permission flow on iOS
-- [ ] TestFlight build
+- [x] Liquid Glass tab bar (`NativeTabs`), Icon Composer icon (`assets/expo.icon`), SF Symbols for every icon
+- [x] Notifications on iOS: permission flow, 48-reminder cap (iOS limit 64), time-sensitive so doses break through Focus
+- [x] Universal Links (`applinks:doseberry.mdali.dev` + `apple-app-site-association`), export compliance, privacy manifest
+- [x] In-app Help, Privacy policy and Terms links (Settings → About), needed for App Review
+- [x] Release guide with App Privacy answers (`docs/ios-release.md`)
+- [x] Checked on the iOS Simulator
+- [ ] Apple Developer account; Team ID into `apple-app-site-association`; App Store Connect app; `ascAppId` in `eas.json`
+- [ ] TestFlight build (`eas build -p ios --profile production --auto-submit`), external group + public link → `SITE.appStoreUrl`
 
 ## M15 — App Store Optimization (ASO) `[ ]`
 
