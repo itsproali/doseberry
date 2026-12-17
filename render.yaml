@@ -30,8 +30,10 @@ services:
         value: https://doseberry.mdali.dev
       - key: CORS_ORIGINS
         value: https://doseberry.mdali.dev
-      # Switch to `resend` and add RESEND_API_KEY once mdali.dev is verified in Resend (M12).
+      # mdali.dev is verified in Resend; Render asks for the API key when the Blueprint is created.
       - key: EMAIL_PROVIDER
-        value: disabled
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
       - key: EMAIL_FROM
         value: Doseberry <doseberry@mdali.dev>

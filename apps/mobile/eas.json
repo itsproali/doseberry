@@ -13,21 +13,31 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      }
     },
     "preview": {
       "extends": "base",
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_WEB_URL": "https://doseberry.mdali.dev" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://doseberry.mdali.dev"
+      }
     },
     "production": {
       "extends": "base",
       "environment": "production",
       "autoIncrement": true,
-      "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_WEB_URL": "https://doseberry.mdali.dev" }
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://doseberry.mdali.dev"
+      }
     }
   },
   "submit": {
@@ -35,6 +45,13 @@
       "android": {
         "track": "internal",
         "releaseStatus": "completed"
+      },
+      "ios": {
+        "appleTeamId": "P2BKBU3P5R",
+        "bundleIdentifier": "com.doseberry.app",
+        "sku": "doseberry",
+        "language": "en-US",
+        "appName": "Doseberry"
       }
     }
   }

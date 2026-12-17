@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["REPLACE_WITH_APPLE_TEAM_ID.com.doseberry.app"],
+        "appIDs": ["P2BKBU3P5R.com.doseberry.app"],
         "components": [{ "/": "/invite", "comment": "Caregiver invites: /invite#<token>" }]
       }
     ]

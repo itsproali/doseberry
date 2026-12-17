@@ -20,8 +20,8 @@ Android guide's §0–§2 first (API, website, PostHog, EAS env vars); iOS uses 
 
 1. Enroll at developer.apple.com (individual is fine). Note your **Team ID** (10 characters,
    Membership details).
-2. Put it in `apps/web/public/.well-known/apple-app-site-association`: replace
-   `REPLACE_WITH_APPLE_TEAM_ID`, redeploy the site. Check:
+2. Team ID `P2BKBU3P5R` is already in `apple-app-site-association` and in `eas.json`
+   (`submit.production.ios.appleTeamId`). Redeploy the site after changing it. Check:
    `curl -sI https://doseberry.mdali.dev/.well-known/apple-app-site-association` → `200`,
    `content-type: application/json`, no redirect.
 

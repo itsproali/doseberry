@@ -102,13 +102,14 @@ Calm, clean, futuristic: Night/Paper grounds, berry accent, large type, dark mod
 - [x] Crash reporting through PostHog error tracking (same capture API, no SDK), release builds only: JS errors, scrubbed message, stack frames, pseudonymous id; fatal crashes saved to a file and sent on next launch. Off until `EXPO_PUBLIC_POSTHOG_KEY` is set
 - [x] Settings screen (Household → Settings): email status, reminders, "Share usage data" switch (analytics + crashes), export, sign out, delete account
 
-## M12 — Email via Resend `[~]` ← waiting on the Resend API key
+## M12 — Email via Resend `[~]` ← domain verified; goes live with the Render deploy
 
 - [x] Email verification and password reset with 6-digit codes (HMAC-stored, 30/15 min, 5 tries, 1 a minute); reset signs out every device. Codes, not links, so no website is needed
 - [x] Caregiver invite emails (Household → Email); link to `APP_WEB_URL/invite#<token>` once the website is up, `doseberry://` until then
 - [x] Screens: Verify email, Forgot password; email features hidden while the server has no provider
-- [ ] Verify `mdali.dev` in Resend (DKIM `resend._domainkey`, SPF/MX on the `send` subdomain, DMARC); sender `Doseberry <doseberry@mdali.dev>` (already in `render.yaml`)
-- [ ] Set `EMAIL_PROVIDER=resend` and `RESEND_API_KEY` on Render; check each email in Gmail and Outlook
+- [x] Verify `mdali.dev` in Resend (DKIM `resend._domainkey`, SPF/MX on the `send` subdomain, DMARC); sender `Doseberry <doseberry@mdali.dev>` (already in `render.yaml`)
+- [x] `EMAIL_PROVIDER=resend` in `render.yaml`
+- [ ] Paste `RESEND_API_KEY` when creating the Render Blueprint; check each email in Gmail and Outlook
 
 ## M12.5 — Website essentials `[~]` (doseberry.mdali.dev; needed before M13) ← code done, waiting on deploy
 
@@ -146,7 +147,8 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [x] In-app Help, Privacy policy and Terms links (Settings → About), needed for App Review
 - [x] Release guide with App Privacy answers (`docs/ios-release.md`)
 - [x] Checked on the iOS Simulator
-- [ ] Apple Developer account; Team ID into `apple-app-site-association`; App Store Connect app; `ascAppId` in `eas.json`
+- [x] Apple Developer account; Team ID `P2BKBU3P5R` in `apple-app-site-association` and `eas.json`
+- [ ] App Store Connect app (EAS Submit creates it on the first submit); `ascAppId` in `eas.json`
 - [ ] TestFlight build (`eas build -p ios --profile production --auto-submit`), external group + public link → `SITE.appStoreUrl`
 
 ## M15 — App Store Optimization (ASO) `[ ]`
