@@ -16,6 +16,14 @@ function resolveApiUrl(): string {
   return `http://${host ?? 'localhost'}:${API_PORT}/v1`;
 }
 
+/**
+ * Public website (EXPO_PUBLIC_WEB_URL, e.g. https://doseberry.mdali.dev). When set, shared
+ * invite links point there (an https link opens the app through Android App Links, and chat
+ * apps make it tappable); otherwise they use the doseberry:// scheme.
+ */
+const webUrl = process.env.EXPO_PUBLIC_WEB_URL?.replace(/\/$/, '') || undefined;
+
 export const config = {
   apiUrl: resolveApiUrl(),
+  webUrl,
 } as const;

@@ -1,0 +1,58 @@
+---
+import Prose from '../layouts/prose.astro';
+import { SITE } from '../site';
+
+const mailto = `mailto:${SITE.supportEmail}?subject=${encodeURIComponent('Delete my Doseberry account')}&body=${encodeURIComponent('Please delete the Doseberry account registered to this email address.')}`;
+---
+
+<Prose
+  title="Delete your account and data"
+  description="How to delete your Doseberry account and data, in the app or by email, and what is removed.">
+  <p>
+    You can delete your Doseberry account and its data at any time, from the app or by email. It’s
+    permanent and can’t be undone, so export your data first if you want a copy.
+  </p>
+
+  <h2>In the app (fastest)</h2>
+  <ol>
+    <li>Open Doseberry and go to the <strong>Household</strong> tab.</li>
+    <li>Tap <strong>Settings</strong>, then <strong>Delete account</strong>.</li>
+    <li>Check the summary of what will be deleted, enter your password and confirm.</li>
+  </ol>
+  <p>
+    Want a copy first? In the same Settings screen, tap <strong>Export my data</strong>.
+  </p>
+
+  <h2>Without the app</h2>
+  <p>
+    If you no longer have the app or can’t sign in, <a href={mailto}>email us from the address you
+    signed up with</a> ({SITE.supportEmail}). To protect your account we may ask you to confirm the
+    request with a code sent to that address. We complete requests within 30 days, usually much
+    sooner.
+  </p>
+
+  <h2>What is deleted</h2>
+  <ul>
+    <li>Your email address and password, and every signed-in session (you’re signed out everywhere).</li>
+    <li>
+      Every household you <strong>own</strong>, with all its pets, medications, schedules, dose
+      history and invites. This removes it for everyone in it, so let your caregivers know.
+    </li>
+    <li>Your membership in households you joined as a caregiver.</li>
+    <li>On your phone: the offline copy, pending dose reports and scheduled reminders.</li>
+  </ul>
+
+  <h2>What stays, and for how long</h2>
+  <ul>
+    <li>
+      Doses you logged in <strong>someone else’s</strong> household stay in their history, because
+      it’s their record of their pet’s care. They’re shown as logged by “Deleted account”, with
+      nothing that identifies you.
+    </li>
+    <li>
+      Usage events and crash reports (if you shared them) aren’t linked to your email. They’re
+      removed within 12 months.
+    </li>
+    <li>Server logs are removed within 30 days, and database backups within 30 days.</li>
+  </ul>
+</Prose>

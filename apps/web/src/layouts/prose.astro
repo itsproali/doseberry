@@ -1,0 +1,20 @@
+---
+import Base from './base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Shown under the heading, e.g. "Last updated …". */
+  meta?: string;
+}
+
+const { title, description, meta } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <article class="prose narrow">
+    <h1>{title}</h1>
+    {meta && <p class="muted small">{meta}</p>}
+    <slot />
+  </article>
+</Base>

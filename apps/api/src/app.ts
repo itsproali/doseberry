@@ -47,6 +47,7 @@ export function createApp({ env, prisma, now, mailer = createMailer(env) }: AppD
   const app = express();
 
   app.disable('x-powered-by');
+  if (env.TRUST_PROXY > 0) app.set('trust proxy', env.TRUST_PROXY);
   app.use(
     pinoHttp({
       enabled: env.NODE_ENV !== 'test',

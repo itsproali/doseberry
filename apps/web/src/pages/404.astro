@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/base.astro';
+---
+
+<Base title="Page not found" noindex>
+  <section class="narrow lost">
+    <img src="/mark.svg" alt="" width="72" height="72" />
+    <h1>This page wandered off</h1>
+    <p class="muted">Like a cat at pill time. Let’s get you back.</p>
+    <a class="btn" href="/">Go home</a>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    text-align: center;
+    padding-top: 5rem;
+  }
+  .lost h1 {
+    margin-top: 1.5rem;
+  }
+</style>

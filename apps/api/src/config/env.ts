@@ -34,6 +34,12 @@ const envSchema = z
      * when set (email apps don't open doseberry:// links); otherwise they use the app scheme.
      */
     APP_WEB_URL: z.url().optional(),
+    /**
+     * Reverse proxies in front of the API (Express `trust proxy` hop count). Set to 1 behind one
+     * load balancer (Render, Fly, Railway, Cloud Run…) so rate limits see each client's IP rather
+     * than the proxy's. 0 (default) when clients connect directly.
+     */
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_PROVIDER !== 'resend') return;

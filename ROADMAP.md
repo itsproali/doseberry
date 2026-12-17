@@ -99,9 +99,8 @@ Calm, clean, futuristic: Night/Paper grounds, berry accent, large type, dark mod
 - [x] `DELETE /me` (password again, rate-limited): deletes owned households with everything in them, leaves the rest (doses logged there stay, shown as "Deleted account"), ends every session, wipes email and password; the phone then wipes its cache, queue and reminders
 - [x] `GET /me/export`: account + every household's pets, medications, schedules, dose events (archived too, other members not named) → JSON file via the share sheet
 - [x] PostHog over its capture API (no SDK, no autocapture) with a shared event allowlist (`packages/shared/src/analytics.ts`): enum/boolean/count properties only, unknown events or keys dropped; pseudonymous account id, no GeoIP. Off until `EXPO_PUBLIC_POSTHOG_KEY` is set
-- [x] Sentry crash reporting, release builds only: no breadcrumbs, screenshots, request data or PII. Off until `EXPO_PUBLIC_SENTRY_DSN` is set
+- [x] Crash reporting through PostHog error tracking (same capture API, no SDK), release builds only: JS errors, scrubbed message, stack frames, pseudonymous id; fatal crashes saved to a file and sent on next launch. Off until `EXPO_PUBLIC_POSTHOG_KEY` is set
 - [x] Settings screen (Household → Settings): email status, reminders, "Share usage data" switch (analytics + crashes), export, sign out, delete account
-- Not yet: Sentry config plugin + source-map upload (needs `SENTRY_AUTH_TOKEN`; with EAS in M13)
 
 ## M12 — Email via Resend `[~]` ← waiting on the Resend API key
 
@@ -111,23 +110,31 @@ Calm, clean, futuristic: Night/Paper grounds, berry accent, large type, dark mod
 - [ ] Verify the sending domain in Resend (e.g. `mail.mdali.dev`: SPF, DKIM, DMARC records)
 - [ ] Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` on the API; check each email in Gmail and Outlook
 
-## M12.5 — Website essentials `[ ]` (doseberry.mdali.dev; needed before M13)
+## M12.5 — Website essentials `[~]` (doseberry.mdali.dev; needed before M13) ← code done, waiting on deploy
 
-The website lives in the monorepo as `apps/web`. It is a framework with static pages, so the blog and
-admin in M16 can be added to it later.
+The website lives in the monorepo as `apps/web`: Astro, static pages, so the blog and admin in M16
+can be added to it later. Deploy steps: `docs/android-release.md`.
 
-- [ ] Simple, modern landing page: hero, three features, screenshots, Play Store badge / "Join the alpha"
-- [ ] Legal pages: Privacy policy, Terms of service, Account & data deletion (Play Console needs the privacy and deletion URLs)
-- [ ] Support/contact page and FAQ
-- [ ] `/invite` page: reads the token from the `#fragment`, opens `doseberry://invite/<token>`, falls back to install/paste instructions
-- [ ] `/.well-known/assetlinks.json` + Android App Links for `https://doseberry.mdali.dev/invite`; set `APP_WEB_URL` on the API
-- [ ] SEO basics: titles/descriptions, Open Graph + Twitter cards, `sitemap.xml`, `robots.txt`, canonical URLs, structured data (`MobileApplication`, `Organization`)
-- [ ] Hosting (Cloudflare Pages or Vercel) with a CNAME on `mdali.dev`; privacy-friendly page analytics
+- [x] Simple, modern landing page: hero, three features, HTML phone mockups (real screenshots in M15), "Join the alpha" by email until `SITE.playStoreUrl` is set
+- [x] Legal pages: `/privacy`, `/terms`, `/delete-account` (in-app and by-email deletion), written against what the code does
+- [x] `/support`: contact and FAQ (FAQPage structured data)
+- [x] `/invite` page: reads the token from the `#fragment`, "Open in Doseberry" (`intent://` on Android), install and paste fallbacks; `noindex`
+- [x] Android App Links: `intentFilters` with `autoVerify` for `https://doseberry.mdali.dev/invite`, `+native-intent.tsx` rewrites `/invite#<token>` → `/invite/<token>`; shared links use the website when `EXPO_PUBLIC_WEB_URL` is set
+- [x] SEO basics: titles/descriptions, Open Graph + Twitter cards (`og.png`), `sitemap-index.xml`, `robots.txt`, canonical URLs, `MobileApplication` + `Organization` JSON-LD
+- [ ] Fill the two SHA-256 fingerprints in `public/.well-known/assetlinks.json` (EAS upload key, Play app signing key)
+- [ ] Cloudflare Pages project + `doseberry.mdali.dev` CNAME + Web Analytics; set `APP_WEB_URL` on the API
+- [ ] Make `support@doseberry.mdali.dev` receive mail (Cloudflare Email Routing)
 
-## M13 — Android alpha release `[ ]`
+## M13 — Android alpha release `[~]` ← config done, waiting on accounts and hosting
 
-- [ ] EAS build profiles (development, preview, production); signing
-- [ ] Play Console internal testing track; privacy policy and data-safety form
+- [x] EAS build profiles in `apps/mobile/eas.json` (development / preview APK, production AAB with remote auto-incremented versionCode), pnpm + Node pinned; `EXPO_PUBLIC_WEB_URL` per profile
+- [x] Unused permissions blocked (`SYSTEM_ALERT_WINDOW`, external storage)
+- [x] API `TRUST_PROXY` so rate limits see client IPs behind a host's load balancer
+- [x] Play Console answers written down: privacy and deletion URLs, data-safety table (`docs/android-release.md`)
+- [x] Device test plan (`docs/alpha-test-plan.md`)
+- [x] Free hosting picked and configured: Render web service (`render.yaml`, migrations on start) + Neon Postgres; Sentry dropped for PostHog error tracking
+- [ ] Create the Neon project and the Render Blueprint; set `EXPO_PUBLIC_API_URL` in EAS environments
+- [ ] `eas init`, first production build (EAS-managed keystore), Play Console app + internal testing track, first manual AAB upload
 - [ ] Test on real devices across Android versions and timezones
 
 ## M14 — iOS pass `[ ]`

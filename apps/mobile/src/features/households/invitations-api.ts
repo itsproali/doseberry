@@ -4,7 +4,7 @@ import {
   type HouseholdSummary,
   type Invitation,
   type InvitationPreview,
-  inviteUrl,
+  inviteWebUrl,
 } from '@doseberry/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
@@ -12,6 +12,7 @@ import { Share } from 'react-native';
 
 import { useSession } from '@/features/auth/session-provider';
 import { apiRequest } from '@/lib/api-client';
+import { config } from '@/lib/config';
 import { analytics } from '@/lib/telemetry/analytics';
 
 import { householdKeys } from './households-api';
@@ -47,7 +48,7 @@ export function useCreateInvitation(household: HouseholdSummary | undefined) {
       analytics.track('caregiver_invite_sent', { channel: input?.email ? 'email' : 'link' });
       if (!invite.emailed) {
         await Share.share({
-          message: `Join “${household.name}” on Doseberry to help with our pets’ medication: ${inviteUrl(invite.token)}`,
+          message: `Join “${household.name}” on Doseberry to help with our pets’ medication: ${inviteWebUrl(invite.token, config.webUrl)}`,
         });
       }
       return invite;

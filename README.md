@@ -6,6 +6,7 @@ Pet medication reminders shared across a household. Product scope: [`pet-medicat
 apps/
   mobile/     Expo SDK 58 app (Expo Router, dev client, local notifications)
   api/        Express 5 + Prisma 7 + PostgreSQL API (modular monolith)
+  web/        Astro static website: landing, legal, help, /invite (doseberry.mdali.dev)
 packages/
   shared/     Domain constants + zod schemas shared by both apps
 docker-compose.yml   Local PostgreSQL
@@ -65,6 +66,8 @@ After the first native build, day-to-day you only need `pnpm mobile` (Metro) —
 **Physical Android phone (free):** enable USB debugging, plug it in, `adb devices`, then `pnpm android`. Keep the phone on the same Wi-Fi as the Mac so it can reach the API.
 
 **Cloud builds (optional):** `cd apps/mobile && pnpm dlx eas-cli@latest build --profile development --platform android` — the free Expo plan includes a monthly build quota.
+
+**Website:** `pnpm --filter @doseberry/web dev` (http://localhost:4321). Releasing: [`docs/android-release.md`](docs/android-release.md); testing: [`docs/alpha-test-plan.md`](docs/alpha-test-plan.md).
 
 ## Everyday commands
 

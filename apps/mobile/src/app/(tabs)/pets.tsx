@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useActiveHousehold } from '@/features/households/active-household';
+import { useMedications } from '@/features/medications/medications-api';
 import { PetAvatar } from '@/features/pets/pet-avatar';
 import { usePets } from '@/features/pets/pets-api';
 import { useTheme } from '@/hooks/use-theme';
@@ -87,12 +88,7 @@ export default function PetsScreen() {
                     {SPECIES_LABELS[pet.species]}
                     {pet.birthDate ? ` · ${describeAge(pet.birthDate)}` : ''}
                   </ThemedText>
-                  <View style={[styles.tag, { backgroundColor: theme.surfaceMuted }]}>
-                    <Icon name="pill" size={13} color="textSecondary" />
-                    <ThemedText type="caption" themeColor="textSecondary">
-                      No medications yet
-                    </ThemedText>
-                  </View>
+                  <MedicationTag petId={pet.id} />
                 </View>
                 <Icon name="chevronRight" size={22} color="textTertiary" />
               </Card>
@@ -101,6 +97,22 @@ export default function PetsScreen() {
         </View>
       )}
     </Screen>
+  );
+}
+
+/** "2 medications" / "No medications yet", from the pet's (cached) medication list. */
+function MedicationTag({ petId }: { petId: string }) {
+  const theme = useTheme();
+  const { data } = useMedications(petId);
+  if (!data) return null;
+  const count = data.length;
+  return (
+    <View style={[styles.tag, { backgroundColor: theme.surfaceMuted }]}>
+      <Icon name="pill" size={13} color="textSecondary" />
+      <ThemedText type="caption" themeColor="textSecondary">
+        {count === 0 ? 'No medications yet' : `${count} medication${count === 1 ? '' : 's'}`}
+      </ThemedText>
+    </View>
   );
 }
 

@@ -1,0 +1,92 @@
+---
+import Prose from '../layouts/prose.astro';
+import { SITE } from '../site';
+---
+
+<Prose
+  title="Terms of service"
+  description="The rules for using Doseberry, including the important note that it isn’t veterinary advice."
+  meta={`Last updated ${SITE.legalUpdated}`}>
+  <p>
+    These terms apply when you use the Doseberry app or website. By creating an account you agree to
+    them. If you don’t agree, please don’t use Doseberry.
+  </p>
+
+  <h2>1. Not veterinary advice</h2>
+  <div class="callout">
+    <p>
+      Doseberry is a reminder and record-keeping tool. It does not give medical, veterinary or
+      dosing advice, and it doesn’t check whether a medication, dose or schedule is right for your
+      pet. Always follow your veterinarian’s instructions and the medication label. If your pet is
+      unwell or you’re unsure about a dose, contact your vet.
+    </p>
+  </div>
+  <p>
+    Reminders depend on your phone: notification permissions, battery-saving settings, the phone
+    being on, and the time and timezone being correct. Treat Doseberry as a helper, not as the only
+    way you keep track of important doses.
+  </p>
+
+  <h2>2. Your account</h2>
+  <ul>
+    <li>You must be at least 16 years old.</li>
+    <li>Give a working email address and keep your password safe.</li>
+    <li>You’re responsible for what happens under your account.</li>
+  </ul>
+
+  <h2>3. Households and caregivers</h2>
+  <p>
+    The household owner adds pets, medications and schedules, and decides who joins. Anyone who
+    joins with an invite link can see and log every pet in that household. Only invite people you
+    trust, and remove anyone who should no longer have access. If the owner deletes their account,
+    the household and everything in it is deleted for everyone.
+  </p>
+
+  <h2>4. Acceptable use</h2>
+  <p>Don’t:</p>
+  <ul>
+    <li>break the law or use Doseberry to harm people or animals;</li>
+    <li>try to access other people’s accounts or households;</li>
+    <li>probe, overload or disrupt the service, or get around its limits;</li>
+    <li>copy, resell or reverse engineer the service, except where the law allows it.</li>
+  </ul>
+  <p>We may suspend accounts that do these things.</p>
+
+  <h2>5. Your content</h2>
+  <p>
+    What you enter (pets, medications, notes, dose logs) stays yours. You give us permission to
+    store and process it only to run Doseberry for you and your household, as described in the
+    <a href="/privacy">privacy policy</a>.
+  </p>
+
+  <h2>6. Alpha software and changes</h2>
+  <p>
+    Doseberry is in early testing. Features may change, break or be removed, and we may need to
+    reset test data (we’ll warn you first if we can). We may update these terms; we’ll change the
+    date above and tell you in the app or by email before significant changes apply.
+  </p>
+
+  <h2>7. Price</h2>
+  <p>
+    Doseberry is free during the alpha. If we introduce paid features, we’ll tell you first, and
+    you won’t be charged without agreeing.
+  </p>
+
+  <h2>8. Ending</h2>
+  <p>
+    You can stop using Doseberry and <a href="/delete-account">delete your account</a> at any time. We
+    may end the service or your access with reasonable notice, or straight away for serious misuse.
+    Where possible, we’ll give you time to export your data.
+  </p>
+
+  <h2>9. No warranty and limits on liability</h2>
+  <p>
+    Doseberry is provided “as is”, without warranties of any kind, as far as the law allows. We’re
+    not liable for missed, late or duplicate doses, or for indirect or consequential losses. Nothing
+    in these terms limits liability that can’t be limited by law, or your statutory rights as a
+    consumer.
+  </p>
+
+  <h2>10. Contact</h2>
+  <p>Questions about these terms: <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.</p>
+</Prose>

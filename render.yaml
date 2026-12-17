@@ -1,0 +1,34 @@
+# Render Blueprint for the API (free web service). Database: Neon free tier (DATABASE_URL).
+# Render → New → Blueprint → pick this repo. Steps: docs/android-release.md §0.
+# Free instances sleep after ~15 idle minutes; the first request then takes up to a minute.
+# Reminders are local notifications, so they still fire while the API sleeps.
+services:
+  - type: web
+    name: doseberry-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    # Dev dependencies are needed for the build (tsdown) and migrations (prisma CLI).
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @doseberry/api build
+    # Free plan has no pre-deploy step, so migrations run on start (a no-op when up to date).
+    startCommand: pnpm --filter @doseberry/api db:deploy && pnpm --filter @doseberry/api start
+    healthCheckPath: /v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.11.1
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: '1'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_WEB_URL
+        value: https://doseberry.mdali.dev
+      - key: CORS_ORIGINS
+        value: https://doseberry.mdali.dev
+      - key: EMAIL_PROVIDER
+        value: disabled

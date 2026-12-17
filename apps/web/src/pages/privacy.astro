@@ -1,0 +1,199 @@
+---
+import Prose from '../layouts/prose.astro';
+import { SITE } from '../site';
+---
+
+<Prose
+  title="Privacy policy"
+  description="What Doseberry collects, why, who it’s shared with, how long it’s kept, and how to export or delete it."
+  meta={`Last updated ${SITE.legalUpdated}`}>
+  <div class="callout">
+    <p>
+      <strong>The short version:</strong> we collect what the app needs to remind you and keep your
+      household’s log. We don’t sell data, show ads or use your pets’ details for anything else.
+      Usage stats never include names, medications or notes, and you can switch them off. You can
+      export or delete everything from the app.
+    </p>
+  </div>
+
+  <p>
+    This policy covers the Doseberry mobile app and this website ({SITE.url}). “Doseberry”, “we” and
+    “us” mean the team that runs the service. Questions: <a href={`mailto:${SITE.supportEmail}`}
+      >{SITE.supportEmail}</a
+    >.
+  </p>
+
+  <h2>What we collect and why</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Data</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Your email address and password</td>
+          <td>
+            To create your account and sign you in. Passwords are stored only as a one-way hash
+            (Argon2); we can’t read them.
+          </td>
+        </tr>
+        <tr>
+          <td>Household name and member list (emails and roles)</td>
+          <td>So people you invite can share the same pets and log.</td>
+        </tr>
+        <tr>
+          <td>Pets: name, species, birth date, notes</td>
+          <td>To show who each medication is for.</td>
+        </tr>
+        <tr>
+          <td>Medications: name, strength, form, your vet’s instructions, dates, notes</td>
+          <td>To remind you, using the details you copy from your vet’s label.</td>
+        </tr>
+        <tr>
+          <td>Schedules: days, times and timezone</td>
+          <td>To work out when each dose is due.</td>
+        </tr>
+        <tr>
+          <td>Dose log: given or skipped, who logged it, when, optional note, corrections</td>
+          <td>The shared history your household relies on.</td>
+        </tr>
+        <tr>
+          <td>Sign-in sessions (hashed tokens), and short-lived email codes (hashed)</td>
+          <td>To keep you signed in securely and to verify your email or reset your password.</td>
+        </tr>
+        <tr>
+          <td>Technical request data (IP address, time, response status)</td>
+          <td>
+            To run the service, prevent abuse (rate limits) and fix problems. Our server logs don’t
+            record request bodies, so they don’t contain pet or medication details.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    We don’t ask for your name, phone number, location, contacts or photos, and Doseberry has no
+    advertising or ad tracking.
+  </p>
+
+  <h3>Usage data and crash reports (optional)</h3>
+  <p>
+    If “Share usage data” is on (Household → Settings), the app sends:
+  </p>
+  <ul>
+    <li>
+      <strong>Usage events</strong>, such as “a pet was added” or “a dose was marked given”, with
+      only counts, yes/no values and categories, the app version and platform. They never contain
+      pet names, medication details, notes or email addresses. They’re linked to a random account
+      ID, not to your email, and we don’t use your IP address to locate you.
+    </li>
+    <li>
+      <strong>Crash reports</strong> from release builds: the error and where in the app’s code it
+      happened, the app version, the OS version, and the same random account ID. No screenshots, screen contents or request data.
+    </li>
+  </ul>
+  <p>
+    The setting is on by default and you can turn it off at any time; the change applies on that
+    phone straight away.
+  </p>
+
+  <h3>On your phone</h3>
+  <p>
+    The app keeps a copy of your household’s data so it works offline. It’s stored in an encrypted
+    database whose key is held in your phone’s secure keystore, and it’s wiped when you sign out.
+    Reminders are scheduled on your phone; with “Hide names” on, the lock screen shows only “Dose
+    reminder”.
+  </p>
+
+  <h3>This website</h3>
+  <p>
+    This site uses no cookies and no advertising trackers. We count page views with Cloudflare Web
+    Analytics, which doesn’t use cookies or fingerprinting. On the invite page the invite code stays
+    in the part of the link after “#”, which browsers never send to a server.
+  </p>
+
+  <h2>Who can see your data</h2>
+  <ul>
+    <li>
+      <strong>Your household.</strong> Everyone in a household can see and log every pet in it, and
+      sees the email addresses of other members. The owner decides who joins and can remove people.
+    </li>
+    <li>
+      <strong>Service providers</strong> that run parts of Doseberry for us, only for that purpose:
+      <ul>
+        <li>Our cloud hosting and database provider (stores the account data above).</li>
+        <li>Resend: sends verification, password-reset and invite emails.</li>
+        <li>PostHog (EU servers): usage events and crash reports, if you share usage data.</li>
+        <li>Cloudflare: hosts this website and counts page views.</li>
+        <li>Google Play: distributes the app under Google’s own privacy policy.</li>
+      </ul>
+    </li>
+    <li>
+      <strong>When the law requires it.</strong> We’ll only disclose data if we’re legally required
+      to, and we’ll tell you unless we’re not allowed to.
+    </li>
+  </ul>
+  <p>We never sell or rent your data, or share it for advertising.</p>
+
+  <h2>Security</h2>
+  <p>
+    All traffic between the app and our servers is encrypted (TLS). Passwords, session tokens,
+    invite links and email codes are stored only as hashes. Every request is checked against your
+    household membership. Invite links work once and expire after 7 days. No system is perfectly
+    secure; if we learn of a breach that affects you, we’ll tell you.
+  </p>
+
+  <h2>How long we keep it</h2>
+  <ul>
+    <li>Account and household data: until you delete it or your account.</li>
+    <li>
+      Archived pets and medications: kept, with their history, until the household is deleted.
+    </li>
+    <li>Email codes: expire after 15–30 minutes. Invite links: after 7 days.</li>
+    <li>Server logs: up to 30 days.</li>
+    <li>
+      Usage events and crash reports: up to 12 months, then deleted by the provider’s retention
+      settings.
+    </li>
+  </ul>
+
+  <h2>Your choices and rights</h2>
+  <ul>
+    <li>
+      <strong>See and export:</strong> Household → Settings → Export my data gives you a file with
+      your account, households, pets, medications, schedules and dose log.
+    </li>
+    <li><strong>Correct:</strong> edit pets, medications and schedules in the app, or correct a dose.</li>
+    <li>
+      <strong>Delete:</strong> Household → Settings → Delete account. See
+      <a href="/delete-account">Account &amp; data deletion</a> for what’s removed.
+    </li>
+    <li><strong>Opt out:</strong> turn off “Share usage data” in Settings.</li>
+  </ul>
+  <p>
+    Depending on where you live (for example the EU, UK or California) you may have further rights,
+    such as to object to processing or to complain to your data protection authority. Email us to
+    use any of them; we’ll reply within 30 days. Where the law requires a legal basis, we rely on
+    providing the service you asked for (account and household data) and on our legitimate interest
+    in keeping it working (security logs, crash reports, usage stats, which you can turn off).
+  </p>
+
+  <h2>Children</h2>
+  <p>
+    Doseberry is for adults caring for pets. It isn’t meant for children under 16, and we don’t
+    knowingly collect their data. If you think a child has created an account, email us and we’ll
+    delete it.
+  </p>
+
+  <h2>International transfers</h2>
+  <p>
+    Our providers may process data in countries other than yours. Where needed, they use safeguards
+    such as the EU Standard Contractual Clauses.
+  </p>
+
+  <h2>Changes</h2>
+  <p>
+    If we change this policy we’ll update the date above, and tell you in the app or by email
+    before a significant change takes effect.
+  </p>
+</Prose>

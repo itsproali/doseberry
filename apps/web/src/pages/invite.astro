@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/base.astro';
+import { ALPHA_MAILTO, SITE } from '../site';
+
+/*
+ * Invite links look like /invite#<token>. The token stays in the fragment, which browsers never
+ * send to a server, so it isn't in any log. With Android App Links verified, the app opens
+ * these links itself and this page is only seen when the app isn't installed (or on a computer).
+ */
+---
+
+<Base
+  title="You’re invited"
+  description="Open this invite in the Doseberry app to share your pets’ medication reminders."
+  noindex>
+  <section class="narrow invite">
+    <img src="/mark.svg" alt="" width="72" height="72" />
+
+    <div id="ok" hidden>
+      <h1>You’re invited to a household on Doseberry</h1>
+      <p class="muted">
+        Open the invite in the app to see and log every pet’s doses with the rest of the household.
+      </p>
+      <a id="open" class="btn" href="#">Open in Doseberry</a>
+
+      <div class="card steps">
+        <h2>Don’t have the app yet?</h2>
+        <ol>
+          <li>
+            Doseberry is in alpha on Android.{' '}
+            {
+              SITE.playStoreUrl ? (
+                <a href={SITE.playStoreUrl}>Install it from Google Play</a>
+              ) : (
+                <>
+                  Ask the person who invited you to add you as a tester, or{' '}
+                  <a href={ALPHA_MAILTO}>email us to join</a>.
+                </>
+              )
+            }
+          </li>
+          <li>Come back to this page and tap <strong>Open in Doseberry</strong>.</li>
+          <li>
+            Still not opening? Copy the link, then in Doseberry go to <strong>Household → Join with a
+            link</strong> and paste it.
+          </li>
+        </ol>
+        <button id="copy" class="btn btn-ghost" type="button">Copy invite link</button>
+        <p class="muted small">The link works once and expires 7 days after it was sent.</p>
+      </div>
+    </div>
+
+    <div id="bad" hidden>
+      <h1>This invite link is incomplete</h1>
+      <p class="muted">
+        Part of the link may have been cut off. Open the original message and tap the whole link, or
+        ask for a new invite.
+      </p>
+      <a class="btn btn-ghost" href="/">About Doseberry</a>
+    </div>
+
+    <noscript>
+      <p>
+        Turn on JavaScript to open this invite, or copy this page’s full address and paste it in
+        Doseberry under Household → Join with a link.
+      </p>
+    </noscript>
+  </section>
+</Base>
+
+<script define:vars={{ androidPackage: SITE.androidPackage }}>
+  const token = window.location.hash.slice(1);
+  const valid = /^[A-Za-z0-9_-]{43}$/.test(token);
+  document.getElementById(valid ? 'ok' : 'bad').hidden = false;
+
+  if (valid) {
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    // On Android an intent: URL opens the app if it's installed, or its Play listing if not.
+    document.getElementById('open').href = isAndroid
+      ? `intent://invite/${token}#Intent;scheme=doseberry;package=${androidPackage};end`
+      : `doseberry://invite/${token}`;
+
+    const copy = document.getElementById('copy');
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Copy the address bar instead';
+      }
+    });
+  }
+</script>
+
+<style>
+  .invite {
+    text-align: center;
+    padding-top: 4rem;
+  }
+  .invite h1 {
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    margin-top: 1.5rem;
+  }
+  .steps {
+    text-align: left;
+    margin-top: 3rem;
+  }
+  .steps h2 {
+    font-size: 1.25rem;
+  }
+  .steps ol {
+    padding-left: 1.25rem;
+  }
+  .steps li {
+    margin-bottom: 0.6rem;
+  }
+</style>

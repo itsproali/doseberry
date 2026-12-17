@@ -32,7 +32,7 @@ export default function JoinScreen() {
             setError(undefined);
           }}
           error={error}
-          placeholder="doseberry://invite/…"
+          placeholder="Paste the invite link"
           autoCapitalize="none"
           autoCorrect={false}
           autoFocus

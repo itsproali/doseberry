@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { useEffect, useState } from 'react';
 
 import { analytics, analyticsAvailable } from './analytics';
-import { crashReporting, crashReportingAvailable } from './crash-reporting';
+import { crashReporting, crashReportingAvailable, sendPendingCrash } from './crash-reporting';
 
 /** One switch for both: "Share usage data" in Settings. On by default; stays on this phone. */
 const OPT_OUT_KEY = 'doseberry.telemetry.optOut';
@@ -19,10 +19,11 @@ function apply(on: boolean) {
   listeners.forEach((l) => l(on));
 }
 
-/** Reads the saved choice once at launch. */
+/** Reads the saved choice once at launch, then sends a crash saved by the last run (if any). */
 export async function loadTelemetryPreference(): Promise<void> {
   const value = await SecureStore.getItemAsync(OPT_OUT_KEY).catch(() => null);
   apply(value !== '1');
+  await sendPendingCrash();
 }
 
 export function setTelemetrySharing(on: boolean) {

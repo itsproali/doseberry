@@ -27,6 +27,7 @@ export function createTestContext(
       REFRESH_TOKEN_TTL_DAYS: 30,
       AUTH_RATE_LIMIT: 1000,
       EMAIL_PROVIDER: 'disabled',
+      TRUST_PROXY: 0,
       ...envOverrides,
     },
   });

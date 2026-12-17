@@ -9,3 +9,9 @@ onlyBuiltDependencies:
   - prisma
 patchedDependencies:
   expo-dev-launcher@58.1.1: patches/expo-dev-launcher@58.1.1.patch
+# @astrojs/check runs a WASM build of astro2tsx whose runtime needs these peers installed.
+packageExtensions:
+  '@napi-rs/wasm-runtime@1':
+    dependencies:
+      '@emnapi/core': '^1.7.1'
+      '@emnapi/runtime': '^1.7.1'

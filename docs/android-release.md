@@ -1,0 +1,146 @@
+# Android alpha release (M12.5 + M13)
+
+Everything here runs from `apps/mobile` unless noted. EAS CLI: `pnpm dlx eas-cli@latest <command>`
+(written `eas` below).
+
+Every service below is on a free plan. The only costs are Google Play's one-time $25 (and, for
+iOS later, Apple's $99/year).
+
+| Piece                         | Service (free plan)                            |
+| ----------------------------- | ---------------------------------------------- |
+| API                           | Render web service (`render.yaml`)             |
+| PostgreSQL                    | Neon                                           |
+| Website + web analytics       | Cloudflare Pages + Cloudflare Web Analytics    |
+| Support inbox                 | Cloudflare Email Routing → your own inbox      |
+| App analytics + crash reports | PostHog (EU cloud)                             |
+| Email (M12)                   | Resend                                         |
+| Builds and submissions        | EAS (free plan's monthly builds, or `--local`) |
+
+## 0. Database and API
+
+1. **Neon**: create a project (region: Frankfurt, `aws-eu-central-1`). Copy the **direct**
+   connection string (not the `-pooler` one; migrations need a direct connection). It ends in
+   `?sslmode=require`.
+2. **Render**: New → Blueprint → pick this repo. It reads `render.yaml`, asks for `DATABASE_URL`
+   (paste the Neon string) and generates `JWT_SECRET`. Each deploy runs the migrations on start.
+3. Check `https://<service>.onrender.com/v1/health`. Your API URL is
+   `https://<service>.onrender.com/v1`.
+
+The free instance sleeps after ~15 idle minutes and takes up to a minute to wake. Reminders are
+local notifications, so they fire regardless; only the first sync after a pause is slow.
+
+## 1. Website (doseberry.mdali.dev)
+
+```bash
+pnpm --filter @doseberry/web build      # → apps/web/dist
+```
+
+Cloudflare → Workers & Pages → Create → Pages → connect the GitHub repo:
+
+- Root directory: _(empty, repo root, so pnpm sees the workspace lockfile)_
+- Build command: `pnpm --filter @doseberry/web build`
+- Output directory: `apps/web/dist`
+- Environment variable: `NODE_VERSION=24`
+
+Then add the custom domain `doseberry.mdali.dev` and turn on **Web Analytics** for the project
+(cookieless, already described in the privacy policy).
+
+**Support inbox:** Cloudflare → `mdali.dev` → Email → Email Routing: route
+`support@doseberry.mdali.dev` to your own address (Cloudflare adds the MX/TXT records).
+
+Check after deploy: `/`, `/privacy`, `/terms`, `/delete-account`, `/support`,
+`/invite#<43 chars>`, `/sitemap-index.xml`, `/robots.txt`, `/.well-known/assetlinks.json`
+(must be `application/json`, no redirect).
+
+## 1b. PostHog (analytics + crash reports)
+
+Sign up at PostHog's EU cloud, create a project, copy its **project API key** (`phc_…`, public).
+Turn on Error tracking in the project. One key covers both: analytics events and crash reports
+(release builds only). Free plan: 1M events and 100k exceptions a month.
+
+Stack traces are minified. To read one, symbolicate it locally against the build's source map
+(`pnpm dlx metro-symbolicate <map> < trace.txt`); upload maps to PostHog later if that gets tedious.
+
+## 2. EAS environment variables
+
+Run `eas login` and `eas init` first (§3).
+
+`eas.json` sets `EXPO_PUBLIC_WEB_URL` per profile. Put the rest in EAS (`eas env:create`) for the
+`preview` and `production` environments:
+
+| Name                      | Value                                          | Visibility |
+| ------------------------- | ---------------------------------------------- | ---------- |
+| `EXPO_PUBLIC_API_URL`     | `https://<your-api-host>/v1`                   | plain text |
+| `EXPO_PUBLIC_POSTHOG_KEY` | PostHog project key (optional; off when unset) | plain text |
+
+`APP_WEB_URL` is already set to the website in `render.yaml`.
+
+## 3. Expo account and builds
+
+```bash
+eas login
+eas init        # adds extra.eas.projectId + owner to app.json: commit that
+```
+
+Google Play Console: one-time $25 developer account; create the app "Doseberry", package
+`com.doseberry.app`.
+
+```bash
+eas build --profile preview --platform android      # APK for direct install / quick checks
+eas build --profile production --platform android   # AAB for Play; versionCode auto-increments
+```
+
+The first build asks to generate an Android keystore: let EAS manage it.
+
+## 4. App Links fingerprints
+
+`apps/web/public/.well-known/assetlinks.json` has two placeholders. Replace them, redeploy the site:
+
+- **EAS upload key** (signs preview APKs): `eas credentials -p android` → SHA-256 fingerprint.
+- **Play app signing key** (signs what Play installs): Play Console → Test and release → App
+  integrity → App signing → SHA-256.
+
+Verify on a device: `adb shell pm get-app-links com.doseberry.app` should show
+`doseberry.mdali.dev: verified`. Re-verify: `adb shell pm verify-app-links --re-verify com.doseberry.app`.
+
+## 5. Play Console: internal testing
+
+1. Upload the first AAB by hand (Play requires one manual upload before the API can submit):
+   Test and release → Testing → Internal testing → Create release.
+2. Afterwards: `eas submit --profile production --platform android` (needs a Google service
+   account key uploaded to EAS: https://expo.fyi/creating-google-service-account).
+3. Testers: add their Google account emails (or a Google Group) to the internal testing list and
+   share the opt-in link. Put that link in `SITE.playStoreUrl` (`apps/web/src/site.ts`) to swap the
+   website's "Join the alpha" email button for a store button.
+
+### App content forms
+
+- **Privacy policy:** `https://doseberry.mdali.dev/privacy`
+- **Account deletion:** `https://doseberry.mdali.dev/delete-account` (in-app path: Household → Settings → Delete account)
+- **Ads:** No ads. **Target audience:** 18+ (not designed for children). **Health apps:** not a medical/health app for humans; pet care reminders.
+- **Content rating:** questionnaire → Utility/productivity, no sensitive content.
+
+### Data safety answers (matches the code and the privacy policy)
+
+Encrypted in transit: **yes**. Users can request deletion: **yes** (in-app and web).
+Data is not sold and not used for advertising.
+
+| Data type (Play category)                                         | Collected | Shared¹ | Required?                  | Purpose                               |
+| ----------------------------------------------------------------- | --------- | ------- | -------------------------- | ------------------------------------- |
+| Email address (Personal info)                                     | Yes       | No      | Required                   | Account management, app functionality |
+| Other user-generated content (pets, medications, notes, dose log) | Yes       | No      | Required                   | App functionality                     |
+| App interactions (Activity)                                       | Yes       | No      | Optional (Settings switch) | Analytics                             |
+| Crash logs, Diagnostics (App info and performance)                | Yes       | No      | Optional (same switch)     | App functionality / analytics         |
+| User IDs (pseudonymous account id)                                | Yes       | No      | Required                   | Account management, analytics         |
+
+¹ Processors acting on our behalf (Render, Neon, Resend, PostHog, Cloudflare) don't count as "sharing" under Play's definition.
+
+Not collected: name, phone, location, contacts, photos, files, payment info, device IDs.
+
+## 6. Device test matrix
+
+Use the test plan in [`alpha-test-plan.md`](alpha-test-plan.md). Cover at least:
+
+- Android 10 or 11 (no notification permission prompt), 13 (runtime permission), 14+ (exact alarm rules), latest.
+- One Samsung or Xiaomi phone (aggressive battery savers).
+- Two timezones (change the phone's zone mid-test) and a DST change if one is near.

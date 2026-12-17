@@ -1,0 +1,110 @@
+---
+import '@fontsource/sora/400.css';
+import '@fontsource/sora/600.css';
+import '@fontsource/sora/700.css';
+import '../styles/global.css';
+
+import { ALPHA_MAILTO, SITE } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Keep search engines out (e.g. the invite page). */
+  noindex?: boolean;
+  /** JSON-LD objects to embed. */
+  structuredData?: Record<string, unknown>[];
+}
+
+const { title, description = SITE.description, noindex = false, structuredData = [] } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+const canonical = new URL(path || '/', SITE.url).href;
+const ogImage = new URL('/og.png', SITE.url).href;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#FFF7FA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F0B16" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-512.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Doseberry: pet medication reminders" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {
+      structuredData.map((data) => (
+        <script type="application/ld+json" set:html={JSON.stringify(data)} />
+      ))
+    }
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a href="/" class="brand" aria-label="Doseberry home">
+          <img src="/logo-horizontal.svg" alt="Doseberry" width="137" height="48" class="logo light" />
+          <img
+            src="/logo-horizontal-white.svg"
+            alt=""
+            aria-hidden="true"
+            width="137"
+            height="48"
+            class="logo dark"
+          />
+        </a>
+        <nav aria-label="Main">
+          <a href="/#features">Features</a>
+          <a href="/support">Help</a>
+          <a class="btn btn-small" href={SITE.playStoreUrl ?? ALPHA_MAILTO}>
+            {SITE.playStoreUrl ? 'Get the app' : 'Join the alpha'}
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div>
+          <img src="/mark.svg" alt="" width="32" height="32" />
+          <p class="muted small">
+            Reminders and a shared log. Not veterinary advice: always follow your vet’s label.
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="/support">Help &amp; FAQ</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/delete-account">Delete your account</a>
+          <a href={`mailto:${SITE.supportEmail}`}>Contact</a>
+        </nav>
+      </div>
+      <p class="wrap muted small">© {year} Doseberry</p>
+    </footer>
+  </body>
+</html>

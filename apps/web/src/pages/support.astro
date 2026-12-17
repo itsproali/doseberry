@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/base.astro';
+import { SITE } from '../site';
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: 'Is Doseberry free?',
+    a: 'Yes. Doseberry is free while it’s in alpha testing on Android.',
+  },
+  {
+    q: 'Is there an iPhone app?',
+    a: 'Not yet. Android comes first; an iPhone version is planned after the Android alpha.',
+  },
+  {
+    q: 'Does Doseberry tell me how much medication to give?',
+    a: 'No. Doseberry never suggests doses. You copy the strength and instructions from your veterinarian’s label, and Doseberry reminds you and keeps the log. If you’re unsure about a dose, ask your vet.',
+  },
+  {
+    q: 'I’m not getting reminders. What should I check?',
+    a: 'Open Today or Household → Settings → Notifications and make sure reminders are on for this phone. If Android stopped asking for permission, tap Settings and allow notifications for Doseberry. Some phones also pause apps to save battery: set Doseberry’s battery usage to “Unrestricted”. Reminders are scheduled up to a week ahead and refreshed each time you open the app.',
+  },
+  {
+    q: 'Can I hide pet and medication names on the lock screen?',
+    a: 'Yes. Turn on “Hide names” under Notifications. Reminders then just say “Dose reminder”.',
+  },
+  {
+    q: 'How do I invite my partner, family or pet sitter?',
+    a: 'On the Household tab, tap “Invite a caregiver” and send the link. It works once and expires after 7 days. Caregivers can see and log every pet in the household; only the owner can add or change pets, medications and times. Up to 5 caregivers per household.',
+  },
+  {
+    q: 'The invite link didn’t open the app.',
+    a: 'Install Doseberry first, then tap the link again. If it still doesn’t open, copy the whole link, open Doseberry, go to Household → Join with a link, and paste it.',
+  },
+  {
+    q: 'Two of us logged the same dose. What happens?',
+    a: 'Only the first report counts. The second person sees that it was already logged and by whom, so the dose isn’t given twice.',
+  },
+  {
+    q: 'Does it work without internet?',
+    a: 'Yes. Reminders fire offline and you can log doses; they’re saved on your phone and sent as soon as you’re back online. Tap the sync pill on Today to see anything that’s waiting.',
+  },
+  {
+    q: 'I logged the wrong thing. Can I fix it?',
+    a: 'Open the dose and tap Correct. The correction is added to the history, so everyone can see what changed.',
+  },
+  {
+    q: 'What happens when I travel to another timezone?',
+    a: 'Each schedule keeps the timezone it was set in, so doses stay at the same local time back home. You can switch a schedule to your phone’s current timezone when editing it.',
+  },
+  {
+    q: 'How do I export or delete my data?',
+    a: 'Household → Settings → Export my data, or Delete account. See the account deletion page for details.',
+  },
+  {
+    q: 'I forgot my password.',
+    a: 'On the sign-in screen, tap “Forgot password?” and we’ll email you a 6-digit code to set a new one.',
+  },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+];
+---
+
+<Base
+  title="Help & FAQ"
+  description="Answers about reminders, caregivers, offline use, privacy and your Doseberry account, and how to contact us."
+  structuredData={structuredData}>
+  <div class="prose narrow">
+    <h1>Help &amp; FAQ</h1>
+    <div class="card contact">
+      <h2>Contact us</h2>
+      <p class="muted">
+        Questions, bugs or feedback from the alpha: we read everything and usually reply within two
+        working days.
+      </p>
+      <a class="btn" href={`mailto:${SITE.supportEmail}?subject=${encodeURIComponent('Doseberry help')}`}
+        >Email {SITE.supportEmail}</a
+      >
+      <p class="muted small">
+        Reporting a bug? Tell us your phone model, Android version and app version (Household →
+        Settings, at the bottom). Please don’t include pet medical details you’d rather keep private.
+      </p>
+    </div>
+
+    <h2>Frequently asked questions</h2>
+    {
+      faqs.map(({ q, a }) => (
+        <details>
+          <summary>{q}</summary>
+          <p class="muted">{a}</p>
+        </details>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .contact {
+    margin: 2rem 0 1rem;
+  }
+  .contact h2 {
+    margin-top: 0;
+  }
+  .contact .btn {
+    margin-bottom: 1rem;
+  }
+</style>

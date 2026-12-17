@@ -13,7 +13,7 @@ import { SyncProvider } from '@/features/sync/sync-provider';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { persistOptions, queryClient } from '@/lib/query-client';
-import { initCrashReporting, wrapRoot } from '@/lib/telemetry/crash-reporting';
+import { initCrashReporting } from '@/lib/telemetry/crash-reporting';
 import { loadTelemetryPreference } from '@/lib/telemetry/telemetry';
 
 // Keep the native splash screen up until the stored session has been checked.
@@ -21,9 +21,7 @@ SplashScreen.preventAutoHideAsync();
 initCrashReporting();
 void loadTelemetryPreference();
 
-export default wrapRoot(RootLayout);
-
-function RootLayout() {
+export default function RootLayout() {
   const scheme = useColorScheme();
   const theme = useTheme();
   const navTheme = useMemo(() => {

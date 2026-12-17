@@ -1,0 +1,300 @@
+---
+import PhoneMockup from '../components/phone-mockup.astro';
+import Base from '../layouts/base.astro';
+import { ALPHA_MAILTO, SITE } from '../site';
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/icon-512.png`,
+    email: SITE.supportEmail,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    name: SITE.name,
+    description: SITE.description,
+    url: SITE.url,
+    operatingSystem: 'Android',
+    applicationCategory: 'LifestyleApplication',
+    image: `${SITE.url}/icon-512.png`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+
+const features = [
+  {
+    title: 'Reminders that just work',
+    body: 'Daily, on chosen weekdays or every few days, several times a day. Reminders follow your timezone and daylight saving, and still fire when you’re offline.',
+    icon: 'bell',
+  },
+  {
+    title: 'One tap, whole household',
+    body: 'Invite up to five caregivers with a link. Anyone can tap Given or Skip, from the app or the notification, and everyone sees it. No more “did you feed her the pill?”',
+    icon: 'people',
+  },
+  {
+    title: 'A history you can trust',
+    body: 'Every dose shows who logged it and when. Missed doses are marked, corrections are kept, and you can export it all before a vet visit.',
+    icon: 'list',
+  },
+];
+
+const steps = [
+  ['Add your pet', 'Dog, cat or anyone else. Just a name is enough.'],
+  [
+    'Add the medication',
+    'Copy the strength and instructions from your vet’s label. Doseberry never suggests doses.',
+  ],
+  ['Set the times', 'Pick the days and times. You’ll see the next dose before you save.'],
+  ['Share it', 'Send the invite link to whoever helps. They log doses from their own phone.'],
+];
+---
+
+<Base structuredData={structuredData}>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">Pet medication reminders</p>
+      <h1>Never wonder <span class="gradient-text">“did someone give it?”</span> again</h1>
+      <p class="lede muted">
+        Doseberry reminds you when your pet’s medication is due and keeps one shared log for the
+        whole household, so every dose is given once, on time.
+      </p>
+      <div class="cta-row">
+        <a class="btn" href={SITE.playStoreUrl ?? ALPHA_MAILTO}>
+          {SITE.playStoreUrl ? 'Get it on Google Play' : 'Join the Android alpha'}
+        </a>
+        <a class="btn btn-ghost" href="#how">How it works</a>
+      </div>
+      <p class="muted small">
+        Free during the alpha · Android now, iPhone later · No ads, and your data is never sold
+      </p>
+    </div>
+    <div class="hero-art">
+      <PhoneMockup screen="today" label="Today: what’s due, what’s done" />
+    </div>
+  </section>
+
+  <section id="features" class="section wrap">
+    <div class="feature-grid">
+      {
+        features.map((f) => (
+          <article class="card feature">
+            <div class="feature-icon" aria-hidden="true">
+              {f.icon === 'bell' && (
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+              )}
+              {f.icon === 'people' && (
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              )}
+              {f.icon === 'list' && (
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              )}
+            </div>
+            <h3>{f.title}</h3>
+            <p class="muted">{f.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head">
+      <p class="eyebrow">A look inside</p>
+      <h2>Calm, clear and quick to use at 7 a.m.</h2>
+    </div>
+    <div class="phones">
+      <PhoneMockup screen="today" label="See what’s due today at a glance" />
+      <PhoneMockup screen="reminder" label="Log it straight from the reminder" />
+      <PhoneMockup screen="history" label="Know who gave what, and when" />
+    </div>
+  </section>
+
+  <section id="how" class="section wrap">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>Set up in about two minutes</h2>
+    </div>
+    <ol class="steps">
+      {
+        steps.map(([title, body], i) => (
+          <li class="card">
+            <span class="step-no">{i + 1}</span>
+            <h3>{title}</h3>
+            <p class="muted">{body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section wrap">
+    <div class="privacy card">
+      <div>
+        <p class="eyebrow">Private by design</p>
+        <h2>Your pets’ health is nobody else’s business</h2>
+      </div>
+      <ul>
+        <li>Data on your phone is stored encrypted, and invite links work once.</li>
+        <li>Lock-screen reminders can hide pet and medication names.</li>
+        <li>
+          Usage stats never include names, medications or notes, and you can turn them off.
+        </li>
+        <li>
+          Export everything or delete your account from the app, any time. <a href="/privacy"
+            >Read the privacy policy</a
+          >.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap final-cta">
+    <h2>Be one of the first households on Doseberry</h2>
+    <p class="muted">
+      The Android alpha is free. Tell us the Google account you use on Play and we’ll send you an
+      invite.
+    </p>
+    <a class="btn" href={SITE.playStoreUrl ?? ALPHA_MAILTO}>
+      {SITE.playStoreUrl ? 'Get it on Google Play' : 'Join the Android alpha'}
+    </a>
+    <p class="muted small disclaimer">
+      Doseberry is a reminder and logging tool. It doesn’t give veterinary or dosing advice. Always
+      follow your veterinarian’s instructions.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding-top: 4.5rem;
+  }
+  .lede {
+    font-size: 1.2rem;
+    max-width: 34rem;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 2rem 0 1rem;
+  }
+  .hero-art {
+    display: flex;
+    justify-content: center;
+    position: relative;
+  }
+  .hero-art::before {
+    content: '';
+    position: absolute;
+    inset: 10% 5%;
+    background: var(--gradient);
+    filter: blur(70px);
+    opacity: 0.3;
+    border-radius: 50%;
+  }
+  .hero-art :global(figcaption) {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-top: 3rem;
+    }
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+  .feature-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--gradient);
+    color: #fff;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-head {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+  }
+  .step-no {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .privacy {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 2rem;
+    align-items: center;
+    padding: 2.5rem;
+  }
+  .privacy ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  .privacy li {
+    margin-bottom: 0.6rem;
+  }
+  @media (max-width: 760px) {
+    .privacy {
+      grid-template-columns: 1fr;
+      padding: 1.75rem;
+    }
+  }
+
+  .final-cta {
+    text-align: center;
+    max-width: 640px;
+  }
+  .disclaimer {
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,362 @@
+---
+/**
+ * A phone drawn in HTML/CSS with one of three app screens. Lighter and sharper than
+ * screenshots; swap for real store screenshots once they exist (M15).
+ */
+interface Props {
+  screen: 'today' | 'reminder' | 'history';
+  label: string;
+}
+
+const { screen, label } = Astro.props;
+---
+
+<figure class="phone-figure">
+  <div class="phone" role="img" aria-label={label}>
+    <div class="notch"></div>
+    {
+      screen === 'today' && (
+        <div class="screen">
+          <p class="s-eyebrow">Wednesday</p>
+          <p class="s-title">Today</p>
+          <div class="hero">
+            <p class="hero-label">Next dose · 6:00 PM</p>
+            <p class="hero-name">Apoquel</p>
+            <p class="hero-pet">Biscuit · 1 tablet with food</p>
+            <div class="hero-actions">
+              <span class="pill-btn solid">Given</span>
+              <span class="pill-btn">Skip</span>
+            </div>
+          </div>
+          <div class="row">
+            <span class="avatar dog" />
+            <div>
+              <p class="r-name">Thyroid tablet</p>
+              <p class="r-sub">Miso · 8:00 AM</p>
+            </div>
+            <span class="status given">Given</span>
+          </div>
+          <div class="row">
+            <span class="avatar cat" />
+            <div>
+              <p class="r-name">Ear drops</p>
+              <p class="r-sub">Pepper · 12:30 PM</p>
+            </div>
+            <span class="status overdue">Overdue</span>
+          </div>
+          <div class="row">
+            <span class="avatar dog" />
+            <div>
+              <p class="r-name">Apoquel</p>
+              <p class="r-sub">Biscuit · 6:00 PM</p>
+            </div>
+            <span class="status due">Due</span>
+          </div>
+        </div>
+      )
+    }
+    {
+      screen === 'reminder' && (
+        <div class="screen lock">
+          <p class="clock">5:59</p>
+          <p class="date">Wednesday, 16 December</p>
+          <div class="notif">
+            <div class="notif-head">
+              <img src="/favicon.svg" alt="" width="18" height="18" />
+              <span>Doseberry · now</span>
+            </div>
+            <p class="notif-title">Biscuit · Apoquel</p>
+            <p class="notif-body">6:00 PM dose is due. Mark it given or skipped.</p>
+            <div class="notif-actions">
+              <span>GIVEN</span>
+              <span>SKIP</span>
+            </div>
+          </div>
+          <p class="lock-hint">“Hide names” turns this into a plain “Dose reminder”.</p>
+        </div>
+      )
+    }
+    {
+      screen === 'history' && (
+        <div class="screen">
+          <p class="s-title">History</p>
+          <p class="day">Today</p>
+          <div class="row">
+            <span class="avatar dog" />
+            <div>
+              <p class="r-name">Thyroid tablet</p>
+              <p class="r-sub">Sam · 8:04 AM</p>
+            </div>
+            <span class="status given">Given</span>
+          </div>
+          <p class="day">Yesterday</p>
+          <div class="row">
+            <span class="avatar dog" />
+            <div>
+              <p class="r-name">Apoquel</p>
+              <p class="r-sub">Alex · 6:12 PM</p>
+            </div>
+            <span class="status given">Given</span>
+          </div>
+          <div class="row">
+            <span class="avatar cat" />
+            <div>
+              <p class="r-name">Ear drops</p>
+              <p class="r-sub">Sam · 12:40 PM</p>
+            </div>
+            <span class="status skipped">Skipped</span>
+          </div>
+          <div class="row">
+            <span class="avatar cat" />
+            <div>
+              <p class="r-name">Ear drops</p>
+              <p class="r-sub">Due 7:30 AM</p>
+            </div>
+            <span class="status missed">Missed</span>
+          </div>
+        </div>
+      )
+    }
+  </div>
+  <figcaption>{label}</figcaption>
+</figure>
+
+<style>
+  .phone-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  figcaption {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-align: center;
+    max-width: 260px;
+  }
+  .phone {
+    --p-bg: #fff7fa;
+    --p-card: #fff;
+    --p-text: #120e1a;
+    --p-muted: #6b6278;
+    --p-border: #f0dce6;
+    position: relative;
+    width: 270px;
+    aspect-ratio: 9 / 16.5;
+    border-radius: 42px;
+    padding: 10px;
+    background: #120e1a;
+    box-shadow:
+      0 30px 60px rgb(18 14 26 / 0.25),
+      inset 0 0 0 2px #2e2540;
+  }
+  @media (prefers-color-scheme: dark) {
+    .phone {
+      --p-bg: #0f0b16;
+      --p-card: #1a1424;
+      --p-text: #f7f1fb;
+      --p-muted: #b3a9bf;
+      --p-border: #2e2540;
+      box-shadow:
+        0 30px 60px rgb(0 0 0 / 0.5),
+        inset 0 0 0 2px #3a3050;
+    }
+  }
+  .notch {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #000;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+  .screen {
+    height: 100%;
+    border-radius: 32px;
+    background: var(--p-bg);
+    color: var(--p-text);
+    padding: 44px 14px 14px;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .screen p {
+    margin: 0;
+  }
+  .s-eyebrow {
+    color: var(--p-muted);
+    font-size: 10px;
+  }
+  .s-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 12px !important;
+  }
+  .hero {
+    background: var(--gradient);
+    color: #fff;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .hero-label {
+    opacity: 0.9;
+    font-size: 10px;
+  }
+  .hero-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+    margin: 2px 0 !important;
+  }
+  .hero-pet {
+    opacity: 0.9;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .pill-btn {
+    flex: 1;
+    text-align: center;
+    padding: 6px 0;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.6);
+    font-weight: 600;
+  }
+  .pill-btn.solid {
+    background: #fff;
+    color: var(--berry-500);
+    border-color: #fff;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--p-card);
+    border: 1px solid var(--p-border);
+    border-radius: 14px;
+    padding: 9px 10px;
+    margin-bottom: 7px;
+  }
+  .row > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .r-name {
+    font-weight: 600;
+  }
+  .r-sub {
+    color: var(--p-muted);
+    font-size: 10px;
+  }
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .avatar.dog {
+    background: linear-gradient(135deg, #ffd3b0, #ff9a76);
+  }
+  .avatar.cat {
+    background: linear-gradient(135deg, #d6c8ff, #9b7bff);
+  }
+  .status {
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .status.given {
+    background: rgb(18 184 134 / 0.15);
+    color: #0b8f68;
+  }
+  .status.due {
+    background: rgb(232 52 110 / 0.12);
+    color: var(--berry-500);
+  }
+  .status.overdue {
+    border: 1.5px dashed var(--amber-500);
+    color: #b87400;
+  }
+  .status.skipped {
+    background: rgb(107 98 120 / 0.15);
+    color: var(--p-muted);
+  }
+  .status.missed {
+    border: 1.5px dashed var(--p-muted);
+    color: var(--p-muted);
+  }
+  @media (prefers-color-scheme: dark) {
+    .status.given {
+      color: var(--leaf-300);
+    }
+    .status.overdue {
+      color: #ffc24d;
+    }
+  }
+  .day {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--p-muted);
+    margin: 10px 0 6px !important;
+  }
+  .lock {
+    background:
+      radial-gradient(circle at 30% 20%, rgb(255 106 149 / 0.55), transparent 55%),
+      radial-gradient(circle at 80% 80%, rgb(142 60 245 / 0.55), transparent 55%), #1a1024;
+    color: #fff;
+    text-align: center;
+  }
+  .clock {
+    font-family: var(--font-display);
+    font-size: 54px;
+    font-weight: 600;
+    margin-top: 16px !important;
+    line-height: 1;
+  }
+  .date {
+    opacity: 0.85;
+    margin-bottom: 26px !important;
+  }
+  .notif {
+    text-align: left;
+    background: rgb(255 255 255 / 0.92);
+    color: #120e1a;
+    border-radius: 18px;
+    padding: 12px;
+  }
+  .notif-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #6b6278;
+    font-size: 10px;
+    margin-bottom: 6px;
+  }
+  .notif-title {
+    font-weight: 700;
+  }
+  .notif-actions {
+    display: flex;
+    gap: 18px;
+    margin-top: 10px;
+    font-weight: 700;
+    color: var(--berry-500);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .lock-hint {
+    margin-top: 16px !important;
+    opacity: 0.8;
+    font-size: 10px;
+    padding: 0 10px;
+  }
+</style>
