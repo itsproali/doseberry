@@ -2,6 +2,7 @@ import type {
   AuthResponse,
   ForgotPasswordInput,
   LoginInput,
+  OAuthSignInInput,
   RegisterInput,
   ResetPasswordInput,
 } from '@doseberry/shared';
@@ -25,6 +26,14 @@ export function register(credentials: Credentials): Promise<AuthResponse> {
 export function login(credentials: Credentials): Promise<AuthResponse> {
   const body: LoginInput = { ...credentials, device };
   return apiRequest('/auth/login', { method: 'POST', body });
+}
+
+/** Sign in with Apple/Google. Creates the account on first use. */
+export function oauthSignIn(
+  credential: Omit<OAuthSignInInput, 'device'>,
+): Promise<AuthResponse & { created?: boolean }> {
+  const body: OAuthSignInInput = { ...credential, device };
+  return apiRequest('/auth/oauth', { method: 'POST', body });
 }
 
 export function refresh(refreshToken: string, signal?: AbortSignal): Promise<AuthResponse> {

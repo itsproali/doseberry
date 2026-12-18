@@ -1,4 +1,4 @@
-import type { AccountExport, AuthUser, MeResponse } from '@doseberry/shared';
+import type { AccountExport, AuthUser, DeleteAccountInput, MeResponse } from '@doseberry/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -67,8 +67,8 @@ export function useExportData() {
 export function useDeleteAccount() {
   const { authRequest, signOut } = useSession();
   return useMutation({
-    mutationFn: async (password: string) => {
-      await authRequest<void>('/me', { method: 'DELETE', body: { password } });
+    mutationFn: async (body: DeleteAccountInput) => {
+      await authRequest<void>('/me', { method: 'DELETE', body });
       analytics.track('account_deletion_requested');
       await analytics.flush();
     },

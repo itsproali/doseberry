@@ -2,6 +2,7 @@ import {
   AUTH_ERROR_CODES,
   type AuthResponse,
   type AuthUser,
+  type OAuthSignInInput,
   type ResetPasswordInput,
 } from '@doseberry/shared';
 import {
@@ -20,6 +21,7 @@ import { analytics } from '@/lib/telemetry/analytics';
 import { identifyTelemetry } from '@/lib/telemetry/telemetry';
 
 import * as authApi from './auth-api';
+import { forgetGoogleAccount } from './social-sign-in';
 import { clearStoredSession, readStoredSession, writeStoredSession } from './token-storage';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
@@ -31,6 +33,8 @@ type Session = {
   user: AuthUser | null;
   signIn: (credentials: Credentials) => Promise<void>;
   signUp: (credentials: Credentials) => Promise<void>;
+  /** Sign in with Apple/Google; the account is created on first use. */
+  signInWithProvider: (credential: Omit<OAuthSignInInput, 'device'>) => Promise<void>;
   /** Sets a new password with an emailed code and signs in. */
   resetPassword: (input: ResetPasswordInput) => Promise<void>;
   signOut: () => Promise<void>;
@@ -165,7 +169,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
       },
       signUp: async (credentials) => {
         await applyAuthResponse(await authApi.register(credentials));
-        analytics.track('account_created');
+        analytics.track('account_created', { method: 'email' });
+      },
+      signInWithProvider: async (credential) => {
+        const res = await authApi.oauthSignIn(credential);
+        await applyAuthResponse(res);
+        if (res.created) analytics.track('account_created', { method: credential.provider });
       },
       resetPassword: async (input) => {
         await applyAuthResponse(await authApi.resetPassword(input));
@@ -180,6 +189,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
         const stored = await readStoredSession();
         // Revoke on the server, but never block signing out on the network.
         if (stored) authApi.logout(stored.refreshToken).catch(() => {});
+        forgetGoogleAccount();
         await clearSession();
       },
     }),

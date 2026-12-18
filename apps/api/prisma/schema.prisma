@@ -59,6 +59,28 @@ model User {
   invitationsCreated Invitation[]
   doseEvents         DoseEvent[]
   emailCodes         EmailCode[]
+  authIdentities     AuthIdentity[]
+}
+
+enum AuthProvider {
+  APPLE
+  GOOGLE
+}
+
+/// A Sign in with Apple / Google account linked to a user. `subject` is the provider's stable id.
+model AuthIdentity {
+  id                String       @id @default(uuid()) @db.Uuid
+  userId            String       @db.Uuid
+  provider          AuthProvider
+  subject           String
+  /// Apple only: refresh token from the authorization code, used to revoke on account deletion.
+  appleRefreshToken String?
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
 }
 
 /// One-time 6-digit codes sent by email. Only an HMAC of the code is stored; a new code

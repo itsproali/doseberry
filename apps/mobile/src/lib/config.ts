@@ -30,4 +30,10 @@ export const config = {
   apiUrl: resolveApiUrl(),
   webUrl,
   siteUrl: webUrl ?? SITE_URL,
+  /**
+   * Google sign-in (EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID, EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID): the web
+   * client id is the audience of the ID token the API checks. Google is hidden while unset.
+   */
+  googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined,
+  googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || undefined,
 } as const;

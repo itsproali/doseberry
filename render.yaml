@@ -35,5 +35,14 @@ services:
         value: resend
       - key: RESEND_API_KEY
         sync: false
+      # Sign in with Google / Apple: docs/social-sign-in.md. Google stays off while empty.
+      - key: GOOGLE_CLIENT_IDS
+        sync: false
+      - key: APPLE_TEAM_ID
+        value: P2BKBU3P5R
+      - key: APPLE_KEY_ID
+        sync: false
+      - key: APPLE_PRIVATE_KEY
+        sync: false
       - key: EMAIL_FROM
         value: Doseberry <doseberry@mdali.dev>

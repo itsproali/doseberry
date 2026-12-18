@@ -32,6 +32,11 @@ export function authRouter(deps: {
     res.json(await authService.login(req.body));
   });
 
+  router.post('/oauth', limiter, async (req, res) => {
+    const result = await authService.oauthSignIn(req.body);
+    res.status(result.created ? 201 : 200).json(result);
+  });
+
   router.post('/refresh', limiter, async (req, res) => {
     res.json(await authService.refresh(req.body));
   });

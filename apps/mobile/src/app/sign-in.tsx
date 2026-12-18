@@ -1,4 +1,4 @@
-import { loginSchema, registerSchema } from '@doseberry/shared';
+import { loginSchema, type OAuthProvider, registerSchema } from '@doseberry/shared';
 import { Link } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
 import {
@@ -22,13 +22,15 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { authErrorMessage } from '@/features/auth/auth-errors';
 import { useSession } from '@/features/auth/session-provider';
+import { SocialButtons } from '@/features/auth/social-buttons';
+import { signInWithApple, signInWithGoogle } from '@/features/auth/social-sign-in';
 import { useTheme } from '@/hooks/use-theme';
 
 type Mode = 'signIn' | 'signUp';
 type FieldErrors = { email?: string; password?: string };
 
 export default function SignInScreen() {
-  const { signIn, signUp } = useSession();
+  const { signIn, signUp, signInWithProvider } = useSession();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -68,6 +70,16 @@ export default function SignInScreen() {
       setFormError(authErrorMessage(err));
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function continueWith(provider: OAuthProvider) {
+    setFormError(undefined);
+    try {
+      const credential = await (provider === 'apple' ? signInWithApple() : signInWithGoogle());
+      if (credential) await signInWithProvider(credential);
+    } catch (err) {
+      setFormError(authErrorMessage(err));
     }
   }
 
@@ -132,6 +144,12 @@ export default function SignInScreen() {
               );
             })}
           </View>
+
+          <SocialButtons
+            onPress={continueWith}
+            disabled={submitting}
+            dividerLabel={isSignUp ? 'or sign up with email' : 'or sign in with email'}
+          />
 
           <View style={styles.form}>
             <TextField

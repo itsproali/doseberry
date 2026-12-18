@@ -10,7 +10,8 @@ import {
 import type { PrismaClient } from '../../db/prisma';
 import { fromDateOnly } from '../../lib/dates';
 import { AppError } from '../../lib/errors';
-import { toAuthUser } from '../auth/auth.service';
+import { PROVIDER_ENUM, PROVIDER_NAME, toAuthUser } from '../auth/auth.service';
+import { type AppleTokenClient, type IdTokenVerifier, oauthInvalid } from '../auth/oauth';
 import { verifyPassword } from '../auth/password';
 
 /** Deleted accounts keep a row (other households' dose history points at it) with no email. */
@@ -26,9 +27,11 @@ const accountNotFound = () => new AppError(404, 'NOT_FOUND', 'Account not found'
 export function createUsersService(deps: {
   prisma: PrismaClient;
   emailEnabled: boolean;
+  verifyIdToken: IdTokenVerifier;
+  appleTokens: AppleTokenClient;
   now?: () => Date;
 }) {
-  const { prisma, emailEnabled, now = () => new Date() } = deps;
+  const { prisma, emailEnabled, verifyIdToken, appleTokens, now = () => new Date() } = deps;
 
   return {
     async me(userId: string): Promise<MeResponse> {
@@ -40,11 +43,16 @@ export function createUsersService(deps: {
             include: { household: { select: { name: true } } },
             orderBy: { joinedAt: 'asc' },
           },
+          authIdentities: { select: { provider: true }, orderBy: { createdAt: 'asc' } },
         },
       });
       if (!user || user.deletedAt) throw accountNotFound();
       return {
         user: toAuthUser(user),
+        signInMethods: {
+          password: !!user.passwordHash,
+          providers: [...new Set(user.authIdentities.map((i) => PROVIDER_NAME[i.provider]))],
+        },
         emailEnabled,
         memberships: user.memberships.map((m) => ({
           householdId: m.householdId,
@@ -142,19 +150,39 @@ export function createUsersService(deps: {
     },
 
     /**
-     * Deletes the account now, after the password is confirmed (PRD §8 "deletion request"):
+     * Deletes the account now, after the password or a fresh Apple/Google sign-in to a linked
+     * account is confirmed (PRD §8 "deletion request"):
      * - households the person owns are deleted with everything in them, for every member;
      * - they leave households they help in, where the doses they logged stay in the history,
      *   shown as "Deleted account";
-     * - every session ends, codes are removed, and the email and password are wiped, so the
-     *   address can sign up again.
+     * - every session ends, codes and Apple/Google links are removed (Apple is told to revoke
+     *   its link), and the email and password are wiped, so the address can sign up again.
      */
     async deleteAccount(userId: string, body: unknown): Promise<void> {
-      const { password } = deleteAccountSchema.parse(body);
-      const user = await prisma.user.findUnique({ where: { id: userId } });
+      const input = deleteAccountSchema.parse(body);
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        include: { authIdentities: true },
+      });
       if (!user || user.deletedAt) throw accountNotFound();
-      if (!user.passwordHash || !(await verifyPassword(user.passwordHash, password))) {
-        throw new AppError(403, ACCOUNT_ERROR_CODES.PASSWORD_INCORRECT, 'Password is incorrect');
+      if ('password' in input) {
+        if (!user.passwordHash || !(await verifyPassword(user.passwordHash, input.password))) {
+          throw new AppError(403, ACCOUNT_ERROR_CODES.PASSWORD_INCORRECT, 'Password is incorrect');
+        }
+      } else {
+        const identity = await verifyIdToken(input.oauth);
+        const provider = PROVIDER_ENUM[identity.provider];
+        const matches = user.authIdentities.some(
+          (i) => i.provider === provider && i.subject === identity.subject,
+        );
+        if (!matches) throw oauthInvalid();
+      }
+
+      // Outside the transaction: a slow or failing Apple call never blocks the deletion.
+      if (appleTokens.enabled) {
+        for (const i of user.authIdentities) {
+          if (i.appleRefreshToken) await appleTokens.revoke(i.appleRefreshToken);
+        }
       }
 
       await prisma.$transaction(async (tx) => {
@@ -174,6 +202,7 @@ export function createUsersService(deps: {
         await tx.householdMember.deleteMany({ where: { userId } });
         await tx.session.deleteMany({ where: { userId } });
         await tx.emailCode.deleteMany({ where: { userId } });
+        await tx.authIdentity.deleteMany({ where: { userId } });
         await tx.user.update({
           where: { id: userId },
           data: {

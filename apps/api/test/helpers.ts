@@ -3,13 +3,18 @@ import type { Express } from 'express';
 import { type AppDeps, createApp } from '../src/app';
 import { createPrismaClient, type PrismaClient } from '../src/db/prisma';
 import type { EmailMessage, Mailer } from '../src/lib/mailer';
+import {
+  type AppleTokenClient,
+  type IdTokenVerifier,
+  oauthInvalid,
+} from '../src/modules/auth/oauth';
 import { testDatabaseUrl } from './test-db';
 
 export const TEST_PASSWORD = 'correct horse battery staple';
 
 export function createTestContext(
   envOverrides: Partial<AppDeps['env']> = {},
-  options: Pick<AppDeps, 'now' | 'mailer'> = {},
+  options: Pick<AppDeps, 'now' | 'mailer' | 'verifyIdToken' | 'appleTokens'> = {},
 ): {
   app: Express;
   prisma: PrismaClient;
@@ -19,6 +24,8 @@ export function createTestContext(
     prisma,
     now: options.now,
     mailer: options.mailer,
+    verifyIdToken: options.verifyIdToken ?? fakeIdTokenVerifier,
+    appleTokens: options.appleTokens,
     env: {
       NODE_ENV: 'test',
       CORS_ORIGINS: [],
@@ -28,6 +35,8 @@ export function createTestContext(
       AUTH_RATE_LIMIT: 1000,
       EMAIL_PROVIDER: 'disabled',
       TRUST_PROXY: 0,
+      GOOGLE_CLIENT_IDS: [],
+      APPLE_BUNDLE_ID: 'com.doseberry.app',
       ...envOverrides,
     },
   });
@@ -71,6 +80,42 @@ export function recordingMailer(): Mailer & { sent: EmailMessage[]; lastCode: ()
       const code = /\b(\d{6})\b/.exec(sent.at(-1)?.text ?? '')?.[1];
       if (!code) throw new Error('no code in the last email');
       return code;
+    },
+  };
+}
+
+type FakeIdentity = {
+  provider?: 'apple' | 'google';
+  sub: string;
+  email?: string | null;
+  verified?: boolean;
+};
+
+/** A fake ID token: the identity, as JSON, after "fake.". Anything else is rejected. */
+export function fakeIdToken(identity: FakeIdentity): string {
+  return `fake.${Buffer.from(JSON.stringify(identity)).toString('base64url')}`;
+}
+
+/** Stands in for Apple's and Google's signature checks in tests. */
+export const fakeIdTokenVerifier: IdTokenVerifier = async ({ provider, idToken }) => {
+  if (!idToken.startsWith('fake.')) throw oauthInvalid();
+  const identity = JSON.parse(
+    Buffer.from(idToken.slice(5), 'base64url').toString(),
+  ) as FakeIdentity;
+  if (identity.provider && identity.provider !== provider) throw oauthInvalid();
+  const email = identity.email === undefined ? `${identity.sub}@example.com` : identity.email;
+  return { provider, subject: identity.sub, email, emailVerified: identity.verified ?? true };
+};
+
+/** Records Apple calls instead of making them. */
+export function recordingAppleTokens(): AppleTokenClient & { revoked: string[] } {
+  const revoked: string[] = [];
+  return {
+    enabled: true,
+    revoked,
+    exchangeCode: async (code) => `refresh-for-${code}`,
+    revoke: async (token) => {
+      revoked.push(token);
     },
   };
 }

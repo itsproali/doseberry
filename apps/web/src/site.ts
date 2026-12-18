@@ -17,7 +17,7 @@ export const SITE = {
   /** App Store listing or TestFlight public link (https://testflight.apple.com/join/…). */
   appStoreUrl: null as string | null,
   /** Date shown on the privacy policy and terms. Bump it when either changes. */
-  legalUpdated: '16 December 2026',
+  legalUpdated: '18 December 2026',
 } as const;
 
 export const ALPHA_MAILTO = `mailto:${SITE.supportEmail}?subject=${encodeURIComponent('Doseberry alpha')}&body=${encodeURIComponent('Hi! I’d like to test Doseberry. My phone (Android or iPhone): \nThe Google account (Android) or Apple ID email (iPhone) I’d test with: ')}`;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { emailSchema, passwordSchema } from './auth';
+import { emailSchema, oauthCredentialSchema, passwordSchema } from './auth';
 import type { DoseStatus, HouseholdRole, RecurrenceKind, Species } from './domain';
 
 /** One-time email codes (verification, password reset): 6 digits, stored as an HMAC. */
@@ -29,8 +29,14 @@ export const resetPasswordSchema = z.object({
 });
 export type ResetPasswordInput = z.input<typeof resetPasswordSchema>;
 
-/** DELETE /me asks for the password again, so a picked-up phone can't delete the account. */
-export const deleteAccountSchema = z.object({ password: z.string().min(1).max(128) });
+/**
+ * DELETE /me asks for the password again, or a fresh Apple/Google sign-in for accounts without
+ * one, so a picked-up phone can't delete the account.
+ */
+export const deleteAccountSchema = z.union([
+  z.object({ password: z.string().min(1).max(128) }),
+  z.object({ oauth: oauthCredentialSchema }),
+]);
 export type DeleteAccountInput = z.input<typeof deleteAccountSchema>;
 
 export const ACCOUNT_ERROR_CODES = {

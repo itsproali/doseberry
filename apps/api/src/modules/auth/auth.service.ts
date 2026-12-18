@@ -5,6 +5,8 @@ import {
   type AuthUser,
   forgotPasswordSchema,
   loginSchema,
+  type OAuthProvider,
+  oauthSignInSchema,
   RESET_CODE_TTL_MINUTES,
   refreshTokenSchema,
   registerSchema,
@@ -21,6 +23,7 @@ import { AppError } from '../../lib/errors';
 import type { Mailer } from '../../lib/mailer';
 import { createOwnedHousehold } from '../households/households.service';
 import { createEmailCodes, invalidCode } from './email-codes';
+import type { AppleTokenClient, IdTokenVerifier } from './oauth';
 import { hashPassword, verifyAgainstDummy, verifyPassword } from './password';
 import { generateRefreshToken, hashToken, signAccessToken } from './tokens';
 
@@ -28,8 +31,16 @@ type AuthServiceDeps = {
   prisma: PrismaClient;
   env: Pick<Env, 'JWT_SECRET' | 'ACCESS_TOKEN_TTL_SECONDS' | 'REFRESH_TOKEN_TTL_DAYS'>;
   mailer: Mailer;
+  verifyIdToken: IdTokenVerifier;
+  appleTokens: AppleTokenClient;
   now?: () => Date;
 };
+
+export const PROVIDER_ENUM = { apple: 'APPLE', google: 'GOOGLE' } as const;
+export const PROVIDER_NAME = { APPLE: 'apple', GOOGLE: 'google' } as const satisfies Record<
+  (typeof PROVIDER_ENUM)[OAuthProvider],
+  OAuthProvider
+>;
 
 type DeviceInfo = { platform?: string; model?: string } | undefined;
 
@@ -58,6 +69,8 @@ export function createAuthService({
   prisma,
   env,
   mailer,
+  verifyIdToken,
+  appleTokens,
   now = () => new Date(),
 }: AuthServiceDeps) {
   const codes = createEmailCodes({ prisma, secret: env.JWT_SECRET, now });
@@ -145,6 +158,84 @@ export function createAuthService({
         throw invalidCredentials();
       }
       return startSession(user, input.device);
+    },
+
+    /**
+     * Sign in with Apple or Google. Returns `created` when this made a new account.
+     * - A known provider account signs in to the account it's linked to.
+     * - Otherwise the provider's verified email finds or creates the account, and links it.
+     *   Linking to an account whose email was never verified also removes its password and
+     *   signs out its devices: whoever set that password hadn't proven they own the inbox.
+     */
+    async oauthSignIn(body: unknown): Promise<AuthResponse & { created: boolean }> {
+      const input = oauthSignInSchema.parse(body);
+      const identity = await verifyIdToken(input);
+      const provider = PROVIDER_ENUM[identity.provider];
+
+      const appleRefreshToken =
+        identity.provider === 'apple' && input.authorizationCode && appleTokens.enabled
+          ? await appleTokens.exchangeCode(input.authorizationCode)
+          : null;
+
+      const linked = await prisma.authIdentity.findUnique({
+        where: { provider_subject: { provider, subject: identity.subject } },
+        include: { user: true },
+      });
+      if (linked && !linked.user.deletedAt) {
+        if (appleRefreshToken) {
+          await prisma.authIdentity.update({
+            where: { id: linked.id },
+            data: { appleRefreshToken },
+          });
+        }
+        return { ...(await startSession(linked.user, input.device)), created: false };
+      }
+      // Left over from a deleted account (deletion removes links; this is a safety net).
+      if (linked) await prisma.authIdentity.delete({ where: { id: linked.id } });
+
+      if (!identity.email || !identity.emailVerified) {
+        throw new AppError(
+          400,
+          AUTH_ERROR_CODES.OAUTH_EMAIL_REQUIRED,
+          'Share your email to create an account',
+        );
+      }
+      const email = identity.email.trim().toLowerCase();
+      const link = { provider, subject: identity.subject, appleRefreshToken };
+
+      const attempt = () =>
+        prisma.$transaction(async (tx) => {
+          const existing = await tx.user.findUnique({ where: { email } });
+          if (existing && !existing.deletedAt) {
+            await tx.authIdentity.create({ data: { ...link, userId: existing.id } });
+            if (existing.emailVerifiedAt) return { user: existing, created: false };
+            await tx.session.updateMany({
+              where: { userId: existing.id, revokedAt: null },
+              data: { revokedAt: now() },
+            });
+            const user = await tx.user.update({
+              where: { id: existing.id },
+              data: { emailVerifiedAt: now(), passwordHash: null },
+            });
+            return { user, created: false };
+          }
+          const user = await tx.user.create({ data: { email, emailVerifiedAt: now() } });
+          await createOwnedHousehold(tx, user.id);
+          await tx.authIdentity.create({ data: { ...link, userId: user.id } });
+          return { user, created: true };
+        });
+
+      let result: Awaited<ReturnType<typeof attempt>>;
+      try {
+        result = await attempt();
+      } catch (err) {
+        // Two first sign-ins at once: the other one won, so this one finds it.
+        if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')) {
+          throw err;
+        }
+        result = await attempt();
+      }
+      return { ...(await startSession(result.user, input.device)), created: result.created };
     },
 
     /** Rotates the refresh token: the presented token stops working once it is used. */

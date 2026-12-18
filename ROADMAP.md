@@ -151,6 +151,16 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [ ] App Store Connect app (EAS Submit creates it on the first submit); `ascAppId` in `eas.json`
 - [ ] TestFlight build (`eas build -p ios --profile production --auto-submit`), external group + public link → `SITE.appStoreUrl`
 
+## M14.5 — Sign in with Apple and Google `[~]` ← code done, waiting on Google Cloud client ids
+
+- [x] `POST /v1/auth/oauth`: ID tokens checked against Apple's/Google's keys, issuer, audience (and Apple's nonce); links by verified email, creates the account and its household otherwise
+- [x] Linking to an unverified email account removes its password and signs out its devices
+- [x] Delete account with a fresh Apple/Google sign-in; Apple link revoked when the Apple key is set
+- [x] "Continue with Apple" (iOS) and "Continue with Google" on the sign-in screen; Google hidden until configured
+- [x] Privacy policy updated; setup steps in `docs/social-sign-in.md`
+- [ ] Google Cloud: consent screen + web, iOS and Android OAuth clients; ids into EAS env and Render
+- [ ] Apple: Sign in with Apple key on Render (revoke), relay-email sender registered
+
 ## M15 — App Store Optimization (ASO) `[ ]`
 
 - [ ] Keyword research for Play Store and App Store (pet medication reminder, dog/cat pill tracker, vet meds…)

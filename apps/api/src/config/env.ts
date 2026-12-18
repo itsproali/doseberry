@@ -40,6 +40,29 @@ const envSchema = z
      * than the proxy's. 0 (default) when clients connect directly.
      */
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+    /**
+     * Google OAuth client ids whose ID tokens are accepted (comma-separated: the web client id
+     * the app passes as webClientId, plus the iOS one). Empty turns Google sign-in off.
+     */
+    GOOGLE_CLIENT_IDS: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
+    /** Sign in with Apple: the app's bundle id, which Apple puts in the token's audience. */
+    APPLE_BUNDLE_ID: z.string().min(1).default('com.doseberry.app'),
+    /**
+     * Optional Sign in with Apple key (Certificates, IDs & Profiles → Keys), used to revoke the
+     * Apple link when an account is deleted. All three or none.
+     */
+    APPLE_TEAM_ID: z.string().min(1).optional(),
+    APPLE_KEY_ID: z.string().min(1).optional(),
+    /** The .p8 file's contents; `\n` escapes are accepted for one-line env values. */
+    APPLE_PRIVATE_KEY: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_PROVIDER !== 'resend') return;

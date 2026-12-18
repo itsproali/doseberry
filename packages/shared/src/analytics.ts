@@ -10,7 +10,7 @@ import { z } from 'zod';
 const reason = z.enum(['offline', 'rejected', 'server', 'unknown']);
 
 export const ANALYTICS_EVENTS = {
-  account_created: z.object({}),
+  account_created: z.object({ method: z.enum(['email', 'apple', 'google']).optional() }),
   pet_created: z.object({ species: z.enum(['DOG', 'CAT', 'OTHER']) }),
   medication_created: z.object({}),
   schedule_created: z.object({
