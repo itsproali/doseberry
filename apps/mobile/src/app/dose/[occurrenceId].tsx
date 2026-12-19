@@ -64,6 +64,8 @@ export default function DoseScreen() {
     pendingAction.current = null;
     router.setParams({ action: undefined });
     if (dose.event) {
+      // One-shot reaction to a notification button once the dose has loaded.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setNotice(`Already ${LABEL[dose.event.status].toLowerCase()}`);
       return;
     }

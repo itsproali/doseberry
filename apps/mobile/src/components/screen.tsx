@@ -1,11 +1,27 @@
-import type { PropsWithChildren, ReactElement, ReactNode } from 'react';
-import { type RefreshControlProps, ScrollView, StyleSheet, View } from 'react-native';
+import { BlurTargetView, BlurView } from 'expo-blur';
+import {
+  type ComponentRef,
+  type PropsWithChildren,
+  type ReactElement,
+  type ReactNode,
+  useRef,
+} from 'react';
+import { type RefreshControlProps, StyleSheet, View } from 'react-native';
+import Animated, {
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTabBarInset } from '@/components/tab-bar-inset';
+import { useHeaderInset } from '@/hooks/use-header-inset';
+import { useTheme } from '@/hooks/use-theme';
 
 type ScreenProps = PropsWithChildren<{
   title?: string;
@@ -30,36 +46,89 @@ export function Screen({
   children,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const headerInset = useHeaderInset();
+  const tabBarInset = useTabBarInset();
+  const theme = useTheme();
+  const dark = useColorScheme() === 'dark';
+  const blurTarget = useRef<ComponentRef<typeof View> | null>(null);
+  // Android: content scrolls under the transparent header, which gets a soft blur (iOS has
+  // its own Liquid Glass header, so headerInset is 0 there).
+  const headerBlur = underHeader && headerInset > 0;
+  // At the top the header stays clear over the glow; the blur fades in only once content
+  // scrolls under it.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+  const blurStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [0, Spacing.four], [0, 1], 'clamp'),
+  }));
   return (
     <ThemedView style={styles.fill}>
-      <AmbientGlow />
-      <SafeAreaView
-        edges={underHeader ? ['left', 'right'] : ['top', 'left', 'right']}
-        style={styles.fill}>
-        <ScrollView
-          // iOS 26 headers are see-through (Liquid Glass): start content below them.
-          contentInsetAdjustmentBehavior={underHeader ? 'automatic' : 'never'}
-          refreshControl={refreshControl}
-          contentContainerStyle={[styles.content, { paddingBottom: Spacing.six + insets.bottom }]}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive">
-          {title || eyebrow ? (
-            <View style={styles.header}>
-              {eyebrow}
-              <View style={styles.titleRow}>
-                {title ? (
-                  <ThemedText type="display" style={styles.title}>
-                    {title}
-                  </ThemedText>
-                ) : null}
-                {action}
+      <BlurTargetView ref={blurTarget} style={styles.fill}>
+        <AmbientGlow />
+        <SafeAreaView
+          edges={underHeader ? ['left', 'right'] : ['top', 'left', 'right']}
+          style={styles.fill}>
+          <Animated.ScrollView
+            onScroll={headerBlur ? onScroll : undefined}
+            scrollEventThrottle={16}
+            // iOS 26 headers are see-through (Liquid Glass): start content below them.
+            contentInsetAdjustmentBehavior={underHeader ? 'automatic' : 'never'}
+            refreshControl={refreshControl}
+            contentContainerStyle={[
+              styles.content,
+              {
+                paddingTop: styles.content.paddingTop + (headerBlur ? headerInset : 0),
+                // End above a floating tab bar, or above the gesture bar.
+                paddingBottom: tabBarInset
+                  ? tabBarInset + Spacing.two
+                  : Spacing.six + insets.bottom,
+              },
+            ]}
+            scrollIndicatorInsets={headerBlur ? { top: headerInset } : undefined}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive">
+            {title || eyebrow ? (
+              <View style={styles.header}>
+                {eyebrow}
+                <View style={styles.titleRow}>
+                  {title ? (
+                    <ThemedText type="display" style={styles.title}>
+                      {title}
+                    </ThemedText>
+                  ) : null}
+                  {action}
+                </View>
+                {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
               </View>
-              {subtitle ? <ThemedText themeColor="textSecondary">{subtitle}</ThemedText> : null}
-            </View>
-          ) : null}
-          {children}
-        </ScrollView>
-      </SafeAreaView>
+            ) : null}
+            {children}
+          </Animated.ScrollView>
+        </SafeAreaView>
+      </BlurTargetView>
+      {headerBlur ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.headerBlur,
+            { height: headerInset, borderBottomColor: theme.border },
+            blurStyle,
+          ]}>
+          <BlurView
+            blurTarget={blurTarget}
+            // RenderNode blur (Android 12+); older phones get the tint only. A low intensity
+            // keeps the library's grey tint faint, a low reduction factor keeps the blur strong.
+            blurMethod="dimezisBlurViewSdk31Plus"
+            intensity={30}
+            blurReductionFactor={1}
+            tint={dark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
+            style={StyleSheet.absoluteFill}
+          />
+          {/* Tint with the app's own ground colour rather than a neutral grey. */}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: `${theme.background}E0` }]} />
+        </Animated.View>
+      ) : null}
     </ThemedView>
   );
 }
@@ -110,6 +179,14 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   header: { gap: Spacing.one, marginBottom: Spacing.two },
+  headerBlur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    overflow: 'hidden',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   title: { flex: 1 },
 });

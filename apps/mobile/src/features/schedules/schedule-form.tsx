@@ -23,6 +23,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { describeOccurrence, describeTimeZone } from '@/features/schedules/format';
 import { TimesEditor } from '@/features/schedules/times-editor';
+import { useHeaderInset } from '@/hooks/use-header-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { deviceTimeZone, todayOnDevice } from '@/lib/format-date';
 import { apiFieldErrors, errorMessage, fieldErrorsFrom } from '@/lib/form-errors';
@@ -47,6 +48,7 @@ type ScheduleFormProps = {
 export function ScheduleForm({ medication, initial, submitLabel, onSubmit }: ScheduleFormProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const headerInset = useHeaderInset();
   const today = todayOnDevice();
 
   const [kind, setKind] = useState<RecurrenceKind>(initial?.recurrence.kind ?? 'DAILY');
@@ -120,7 +122,7 @@ export function ScheduleForm({ medication, initial, submitLabel, onSubmit }: Sch
 
   return (
     <ScrollView
-      style={[styles.fill, { backgroundColor: theme.background }]}
+      style={[styles.fill, { backgroundColor: theme.background, marginTop: headerInset }]}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.four }]}
       keyboardShouldPersistTaps="handled">
       <ThemedText themeColor="textSecondary">
@@ -219,7 +221,7 @@ export function ScheduleForm({ medication, initial, submitLabel, onSubmit }: Sch
       />
 
       <View style={styles.dates}>
-        <View style={styles.fill}>
+        <View>
           <DateField
             label="Starts"
             icon="event"
@@ -231,7 +233,7 @@ export function ScheduleForm({ medication, initial, submitLabel, onSubmit }: Sch
             error={errors.startDate}
           />
         </View>
-        <View style={styles.fill}>
+        <View>
           <DateField
             label="Ends (optional)"
             icon="eventEnd"
@@ -337,7 +339,7 @@ const styles = StyleSheet.create({
   },
   stepButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   stepValue: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two },
-  dates: { flexDirection: 'row', gap: Spacing.three - 4 },
+  dates: { gap: Spacing.four - 4 },
   zone: { gap: Spacing.two },
   zoneRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three - 4 },
   preview: {

@@ -11,18 +11,23 @@ npm install --no-package-lock && npm run generate
 The script writes `brand/svg`, `brand/png`, and the app assets in `apps/mobile/assets`
 (app icon, Android adaptive layers, splash, favicon, iOS 26 Icon Composer bundle `expo.icon`).
 
+`brand/store/android` holds the Play Store images: phone screenshots taken with
+`adb exec-out screencap` on demo data, cropped to 1080 × 2100 (status and navigation bars cut),
+and `feature-graphic.png` (1024 × 500) from `node feature-graphic.mjs ../..`.
+
 ## Files
 
-| File                                 | Use                                                                    |
-| ------------------------------------ | ---------------------------------------------------------------------- |
-| `logo-horizontal(-white)`            | Default lockup: headers, website, docs. `-white` for dark backgrounds. |
-| `logo-tagline(-white)`               | Horizontal lockup + "Pet medication reminders": store listing, decks.  |
-| `logo-stacked(-white)`               | Square spaces: splash art, social avatars, onboarding.                 |
-| `logo-horizontal-ink`, `-mono-white` | One-colour print, embossing, faxes, places that can't do gradients.    |
-| `mark`, `mark-ink`, `mark-white`     | Symbol alone, 24 px and up.                                            |
-| `wordmark(-white)`                   | Name only, when the mark already appears nearby.                       |
-| `app-icon` / `-dark` / `-light`      | Store icon (berry gradient), plus dark and light alternates.           |
-| `favicon`                            | Rounded tile for browser tabs.                                         |
+| File                                 | Use                                                                        |
+| ------------------------------------ | -------------------------------------------------------------------------- |
+| `logo-horizontal(-white)`            | Default lockup: headers, website, docs. `-white` for dark backgrounds.     |
+| `logo-tagline(-white)`               | Horizontal lockup + "Pet medication reminders": store listing, decks.      |
+| `logo-stacked(-white)`               | Square spaces: splash art, social avatars, onboarding.                     |
+| `logo-horizontal-ink`, `-mono-white` | One-colour print, embossing, faxes, places that can't do gradients.        |
+| `mark`, `mark-ink`, `mark-white`     | Symbol alone, 24 px and up.                                                |
+| `mark-solid`                         | Colour mark with a white paw (not a cut-out): the in-app logo, any ground. |
+| `wordmark(-white)`                   | Name only, when the mark already appears nearby.                           |
+| `app-icon` / `-dark` / `-light`      | Store icon (berry gradient), plus dark and light alternates.               |
+| `favicon`                            | Rounded tile for browser tabs.                                             |
 
 Text is outlined (Sora SemiBold, SIL Open Font License), so the SVGs render the same everywhere.
 

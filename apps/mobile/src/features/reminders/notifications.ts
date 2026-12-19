@@ -51,6 +51,8 @@ export function ensureNotificationSetup(): Promise<void> {
       await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
         name: 'Dose reminders',
         description: 'A nudge when a pet’s medication is due',
+        // Re-exported through `export *`, which import/namespace can't follow; tsc checks it.
+        // eslint-disable-next-line import/namespace
         importance: Notifications.AndroidImportance.HIGH,
         vibrationPattern: [0, 250, 150, 250],
       });

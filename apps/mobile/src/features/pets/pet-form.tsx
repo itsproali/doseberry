@@ -9,6 +9,7 @@ import { TextField } from '@/components/text-field';
 import { Spacing } from '@/constants/theme';
 import { BirthDateField } from '@/features/pets/birth-date-field';
 import { SpeciesPicker } from '@/features/pets/species-picker';
+import { useHeaderInset } from '@/hooks/use-header-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { apiFieldErrors, errorMessage, fieldErrorsFrom } from '@/lib/form-errors';
 
@@ -28,6 +29,7 @@ type PetFormProps = {
 export function PetForm({ initial, submitLabel, onSubmit }: PetFormProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const headerInset = useHeaderInset();
   const [name, setName] = useState(initial?.name ?? '');
   const [species, setSpecies] = useState<Species | undefined>(initial?.species);
   const [birthDate, setBirthDate] = useState<string | null>(initial?.birthDate ?? null);
@@ -82,7 +84,7 @@ export function PetForm({ initial, submitLabel, onSubmit }: PetFormProps) {
 
   return (
     <KeyboardAvoidingView
-      style={styles.fill}
+      style={[styles.fill, { paddingTop: headerInset }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView
         style={[styles.fill, { backgroundColor: theme.background }]}

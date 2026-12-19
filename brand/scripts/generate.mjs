@@ -72,10 +72,13 @@ const defs = (id) => `
     <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
   </linearGradient>`;
 
-/** mode: 'color' | solid color string. Paw is a true cut-out. */
+/**
+ * mode: 'color' | 'color-solid' | solid color string. Paw is a true cut-out, except in
+ * 'color-solid', which fills it white so it reads the same on light and dark grounds (app).
+ */
 function markGroup(mode, id = 'm') {
-  if (mode === 'color') {
-    return `<g>
+  if (mode === 'color' || mode === 'color-solid') {
+    return `<g>${mode === 'color-solid' ? `\n    <path d="${PAW}" fill="#FFFFFF"/>` : ''}
     <path d="${BODY}${PAW}" fill-rule="evenodd" fill="url(#${id}-berry)"/>
     <path d="M70 112C80 88 102 76 126 75" fill="none" stroke="url(#${id}-shine)" stroke-width="7" stroke-linecap="round"/>
     <path d="${LEAF_L}" fill="url(#${id}-leaf)"/>
@@ -137,6 +140,7 @@ const markSquare = (mode, bg) => {
 put('mark.svg', markSquare('color'));
 put('mark-ink.svg', markSquare(C.ink));
 put('mark-white.svg', markSquare(C.white));
+put('mark-solid.svg', markSquare('color-solid'));
 
 // ---- Wordmark ----
 function wordmark(fill) {
@@ -261,6 +265,7 @@ const pngs = [
   ['mark.svg', 1024],
   ['mark-ink.svg', 1024],
   ['mark-white.svg', 1024],
+  ['mark-solid.svg', 1024],
   ['wordmark.svg', 1400],
   ['wordmark-white.svg', 1400],
   ['app-icon.svg', 1024],
@@ -275,6 +280,8 @@ for (const [name, w] of pngs) {
 
 // App assets
 await png(out['app-icon.svg'], path.join(MOBILE, 'images/icon.png'), 1024);
+// In-app logo: white paw, so it looks the same in dark mode.
+await png(out['mark-solid.svg'], path.join(MOBILE, 'images/logo-mark.png'), 1024);
 // Android adaptive: 108dp canvas, 66dp safe zone -> keep mark ~ 0.42 of canvas.
 await png(icon(C.white, 0.42), path.join(MOBILE, 'images/android-icon-foreground.png'), 1024);
 await png(icon('bg-berry'), path.join(MOBILE, 'images/android-icon-background.png'), 1024);

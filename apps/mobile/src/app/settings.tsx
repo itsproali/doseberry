@@ -200,6 +200,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
   },
   section: { marginTop: Spacing.two },
-  card: { paddingVertical: Spacing.one },
+  card: { paddingVertical: Spacing.two },
   center: { textAlign: 'center' },
 });

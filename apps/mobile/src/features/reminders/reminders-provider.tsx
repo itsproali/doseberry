@@ -29,6 +29,8 @@ import {
 } from './notifications';
 
 const GENERIC_KEY = 'doseberry.reminders.genericText';
+/** Set once the app has shown the system prompt by itself, so it never nags at launch. */
+const AUTO_ASKED_KEY = 'doseberry.reminders.autoAsked';
 const HOUR_MS = 3_600_000;
 
 type Reminders = {
@@ -96,6 +98,29 @@ export function RemindersProvider({ children }: PropsWithChildren) {
       .catch(() => {});
   }, []);
 
+  const request = useCallback(async () => {
+    const next = await requestPermission();
+    analytics.track('notification_permission_result', {
+      result: next.state === 'granted' ? 'granted' : next.canAskAgain ? 'denied' : 'blocked',
+    });
+    setPermission(next);
+    return next;
+  }, []);
+
+  // Ask once by ourselves on the first signed-in launch: few people find the switch in
+  // Settings. After that, the Today card and Reminders screen offer it again.
+  const autoAsked = useRef(false);
+  useEffect(() => {
+    if (!enabled || permission?.state !== 'undetermined' || autoAsked.current) return;
+    autoAsked.current = true;
+    void (async () => {
+      const asked = await SecureStore.getItemAsync(AUTO_ASKED_KEY).catch(() => null);
+      if (asked) return;
+      await SecureStore.setItemAsync(AUTO_ASKED_KEY, 'true').catch(() => {});
+      await request().catch(() => {});
+    })();
+  }, [enabled, permission?.state, request]);
+
   // Coming back to the app: permission, timezone or time may all have changed.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -153,18 +178,11 @@ export function RemindersProvider({ children }: PropsWithChildren) {
         setGenericState(v);
         SecureStore.setItemAsync(GENERIC_KEY, String(v)).catch(() => {});
       },
-      request: async () => {
-        const next = await requestPermission();
-        analytics.track('notification_permission_result', {
-          result: next.state === 'granted' ? 'granted' : next.canAskAgain ? 'denied' : 'blocked',
-        });
-        setPermission(next);
-        return next;
-      },
+      request,
       scheduledCount,
       syncError: syncError || !!doses.error,
     }),
-    [permission, generic, scheduledCount, syncError, doses.error],
+    [permission, generic, request, scheduledCount, syncError, doses.error],
   );
 
   return <Context value={value}>{children}</Context>;

@@ -110,7 +110,10 @@ export default function SignInScreen() {
         <BrandGradient
           style={[
             styles.hero,
-            useEmail ? styles.heroSmall : { minHeight: Math.max(440, height * 0.6) },
+            // Welcome: the hero takes the spare height so the buttons sit low, in thumb reach.
+            useEmail
+              ? styles.heroSmall
+              : [styles.heroGrow, { minHeight: Math.max(420, height * 0.55) }],
             { paddingTop: insets.top + Spacing.three },
           ]}>
           <View style={styles.heroBrand}>
@@ -133,7 +136,12 @@ export default function SignInScreen() {
           </Animated.View>
         </BrandGradient>
 
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.three }]}>
+        <View
+          style={[
+            styles.sheet,
+            useEmail && styles.sheetGrow,
+            { paddingBottom: insets.bottom + Spacing.three },
+          ]}>
           {useEmail ? (
             <Animated.View entering={FadeIn.duration(300)} style={styles.form}>
               <ThemedText type="title">{isSignUp ? 'Create account' : 'Sign in'}</ThemedText>
@@ -180,16 +188,18 @@ export default function SignInScreen() {
                   onPress={switchMode}
                 />
                 {isSignUp ? null : (
-                  <Link href="/forgot-password" style={styles.link}>
-                    <ThemedText type="label" themeColor="textSecondary">
-                      Forgot password?
-                    </ThemedText>
+                  <Link href="/forgot-password" asChild>
+                    <Pressable hitSlop={8} style={styles.link}>
+                      <ThemedText type="label" themeColor="textSecondary">
+                        Forgot password?
+                      </ThemedText>
+                    </Pressable>
                   </Link>
                 )}
               </View>
               {HAS_PROVIDERS ? (
                 <TextLink
-                  label="← Back"
+                  label="Other sign-in options"
                   muted
                   onPress={() => {
                     setUseEmail(false);
@@ -263,6 +273,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     justifyContent: 'space-between',
   },
+  heroGrow: { flexGrow: 1 },
   heroSmall: { minHeight: 0, paddingBottom: Spacing.four },
   heroBrand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   markBadge: {
@@ -275,16 +286,18 @@ const styles = StyleSheet.create({
   },
   white: { color: '#FFFFFF' },
   headline: { fontSize: 40, lineHeight: 44 },
-  heroArt: { alignSelf: 'center' },
+  // Centred in the room between the brand row and the headline.
+  heroArt: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   sheet: {
-    flexGrow: 1,
-    justifyContent: 'space-between',
     gap: Spacing.four,
-    padding: Spacing.four,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.five,
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
   },
+  // Email form: fill the screen so the footer stays at the bottom.
+  sheetGrow: { flexGrow: 1, justifyContent: 'space-between' },
   form: { gap: Spacing.three },
   links: {
     flexDirection: 'row',
@@ -292,7 +305,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Spacing.two,
   },
-  link: { paddingVertical: Spacing.one },
+  // Text links get a full 44dp row to tap.
+  link: { minHeight: 44, justifyContent: 'center' },
   center: { textAlign: 'center' },
   formError: {
     flexDirection: 'row',

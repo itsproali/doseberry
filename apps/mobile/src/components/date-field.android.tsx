@@ -46,7 +46,10 @@ export function DateField({
           android_ripple={{ color: theme.surfaceSelected }}
           style={styles.press}>
           <Icon name={icon} size={20} color={value ? 'primary' : 'textTertiary'} />
-          <ThemedText style={styles.text} themeColor={value ? 'text' : 'textTertiary'}>
+          <ThemedText
+            style={styles.text}
+            numberOfLines={1}
+            themeColor={value ? 'text' : 'textTertiary'}>
             {value ? formatDateOnly(value) : placeholder}
           </ThemedText>
         </Pressable>

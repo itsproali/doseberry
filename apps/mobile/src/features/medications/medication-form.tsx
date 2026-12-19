@@ -16,6 +16,7 @@ import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { VetLabelNote } from '@/features/medications/vet-label-note';
+import { useHeaderInset } from '@/hooks/use-header-inset';
 import { useTheme } from '@/hooks/use-theme';
 import { todayOnDevice } from '@/lib/format-date';
 import { apiFieldErrors, errorMessage, fieldErrorsFrom } from '@/lib/form-errors';
@@ -39,6 +40,7 @@ type MedicationFormProps = {
 export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFormProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const headerInset = useHeaderInset();
   const [name, setName] = useState(initial?.name ?? '');
   const [strength, setStrength] = useState(initial?.strength ?? '');
   const [form, setForm] = useState<MedicationFormKind | null>(initial?.form ?? null);
@@ -102,7 +104,7 @@ export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFor
 
   return (
     <KeyboardAvoidingView
-      style={styles.fill}
+      style={[styles.fill, { paddingTop: headerInset }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView
         style={[styles.fill, { backgroundColor: theme.background }]}
@@ -167,7 +169,7 @@ export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFor
         />
 
         <View style={styles.dates}>
-          <View style={styles.fill}>
+          <View>
             <DateField
               label="Starts"
               icon="event"
@@ -176,7 +178,7 @@ export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFor
               error={errors.startDate}
             />
           </View>
-          <View style={styles.fill}>
+          <View>
             <DateField
               label="Ends (optional)"
               icon="eventEnd"
@@ -215,7 +217,7 @@ const styles = StyleSheet.create({
   content: { gap: Spacing.four - 4, padding: Spacing.four - 4 },
   group: { gap: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  dates: { flexDirection: 'row', gap: Spacing.three - 4 },
+  dates: { gap: Spacing.four - 4 },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
   submit: { marginTop: Spacing.two },
 });

@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, router, SplashScreen, Stack, ThemeProvider } f
 import { StatusBar } from 'expo-status-bar';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useEffect, useMemo } from 'react';
+import { Platform } from 'react-native';
 
 import { Fonts } from '@/constants/theme';
 import { loadThemePreference } from '@/features/appearance/theme-preference';
@@ -57,7 +58,12 @@ export default function RootLayout() {
 
 function SplashScreenController() {
   const { status } = useSession();
-  if (status !== 'loading') SplashScreen.hide();
+  // Hide after the first real screen has been committed, so sign-in never flashes by.
+  useEffect(() => {
+    if (status === 'loading') return;
+    const frame = requestAnimationFrame(() => SplashScreen.hide());
+    return () => cancelAnimationFrame(frame);
+  }, [status]);
   return null;
 }
 
@@ -75,6 +81,10 @@ function RootNavigator() {
 
   useNotificationResponses(isSignedIn);
 
+  // Until the stored session is read, render nothing (the splash is up): mounting the stack
+  // now would open sign-in first and then jump to Today.
+  if (status === 'loading') return null;
+
   return (
     <ActiveHouseholdProvider enabled={isSignedIn}>
       <SyncProvider>
@@ -82,6 +92,12 @@ function RootNavigator() {
           <Stack
             screenOptions={{
               headerShadowVisible: false,
+              // Android 13+'s default push is a slow 450 ms zoom; this slide uses the system's
+              // short animation time (~200 ms). iOS keeps its native push.
+              animation: Platform.OS === 'android' ? 'ios_from_right' : 'default',
+              // Android too (iOS 26 already is): the screen's glow runs behind the header
+              // instead of a solid bar. Content starts below it via useHeaderInset.
+              headerTransparent: { android: true },
               // iOS: chevron only, never the previous route's name (e.g. "(tabs)").
               headerBackButtonDisplayMode: 'minimal',
               headerTitleStyle: { fontFamily: Fonts.display, fontWeight: 600 },

@@ -117,6 +117,15 @@ export function SessionProvider({ children }: PropsWithChildren) {
         if (!cancelled) setStatus('signedOut');
         return;
       }
+      // Open straight into the app with the cached profile and refresh in the background, so
+      // launch never waits on the network. A rejected session signs out (clearSession).
+      if (stored.user) {
+        if (cancelled) return;
+        setUser(stored.user);
+        setStatus('signedIn');
+        refreshAccessToken().catch(() => {});
+        return;
+      }
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), STARTUP_REFRESH_TIMEOUT_MS);
       try {
