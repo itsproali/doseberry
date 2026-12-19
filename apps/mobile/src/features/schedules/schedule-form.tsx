@@ -124,6 +124,8 @@ export function ScheduleForm({ medication, initial, submitLabel, onSubmit }: Sch
     <ScrollView
       style={[styles.fill, { backgroundColor: theme.background, marginTop: headerInset }]}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.four }]}
+      // iOS 26 headers are see-through (Liquid Glass): start content below them.
+      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled">
       <ThemedText themeColor="textSecondary">
         When should {medication.name} be given? Use the times from your vet’s instructions.

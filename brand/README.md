@@ -14,6 +14,8 @@ The script writes `brand/svg`, `brand/png`, and the app assets in `apps/mobile/a
 `brand/store/android` holds the Play Store images: phone screenshots taken with
 `adb exec-out screencap` on demo data, cropped to 1080 × 2100 (status and navigation bars cut),
 and `feature-graphic.png` (1024 × 500) from `node feature-graphic.mjs ../..`.
+`brand/store/ios` holds the App Store 6.9" set (1320 × 2868), taken on the iPhone 18 Pro Max
+simulator with `xcrun simctl io <udid> screenshot` (status bar set to 9:41 with `simctl status_bar`).
 
 ## Files
 

@@ -89,6 +89,8 @@ export function PetForm({ initial, submitLabel, onSubmit }: PetFormProps) {
       <ScrollView
         style={[styles.fill, { backgroundColor: theme.background }]}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.four }]}
+        // iOS 26 headers are see-through (Liquid Glass): start content below them.
+        contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled">
         <SpeciesPicker
           value={species}
