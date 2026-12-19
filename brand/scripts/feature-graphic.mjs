@@ -9,7 +9,7 @@ import opentype from 'opentype.js';
 const ROOT = process.argv[2];
 const BRAND = path.join(ROOT, 'brand');
 const OUT = path.join(BRAND, 'store/android/feature-graphic.png');
-const SCREEN = path.join(BRAND, 'store/android/01-today.png');
+const SCREEN = path.join(BRAND, 'store/android/raw/01-today.png');
 
 const W = 1024;
 const H = 500;
@@ -96,5 +96,7 @@ await sharp(Buffer.from(bg))
     { input: screen, left: PHONE.x + PHONE.bezel, top: PHONE.y + PHONE.bezel },
   ])
   .png()
-  .toFile(OUT);
+  .toBuffer()
+  // Play rejects PNGs with an alpha channel.
+  .then((buf) => sharp(buf).flatten({ background: '#E02F6B' }).removeAlpha().png().toFile(OUT));
 console.log('wrote', path.relative(ROOT, OUT));

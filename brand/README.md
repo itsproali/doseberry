@@ -11,11 +11,19 @@ npm install --no-package-lock && npm run generate
 The script writes `brand/svg`, `brand/png`, and the app assets in `apps/mobile/assets`
 (app icon, Android adaptive layers, splash, favicon, iOS 26 Icon Composer bundle `expo.icon`).
 
-`brand/store/android` holds the Play Store images: phone screenshots taken with
-`adb exec-out screencap` on demo data, cropped to 1080 × 2100 (status and navigation bars cut),
-and `feature-graphic.png` (1024 × 500) from `node feature-graphic.mjs ../..`.
-`brand/store/ios` holds the App Store 6.9" set (1320 × 2868), taken on the iPhone 18 Pro Max
-simulator with `xcrun simctl io <udid> screenshot` (status bar set to 9:41 with `simctl status_bar`).
+`brand/store/<platform>/raw` holds the plain screen captures on demo data:
+
+- Android: `adb exec-out screencap` on a Pixel 7 emulator (API 36, dark mode), cropped to
+  1080 × 2200 (status and gesture bars cut).
+- iOS: `xcrun simctl io <udid> screenshot` on the iPhone 18 Pro Max simulator, 1320 × 2868, with
+  `simctl status_bar` set to a time that matches the app's greeting.
+
+`node store-screenshots.mjs ../..` turns them into the store images in `brand/store/<platform>`
+(Play 1080 × 1920, App Store 1320 × 2868): a caption under 20% of the height, the screen as a
+frameless tilted card, its key part lifted out larger, and a pet illustration. Captions and the
+lifted part of each screen live in the script. Both stores reject PNGs with an alpha channel; the
+scripts flatten their output. `node feature-graphic.mjs ../..` writes the Play feature graphic
+(1024 × 500).
 
 ## Files
 
