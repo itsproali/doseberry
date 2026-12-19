@@ -25,6 +25,7 @@
         "buildType": "apk"
       },
       "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.mdali.dev/v1/doseberry",
         "EXPO_PUBLIC_WEB_URL": "https://doseberry.mdali.dev"
       }
     },
@@ -36,6 +37,7 @@
         "buildType": "app-bundle"
       },
       "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.mdali.dev/v1/doseberry",
         "EXPO_PUBLIC_WEB_URL": "https://doseberry.mdali.dev"
       }
     }

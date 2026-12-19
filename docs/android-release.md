@@ -108,12 +108,12 @@ Stack traces are minified. To read one, symbolicate it locally against the build
 
 Run `eas login` and `eas init` first (§3).
 
-`eas.json` sets `EXPO_PUBLIC_WEB_URL` per profile. Put the rest in EAS (`eas env:create`) for the
-`preview` and `production` environments:
+`eas.json` sets `EXPO_PUBLIC_API_URL` (`https://api.mdali.dev/v1/doseberry`) and
+`EXPO_PUBLIC_WEB_URL` per profile. Put the rest in EAS (`eas env:create`) for the `preview` and
+`production` environments:
 
 | Name                      | Value                                          | Visibility |
 | ------------------------- | ---------------------------------------------- | ---------- |
-| `EXPO_PUBLIC_API_URL`     | `https://<your-api-host>/v1/doseberry`         | plain text |
 | `EXPO_PUBLIC_POSTHOG_KEY` | PostHog project key (optional; off when unset) | plain text |
 
 On Render, set `DOSEBERRY_WEB_URL` to the website (`https://doseberry.mdali.dev`).

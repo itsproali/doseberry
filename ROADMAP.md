@@ -135,7 +135,7 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [x] Play Console answers written down: privacy and deletion URLs, data-safety table (`docs/android-release.md`)
 - [x] Device test plan (`docs/alpha-test-plan.md`)
 - [x] Free hosting picked and configured: Render web service (migrations on start; the API has since moved to `../platform-server`) + Neon Postgres; Sentry dropped for PostHog error tracking
-- [ ] Create the Neon project and the Render Blueprint; set `EXPO_PUBLIC_API_URL` in EAS environments
+- [x] Create the Neon project and the Render Blueprint (live at `https://api.mdali.dev`); `EXPO_PUBLIC_API_URL` set in `apps/mobile/eas.json` (preview, production)
 - [ ] `eas init`, first production build (EAS-managed keystore), Play Console app + internal testing track, first manual AAB upload
 - [ ] Test on real devices across Android versions and timezones
 
