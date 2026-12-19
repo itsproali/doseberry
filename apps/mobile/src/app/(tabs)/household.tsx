@@ -163,7 +163,7 @@ export default function HouseholdScreen() {
             />
           ) : null}
           <ThemedText type="caption" themeColor="textTertiary" style={styles.center}>
-            Caregivers see and log every pet · link works once, for 7 days
+            One-time link · valid 7 days
           </ThemedText>
           {createInvite.error ? (
             <ThemedText type="label" themeColor="danger">
@@ -210,15 +210,7 @@ export default function HouseholdScreen() {
         </>
       ) : null}
 
-      <ThemedText type="label" themeColor="textSecondary" style={styles.section}>
-        Account
-      </ThemedText>
       <Card style={styles.members}>
-        <ListItem
-          leading={<Initial email={user?.email ?? ''} />}
-          title={user?.email ?? ''}
-          subtitle="Signed in"
-        />
         <ListItem
           leading={<Icon name="link" size={22} color="textSecondary" />}
           title="Join with a link"

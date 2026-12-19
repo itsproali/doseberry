@@ -18,7 +18,6 @@ import { HistoryList } from '@/features/doses/history-list';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { MedicationCard } from '@/features/medications/medication-card';
 import { useMedications } from '@/features/medications/medications-api';
-import { formatDateOnly } from '@/lib/format-date';
 import { PetAvatar } from '@/features/pets/pet-avatar';
 import { useArchivePet, usePet } from '@/features/pets/pets-api';
 import { useTheme } from '@/hooks/use-theme';
@@ -52,16 +51,6 @@ export default function PetScreen() {
 
   const addMedication = () =>
     router.push({ pathname: '/medication/new', params: { petId: pet.id } });
-
-  const facts = [
-    { icon: 'pets' as const, label: 'Species', value: SPECIES_LABELS[pet.species] },
-    {
-      icon: 'cake' as const,
-      label: 'Age',
-      value: pet.birthDate ? describeAge(pet.birthDate) : 'Unknown',
-      sub: pet.birthDate ? formatDateOnly(pet.birthDate) : undefined,
-    },
-  ];
 
   return (
     <>
@@ -100,23 +89,6 @@ export default function PetScreen() {
               </ThemedText>
             </View>
           </BrandGradient>
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.delay(80).duration(400)} style={styles.facts}>
-          {facts.map((fact) => (
-            <Card key={fact.label} style={styles.fact}>
-              <Icon name={fact.icon} size={20} color="primary" />
-              <ThemedText type="caption" themeColor="textSecondary">
-                {fact.label}
-              </ThemedText>
-              <ThemedText type="headline">{fact.value}</ThemedText>
-              {fact.sub ? (
-                <ThemedText type="caption" themeColor="textTertiary">
-                  {fact.sub}
-                </ThemedText>
-              ) : null}
-            </Card>
-          ))}
         </Animated.View>
 
         {pet.notes ? (
@@ -264,8 +236,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.2)',
   },
   heroChipText: { color: '#FFFFFF', fontWeight: 600 },
-  facts: { flexDirection: 'row', gap: Spacing.three - 4 },
-  fact: { flex: 1, gap: Spacing.one },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   meds: { alignItems: 'center', paddingVertical: Spacing.four },
   section: { gap: Spacing.three - 4 },

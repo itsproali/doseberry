@@ -1,7 +1,6 @@
 import type { PropsWithChildren, ReactElement, ReactNode } from 'react';
 import { type RefreshControlProps, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -65,29 +64,41 @@ export function Screen({
   );
 }
 
-/** Soft berry and violet light behind the header, for depth. */
+/** Soft berry, violet and cyan light across the whole screen, fading smoothly to the ground. */
 function AmbientGlow() {
   const dark = useColorScheme() === 'dark';
+  const a = dark ? 1 : 0.7;
   return (
-    <Svg style={styles.glow} viewBox="0 0 400 320" pointerEvents="none">
-      <Defs>
-        <RadialGradient id="g1" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor="#FF6A95" stopOpacity={dark ? 0.28 : 0.22} />
-          <Stop offset="1" stopColor="#FF6A95" stopOpacity="0" />
-        </RadialGradient>
-        <RadialGradient id="g2" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor="#8E3CF5" stopOpacity={dark ? 0.25 : 0.12} />
-          <Stop offset="1" stopColor="#8E3CF5" stopOpacity="0" />
-        </RadialGradient>
-      </Defs>
-      <Circle cx="360" cy="20" r="190" fill="url(#g1)" />
-      <Circle cx="60" cy="-20" r="150" fill="url(#g2)" />
-    </Svg>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundImage: `radial-gradient(circle at 95% 0%, rgba(255,106,149,${0.26 * a}) 0%, rgba(255,106,149,0) 55%)`,
+          },
+        ]}
+      />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundImage: `radial-gradient(circle at 0% 8%, rgba(142,60,245,${0.24 * a}) 0%, rgba(142,60,245,0) 50%)`,
+          },
+        ]}
+      />
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundImage: `radial-gradient(circle at 50% 100%, rgba(63,200,255,${0.1 * a}) 0%, rgba(63,200,255,0) 60%)`,
+          },
+        ]}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 320 },
   fill: { flex: 1 },
   content: {
     gap: Spacing.three,

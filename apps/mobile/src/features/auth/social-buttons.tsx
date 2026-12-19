@@ -17,8 +17,8 @@ type Props = {
   /** Runs the provider's sign-in; resolves when done (or cancelled). */
   onPress: (provider: OAuthProvider) => Promise<void>;
   disabled?: boolean;
-  /** Text between these buttons and the email form. */
-  dividerLabel?: string;
+  /** Text between these buttons and the email form; null hides the divider. */
+  dividerLabel?: string | null;
 };
 
 /** "Continue with Apple" (iOS) and "Continue with Google", when set up. Renders nothing otherwise. */
@@ -76,13 +76,15 @@ export function SocialButtons({ onPress, disabled, dividerLabel = 'or' }: Props)
           )}
         </Pressable>
       ) : null}
-      <View style={styles.divider}>
-        <View style={[styles.rule, { backgroundColor: theme.border }]} />
-        <ThemedText type="label" themeColor="textTertiary">
-          {dividerLabel}
-        </ThemedText>
-        <View style={[styles.rule, { backgroundColor: theme.border }]} />
-      </View>
+      {dividerLabel === null ? null : (
+        <View style={styles.divider}>
+          <View style={[styles.rule, { backgroundColor: theme.border }]} />
+          <ThemedText type="label" themeColor="textTertiary">
+            {dividerLabel}
+          </ThemedText>
+          <View style={[styles.rule, { backgroundColor: theme.border }]} />
+        </View>
+      )}
     </View>
   );
 }

@@ -159,7 +159,7 @@ export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFor
           value={instructions}
           onChangeText={edit('instructions', setInstructions)}
           error={errors.instructions}
-          hint="Copy them exactly as your vet wrote them, so every caregiver sees the same thing."
+          hint="Exactly as your vet wrote them"
           placeholder="e.g. One tablet twice a day with food"
           multiline
           maxLength={2000}

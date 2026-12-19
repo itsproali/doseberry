@@ -23,7 +23,7 @@ import {
 } from '@/features/schedules/format';
 import { useDeleteSchedule } from '@/features/schedules/schedules-api';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDateOnly } from '@/lib/format-date';
+import { deviceTimeZone, formatDateOnly } from '@/lib/format-date';
 import { errorMessage } from '@/lib/form-errors';
 
 export default function MedicationScreen() {
@@ -252,7 +252,9 @@ function ScheduleCard({ schedule, canEdit }: { schedule: Schedule; canEdit: bool
       <View style={styles.row}>
         <Icon name="globe" size={16} color="textTertiary" />
         <ThemedText type="caption" themeColor="textSecondary">
-          {describeTimeZone(schedule.timezone)} · {range}
+          {schedule.timezone === deviceTimeZone()
+            ? range
+            : `${describeTimeZone(schedule.timezone)} · ${range}`}
         </ThemedText>
       </View>
       <View

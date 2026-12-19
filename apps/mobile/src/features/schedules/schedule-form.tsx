@@ -259,7 +259,7 @@ export function ScheduleForm({ medication, initial, submitLabel, onSubmit }: Sch
           </View>
         </View>
         <ThemedText type="caption" themeColor="textSecondary">
-          Doses stay at these local times, even when clocks change for daylight saving.
+          Stays on local time through daylight saving
         </ThemedText>
         {timezone !== phoneZone ? (
           <Button

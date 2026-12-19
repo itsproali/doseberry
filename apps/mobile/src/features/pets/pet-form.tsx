@@ -115,7 +115,7 @@ export function PetForm({ initial, submitLabel, onSubmit }: PetFormProps) {
           value={notes}
           onChangeText={edit('notes', setNotes)}
           error={errors.notes}
-          hint="Anything a caregiver should know, like “takes pills in cheese”."
+          hint="e.g. “takes pills in cheese”"
           placeholder="Allergies, habits, vet details…"
           multiline
           maxLength={1000}

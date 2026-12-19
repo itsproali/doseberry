@@ -15,7 +15,7 @@ import { Logo } from '@/components/logo';
 import { ProgressRing } from '@/components/progress-ring';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { Glows, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { DoseRow } from '@/features/doses/dose-row';
 import { effectiveStatus, useDosesWindow } from '@/features/doses/doses-api';
 import { describeDoseTime, deviceDayWindow, useNow } from '@/features/doses/format';
@@ -160,7 +160,11 @@ export default function TodayScreen() {
             <ThemedText type="label" style={styles.heroMuted}>
               {todayLabel(now)}
             </ThemedText>
-            <ThemedText type="title" style={styles.heroTitle}>
+            <ThemedText
+              type="title"
+              style={styles.heroTitle}
+              numberOfLines={1}
+              adjustsFontSizeToFit>
               {greeting(now)}
             </ThemedText>
             <View style={styles.heroChip}>
@@ -250,6 +254,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     minHeight: 168,
+    boxShadow: Glows.primary,
   },
   heroText: { flex: 1, gap: Spacing.one },
   heroMuted: { color: 'rgba(255,255,255,0.82)' },

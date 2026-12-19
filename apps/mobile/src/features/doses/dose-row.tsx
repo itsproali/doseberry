@@ -1,10 +1,11 @@
 import type { DoseItem, DoseStatus } from '@doseberry/shared';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
-import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
+import { RoundButton } from '@/components/round-button';
 import { StatusPill } from '@/components/status-pill';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -17,7 +18,10 @@ import { noteDoseForReview } from '@/features/review/review-prompt';
 import { effectiveStatus, useSubmitDose } from './doses-api';
 import { describeActor, describeDoseTime } from './format';
 
-/** A dose on Today: who, what, when, its status, and one-tap Given / Skip. */
+/** Words for statuses that need action, shown in the subtitle so colour is never the only cue. */
+const ATTENTION = { due: 'Due now', overdue: 'Overdue' } as const;
+
+/** A dose on Today: who, what, when, and one big tap for Given (Skip beside it). */
 export function DoseRow({ dose, now }: { dose: DoseItem; now: Date }) {
   const { user } = useSession();
   const submit = useSubmitDose();
@@ -39,6 +43,7 @@ export function DoseRow({ dose, now }: { dose: DoseItem; now: Date }) {
 
   const by = dose.event && !pending ? describeActor(dose.event.recordedBy, user?.id) : null;
   const canMark = !dose.event && !pending;
+  const attention = canMark && (status === 'due' || status === 'overdue') ? status : null;
 
   return (
     <Card
@@ -55,31 +60,36 @@ export function DoseRow({ dose, now }: { dose: DoseItem; now: Date }) {
           <ThemedText type="label" themeColor="textSecondary" numberOfLines={1}>
             {[dose.petName, time, by].filter(Boolean).join(' · ')}
           </ThemedText>
+          {attention ? (
+            <ThemedText
+              type="caption"
+              themeColor={attention === 'overdue' ? 'danger' : 'warning'}
+              style={styles.attention}>
+              {ATTENTION[attention]}
+            </ThemedText>
+          ) : null}
         </View>
-        <StatusPill status={status} pending={pending} />
+        {canMark ? (
+          <View style={styles.actions}>
+            <RoundButton
+              icon="skip"
+              variant="quiet"
+              size={40}
+              accessibilityLabel={`Skip ${dose.medicationName} for ${dose.petName}`}
+              onPress={() => mark('SKIPPED')}
+            />
+            <RoundButton
+              icon="check"
+              accessibilityLabel={`Mark ${dose.medicationName} for ${dose.petName} given`}
+              onPress={() => mark('GIVEN')}
+            />
+          </View>
+        ) : (
+          <Animated.View entering={ZoomIn.springify().damping(12)}>
+            <StatusPill status={status} pending={pending} />
+          </Animated.View>
+        )}
       </View>
-
-      {canMark ? (
-        <View style={styles.actions}>
-          <Button
-            size="sm"
-            icon="check"
-            title="Given"
-            accessibilityLabel={`Mark ${dose.medicationName} for ${dose.petName} given`}
-            onPress={() => mark('GIVEN')}
-            style={styles.fill}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            icon="skip"
-            title="Skip"
-            accessibilityLabel={`Mark ${dose.medicationName} for ${dose.petName} skipped`}
-            onPress={() => mark('SKIPPED')}
-            style={styles.fill}
-          />
-        </View>
-      ) : null}
       {queued?.state === 'failed' ? (
         <View style={styles.row}>
           <Icon name="alert" size={16} color="danger" />
@@ -106,6 +116,6 @@ export function DoseRow({ dose, now }: { dose: DoseItem; now: Date }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three - 4 },
   text: { flex: 1, gap: Spacing.half },
-  actions: { flexDirection: 'row', gap: Spacing.two },
-  fill: { flex: 1 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  attention: { fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6 },
 });

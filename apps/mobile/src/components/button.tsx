@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
-import { Fonts, Radius, Spacing, type ThemeColor } from '@/constants/theme';
+import { Fonts, Glows, Gradients, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ButtonVariant = 'primary' | 'tonal' | 'outline' | 'ghost' | 'danger';
@@ -46,7 +46,8 @@ export function Button({
   const theme = useTheme();
   const v = VARIANTS[variant];
   const isDisabled = disabled || loading;
-  const fg = theme[v.fg];
+  // The primary gradient is the same in both schemes, so its label is always white.
+  const fg = variant === 'primary' ? '#FFFFFF' : theme[v.fg];
 
   return (
     <Pressable
@@ -64,8 +65,10 @@ export function Button({
           backgroundColor: v.bg ? theme[v.bg] : 'transparent',
           borderColor: v.border ? theme[v.border] : 'transparent',
           borderWidth: v.border ? 1 : 0,
-          opacity: isDisabled ? 0.5 : Platform.OS === 'ios' && state.pressed ? 0.8 : 1,
+          opacity: isDisabled ? 0.5 : Platform.OS === 'ios' && state.pressed ? 0.85 : 1,
+          transform: [{ scale: state.pressed ? 0.97 : 1 }],
         },
+        variant === 'primary' && !isDisabled && styles.primary,
         typeof style === 'function' ? style(state) : style,
       ]}
       {...rest}>
@@ -84,6 +87,7 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
+  primary: { backgroundImage: Gradients.brand, boxShadow: Glows.primary },
   base: {
     borderRadius: Radius.pill,
     alignItems: 'center',

@@ -4,6 +4,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { useEffect, useMemo } from 'react';
 
 import { Fonts } from '@/constants/theme';
+import { loadThemePreference } from '@/features/appearance/theme-preference';
 import { SessionProvider, useSession } from '@/features/auth/session-provider';
 import { ActiveHouseholdProvider } from '@/features/households/active-household';
 import { pendingInvite } from '@/features/households/invitations-api';
@@ -20,6 +21,7 @@ import { loadTelemetryPreference } from '@/lib/telemetry/telemetry';
 SplashScreen.preventAutoHideAsync();
 initCrashReporting();
 void loadTelemetryPreference();
+void loadThemePreference();
 
 export default function RootLayout() {
   const scheme = useColorScheme();

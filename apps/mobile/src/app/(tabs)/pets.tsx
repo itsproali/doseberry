@@ -1,6 +1,6 @@
 import { describeAge, SPECIES_LABELS } from '@doseberry/shared';
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Icon } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
+import { RoundButton } from '@/components/round-button';
 import { Radius, Spacing } from '@/constants/theme';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { useMedications } from '@/features/medications/medications-api';
@@ -26,14 +27,7 @@ export default function PetsScreen() {
   const list = pets.data ?? [];
 
   const addButton = isOwner ? (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Add a pet"
-      onPress={addPet}
-      android_ripple={{ color: 'rgba(255,255,255,0.25)' }}
-      style={[styles.fab, { backgroundColor: theme.primary }]}>
-      <Icon name="add" size={24} color="onPrimary" />
-    </Pressable>
+    <RoundButton icon="add" accessibilityLabel="Add a pet" onPress={addPet} size={48} />
   ) : null;
 
   return (
@@ -131,13 +125,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingVertical: 3,
     borderRadius: Radius.pill,
-  },
-  fab: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
   },
 });

@@ -1,7 +1,7 @@
 import * as Application from 'expo-application';
 import { router } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
-import { ActivityIndicator, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -9,8 +9,13 @@ import { Icon } from '@/components/icon';
 import { ListItem } from '@/components/list-item';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Gradients, Radius, Spacing } from '@/constants/theme';
 import { useExportData, useMe } from '@/features/account/account-api';
+import {
+  setThemePreference,
+  type ThemePreference,
+  useThemePreference,
+} from '@/features/appearance/theme-preference';
 import { useSession } from '@/features/auth/session-provider';
 import { useReminders } from '@/features/reminders/reminders-provider';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,6 +63,10 @@ export default function SettingsScreen() {
           onPress={() => router.push('/reminders')}
           trailing={<Icon name="chevronRight" size={20} color="textTertiary" />}
         />
+      </Section>
+
+      <Section title="Appearance">
+        <ThemePicker />
       </Section>
 
       <Section title="Privacy">
@@ -136,7 +145,53 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+const THEMES: { value: ThemePreference; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+/** System (default), Light or Dark, applied to this app only. */
+function ThemePicker() {
+  const theme = useTheme();
+  const current = useThemePreference();
+  return (
+    <View
+      style={[styles.segment, { backgroundColor: theme.surfaceMuted }]}
+      accessibilityRole="radiogroup"
+      accessibilityLabel="Theme">
+      {THEMES.map((t) => {
+        const selected = current === t.value;
+        return (
+          <Pressable
+            key={t.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            onPress={() => setThemePreference(t.value)}
+            style={[styles.segmentItem, selected && { backgroundImage: Gradients.brand }]}>
+            <ThemedText
+              type="bodyStrong"
+              themeColor={selected ? undefined : 'textSecondary'}
+              style={selected && styles.white}>
+              {t.label}
+            </ThemedText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  segment: { flexDirection: 'row', padding: 4, borderRadius: Radius.pill, margin: Spacing.two },
+  segmentItem: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.pill,
+  },
+  white: { color: '#FFFFFF' },
   fill: { flex: 1, gap: Spacing.half },
   row: {
     flexDirection: 'row',

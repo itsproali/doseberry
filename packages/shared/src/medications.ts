@@ -27,8 +27,7 @@ export const MEDICATION_FORM_LABELS: Record<MedicationForm, string> = {
 };
 
 /** Shown wherever instructions are entered or read. The app never gives dosing advice. */
-export const VET_LABEL_PROMPT =
-  'Follow your veterinarian’s label and instructions. Doseberry keeps your routine organised; it doesn’t give medical or dosing advice.';
+export const VET_LABEL_PROMPT = 'Follow your vet’s label. Doseberry never gives dosing advice.';
 
 const nameSchema = z
   .string()
