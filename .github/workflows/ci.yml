@@ -12,19 +12,6 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: doseberry
-          POSTGRES_PASSWORD: doseberry
-          POSTGRES_DB: doseberry
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U doseberry -d doseberry"
-          --health-interval 5s --health-timeout 3s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://doseberry:doseberry@localhost:5432/doseberry?schema=public
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

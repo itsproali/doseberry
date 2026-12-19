@@ -1,4 +1,4 @@
-// ESLint for the Node/TypeScript workspaces (apps/api, packages/shared).
+// ESLint for the Node/TypeScript workspaces (packages/shared and the other non-Expo workspaces).
 // apps/mobile has its own config based on eslint-config-expo.
 import js from '@eslint/js';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
@@ -7,7 +7,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['apps/mobile/**', '**/dist/**', '**/src/generated/**', '**/node_modules/**']),
+  globalIgnores(['apps/mobile/**', '**/dist/**', '**/node_modules/**']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -21,10 +21,6 @@ export default defineConfig([
       eqeqeq: ['error', 'smart'],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
-  },
-  {
-    files: ['**/src/server.ts'],
-    rules: { 'no-console': 'off' },
   },
   eslintPluginPrettierRecommended,
 ]);

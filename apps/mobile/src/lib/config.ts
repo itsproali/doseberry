@@ -1,9 +1,10 @@
 import Constants from 'expo-constants';
 
-const API_PORT = 4000;
+/** Port of ../platform-server's `pnpm dev` (PORT in its .env). */
+const API_PORT = 8080;
 
 /**
- * Base URL of the Doseberry API.
+ * Base URL of the Doseberry API: the doseberry app on the platform server (/v1/doseberry).
  * 1. EXPO_PUBLIC_API_URL wins when set (staging/production builds).
  * 2. In development, reuse the host that serves the JS bundle, so the same code works on
  *    the iOS Simulator, the Android emulator and a physical device on the same Wi-Fi.
@@ -13,7 +14,7 @@ function resolveApiUrl(): string {
   if (fromEnv) return fromEnv.replace(/\/$/, '');
 
   const host = Constants.expoConfig?.hostUri?.split(':')[0];
-  return `http://${host ?? 'localhost'}:${API_PORT}/v1`;
+  return `http://${host ?? 'localhost'}:${API_PORT}/v1/doseberry`;
 }
 
 /**

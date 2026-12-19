@@ -5,7 +5,7 @@ run and checked on the Android emulator. iOS gets its own pass at the end (M13),
 is left out until then. Native code must still compile for iOS — don't break it, just don't tune it.
 
 Each milestone ships as working API + mobile UI + tests, then gets ticked off here.
-Email stays off (`EMAIL_PROVIDER=disabled`) until Resend is switched on in M12. Analytics and crash
+Email stays off until the server has a Resend key (`DOSEBERRY_RESEND_API_KEY`, M12). Analytics and crash
 reporting stay off until their keys are set.
 
 Legend: `[x]` done · `[~]` in progress · `[ ]` not started
@@ -107,9 +107,9 @@ Calm, clean, futuristic: Night/Paper grounds, berry accent, large type, dark mod
 - [x] Email verification and password reset with 6-digit codes (HMAC-stored, 30/15 min, 5 tries, 1 a minute); reset signs out every device. Codes, not links, so no website is needed
 - [x] Caregiver invite emails (Household → Email); link to `APP_WEB_URL/invite#<token>` once the website is up, `doseberry://` until then
 - [x] Screens: Verify email, Forgot password; email features hidden while the server has no provider
-- [x] Verify `mdali.dev` in Resend (DKIM `resend._domainkey`, SPF/MX on the `send` subdomain, DMARC); sender `Doseberry <doseberry@mdali.dev>` (already in `render.yaml`)
-- [x] `EMAIL_PROVIDER=resend` in `render.yaml`
-- [ ] Paste `RESEND_API_KEY` when creating the Render Blueprint; check each email in Gmail and Outlook
+- [x] Verify `mdali.dev` in Resend (DKIM `resend._domainkey`, SPF/MX on the `send` subdomain, DMARC); sender `Doseberry <doseberry@mdali.dev>` (now `[doseberry] EMAIL_FROM` / `DOSEBERRY_EMAIL_FROM` on the platform server)
+- [x] Email switch removed: the platform server sends email as soon as `DOSEBERRY_RESEND_API_KEY` is set
+- [ ] Set `DOSEBERRY_RESEND_API_KEY` on the platform server's Render service; check each email in Gmail and Outlook
 
 ## M12.5 — Website essentials `[~]` (doseberry.mdali.dev; needed before M13) ← code done, waiting on deploy
 
@@ -124,7 +124,7 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [x] Android App Links: `intentFilters` with `autoVerify` for `https://doseberry.mdali.dev/invite`, `+native-intent.tsx` rewrites `/invite#<token>` → `/invite/<token>`; shared links use the website when `EXPO_PUBLIC_WEB_URL` is set
 - [x] SEO basics: titles/descriptions, Open Graph + Twitter cards (`og.png`), `sitemap-index.xml`, `robots.txt`, canonical URLs, `MobileApplication` + `Organization` JSON-LD
 - [ ] Fill the two SHA-256 fingerprints in `public/.well-known/assetlinks.json` (EAS upload key, Play app signing key)
-- [ ] Cloudflare Pages project + `doseberry.mdali.dev` CNAME + Web Analytics; set `APP_WEB_URL` on the API
+- [ ] Cloudflare Pages project + `doseberry.mdali.dev` CNAME + Web Analytics; set `DOSEBERRY_WEB_URL` on the platform server
 - [ ] Make `doseberry@mdali.dev` receive mail (Cloudflare Email Routing); it is the one address for support, privacy and app emails
 
 ## M13 — Android alpha release `[~]` ← config done, waiting on accounts and hosting
@@ -134,7 +134,7 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [x] API `TRUST_PROXY` so rate limits see client IPs behind a host's load balancer
 - [x] Play Console answers written down: privacy and deletion URLs, data-safety table (`docs/android-release.md`)
 - [x] Device test plan (`docs/alpha-test-plan.md`)
-- [x] Free hosting picked and configured: Render web service (`render.yaml`, migrations on start) + Neon Postgres; Sentry dropped for PostHog error tracking
+- [x] Free hosting picked and configured: Render web service (migrations on start; the API has since moved to `../platform-server`) + Neon Postgres; Sentry dropped for PostHog error tracking
 - [ ] Create the Neon project and the Render Blueprint; set `EXPO_PUBLIC_API_URL` in EAS environments
 - [ ] `eas init`, first production build (EAS-managed keystore), Play Console app + internal testing track, first manual AAB upload
 - [ ] Test on real devices across Android versions and timezones

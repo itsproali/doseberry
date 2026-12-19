@@ -5,7 +5,5 @@ dist/
 .expo/
 apps/mobile/ios/
 apps/mobile/android/
-apps/api/src/generated/
-apps/api/prisma/migrations/
 pet-medication-reminder-mvp-prd.md
 apps/mobile/assets/

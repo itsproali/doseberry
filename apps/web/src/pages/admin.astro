@@ -9,8 +9,7 @@ import { SITE } from '../site';
 
     <form id="signin" class="form card narrow-form" hidden>
       <p class="muted small">
-        For accounts listed in the API’s <code>ADMIN_EMAILS</code>, with a verified email and a
-        password.
+        For the platform server’s admins, with a verified email and a password.
       </p>
       <label class="field">Email <input type="email" name="email" required autocomplete="username" /></label>
       <label class="field"
@@ -62,7 +61,7 @@ import { SITE } from '../site';
         <input name="description" placeholder="What it turns on" maxlength="200" aria-label="Description" />
         <button class="btn btn-small" type="submit">Add flag (off)</button>
       </form>
-      <p class="muted small">The app reads flags that are on from <code>GET /v1/flags</code>.</p>
+      <p class="muted small">The app reads flags that are on from <code>GET /v1/doseberry/flags</code>.</p>
 
       <h2>Blog posts</h2>
       <p>

@@ -8,7 +8,7 @@ iOS later, Apple's $99/year).
 
 | Piece                         | Service (free plan)                            |
 | ----------------------------- | ---------------------------------------------- |
-| API                           | Render web service (`render.yaml`)             |
+| API                           | Render web service (platform server)           |
 | PostgreSQL                    | Neon                                           |
 | Website + web analytics       | Cloudflare Pages + Cloudflare Web Analytics    |
 | Support inbox                 | Cloudflare Email Routing → your own inbox      |
@@ -18,25 +18,30 @@ iOS later, Apple's $99/year).
 
 ## 0. Database and API
 
-1. **Neon**: create a project (region: Frankfurt, `aws-eu-central-1`). Copy the **direct**
-   connection string (not the `-pooler` one; migrations need a direct connection). It ends in
-   `?sslmode=require`.
-2. **Render**: New → Blueprint → pick this repo. It reads `render.yaml`, asks for `DATABASE_URL`
-   (paste the Neon string) and generates `JWT_SECRET`. Each deploy runs the migrations on start.
-3. Check `https://<service>.onrender.com/v1/health`. Your API URL is
-   `https://<service>.onrender.com/v1`.
+The API is the `doseberry` app of the platform server (`../platform-server`): one Render service
+runs every app. Full steps are in that repo's `README.md` and `docs/DOSEBERRY.md`; in short:
+
+1. **Neon**: create a database for Doseberry (and one for auth, shared by all apps). Copy the
+   **direct** connection strings (not the `-pooler` ones; migrations need a direct connection).
+   They end in `?sslmode=require`.
+2. **Render**: New → Blueprint → pick the platform-server repo. It reads its `render.yaml`, asks
+   for `DB_URL_AUTH` and `DOSEBERRY_DB_URL` and generates `JWT_SECRET`. Doseberry's settings are
+   `DOSEBERRY_*` variables (`DOSEBERRY_WEB_URL`, `DOSEBERRY_RESEND_API_KEY`, …; email turns on once the key is set). Each deploy runs
+   the migrations on start.
+3. Check `https://<service>.onrender.com/v1/doseberry/health`. Your API URL is
+   `https://<service>.onrender.com/v1/doseberry`.
 
 **Keep it awake (no cold starts, still free).** A free Render instance sleeps after ~15 idle
 minutes and then takes up to a minute to answer: new users would leave before the sign-up
 finishes. One service running all month (~744 h) fits in Render's 750 free hours, so keep it awake:
 
 1. Sign up at [cron-job.org](https://cron-job.org) (free).
-2. Create cronjob → URL `https://<service>.onrender.com/v1/health/live`, every **10 minutes**,
+2. Create cronjob → URL `https://<service>.onrender.com/health`, every **10 minutes**,
    request method GET. Save.
 
-`/v1/health/live` doesn't touch the database, so Neon still sleeps when nobody uses the app
-(its first query after a pause takes well under a second). Don't ping `/v1/health`: that wakes
-Neon each time and uses up its free compute hours.
+The platform's `/health` (like `/v1/doseberry/health/live`) doesn't touch the database, so Neon
+still sleeps when nobody uses the app. Don't ping `/v1/doseberry/health`: that wakes Neon each
+time and uses up its free compute hours.
 
 If Render ever stops this, the next free step is Google Cloud Run (needs a card on file, wakes
 in 1–3 s); always-on paid hosting starts at about $5–7/month.
@@ -58,17 +63,20 @@ Then add the custom domain `doseberry.mdali.dev` and turn on **Web Analytics** f
 (cookieless, already described in the privacy policy).
 
 **API domain for the website's forms and `/admin`.** The site calls
-`https://api.doseberry.mdali.dev/v1`. Render → the service → Settings → Custom Domains → add
-`api.doseberry.mdali.dev` (free plan included). In Cloudflare DNS add the `CNAME api.doseberry →
-<service>.onrender.com` it shows, **DNS only** (grey cloud) so Render can issue the certificate.
-Until then, set `PUBLIC_API_URL=https://<service>.onrender.com/v1` in the Pages project's
-environment variables and redeploy. Point the app at the same URL (`EXPO_PUBLIC_API_URL`).
+`https://api.mdali.dev/v1/doseberry`. One domain serves every app on the platform server
+(`api.mdali.dev/v1/<app>`), so this is set up once, not per app. Render → the platform-server
+service → Settings → Custom Domains → add `api.mdali.dev` (free plan included). In Cloudflare DNS
+add the `CNAME api → <service>.onrender.com` it shows, **DNS only** (grey cloud) so Render can
+issue the certificate. Until then, set `PUBLIC_API_URL=https://<service>.onrender.com/v1/doseberry`
+in the Pages project's environment variables and redeploy. Point the app at the same URL
+(`EXPO_PUBLIC_API_URL=https://api.mdali.dev/v1/doseberry`). API docs: `https://api.mdali.dev/docs/doseberry`.
 
-**Admin.** Set `ADMIN_EMAILS` on Render to your own address, sign up in the app with it using a
-password and verify the email, then sign in at `https://doseberry.mdali.dev/admin`.
+**Admin.** Doseberry's admins are the platform server's admins. Put your address in `ADMIN_EMAILS`
+on Render, sign up in the app with it using a password and verify the email, then sign in at
+`https://doseberry.mdali.dev/admin`.
 
 **Newsletter.** Signups go to Resend contacts (free up to 1,000). Optional: Resend → Audience →
-Segments → create "Newsletter", put its id in `RESEND_SEGMENT_ID`. Send issues as Broadcasts;
+Segments → create "Newsletter", put its id in `DOSEBERRY_RESEND_SEGMENT_ID`. Send issues as Broadcasts;
 Resend adds the unsubscribe link.
 
 **Search Console (free).** search.google.com/search-console → Add property → Domain
@@ -105,10 +113,10 @@ Run `eas login` and `eas init` first (§3).
 
 | Name                      | Value                                          | Visibility |
 | ------------------------- | ---------------------------------------------- | ---------- |
-| `EXPO_PUBLIC_API_URL`     | `https://<your-api-host>/v1`                   | plain text |
+| `EXPO_PUBLIC_API_URL`     | `https://<your-api-host>/v1/doseberry`         | plain text |
 | `EXPO_PUBLIC_POSTHOG_KEY` | PostHog project key (optional; off when unset) | plain text |
 
-`APP_WEB_URL` is already set to the website in `render.yaml`.
+On Render, set `DOSEBERRY_WEB_URL` to the website (`https://doseberry.mdali.dev`).
 
 ## 3. Expo account and builds
 

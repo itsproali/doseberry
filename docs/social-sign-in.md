@@ -1,6 +1,6 @@
 # Sign in with Apple and Google
 
-The app gets an ID token from Apple or Google; the API (`POST /v1/auth/oauth`) checks its
+The app gets an ID token from Apple or Google; the API (`POST /v1/doseberry/auth/oauth` on the platform server) checks its
 signature, issuer and audience, then signs in to, links or creates the account by verified
 email. Both are free. iOS must offer Apple whenever Google is offered (App Review 4.8).
 
@@ -8,7 +8,7 @@ email. Both are free. iOS must offer Apple whenever Google is offered (App Revie
 
 Nothing to configure for sign-in: `app.json` has `usesAppleSignIn` and EAS turns on the
 capability for `com.doseberry.app` on the next build. The API checks the token against
-`APPLE_BUNDLE_ID` (default `com.doseberry.app`).
+`APPLE_BUNDLE_ID` under `[doseberry]` (default `com.doseberry.app`).
 
 **Relay emails.** People who pick "Hide My Email" get a `@privaterelay.appleid.com` address.
 Apple only forwards mail from registered senders: developer.apple.com → Certificates, IDs &
@@ -17,13 +17,15 @@ Profiles → Services → **Sign in with Apple for Email Communication** → add
 
 **Revoking on account deletion (recommended for App Review).** Keys → + → name it, tick
 **Sign in with Apple**, configure → primary App ID `com.doseberry.app` → Register, download the
-`.p8` once. On Render set:
+`.p8` once. On Render (the platform server) set:
 
-| Variable            | Value                                                     |
-| ------------------- | --------------------------------------------------------- |
-| `APPLE_TEAM_ID`     | `P2BKBU3P5R`                                              |
-| `APPLE_KEY_ID`      | the key's 10-character id                                 |
-| `APPLE_PRIVATE_KEY` | the `.p8` contents (newlines as `\n` is fine on one line) |
+| Variable                      | Value                                                     |
+| ----------------------------- | --------------------------------------------------------- |
+| `DOSEBERRY_APPLE_TEAM_ID`     | `P2BKBU3P5R`                                              |
+| `DOSEBERRY_APPLE_KEY_ID`      | the key's 10-character id                                 |
+| `DOSEBERRY_APPLE_PRIVATE_KEY` | the `.p8` contents (newlines as `\n` is fine on one line) |
+
+Locally they go under `[doseberry]` in the platform server's `.env`, without the prefix.
 
 Without them sign-in still works; deletion just doesn't tell Apple.
 
@@ -51,7 +53,7 @@ Then set the ids:
 | ----------------------------------------- | ---------------------------------- | ------------------- |
 | EAS env (all environments) + `.env.local` | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | web client id       |
 | EAS env (all environments) + `.env.local` | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | iOS client id       |
-| Render                                    | `GOOGLE_CLIENT_IDS`                | `<web id>,<iOS id>` |
+| Render (`[doseberry]` in local `.env`)    | `DOSEBERRY_GOOGLE_CLIENT_IDS`      | `<web id>,<iOS id>` |
 
 The iOS id also adds the URL scheme Google needs (`app.config.ts`), so rebuild after setting it
 (`pnpm ios` / a new EAS build). The Google button stays hidden until the ids are set.

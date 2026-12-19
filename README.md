@@ -5,19 +5,19 @@ Pet medication reminders shared across a household. Product scope: [`pet-medicat
 ```
 apps/
   mobile/     Expo SDK 58 app (Expo Router, dev client, local notifications)
-  api/        Express 5 + Prisma 7 + PostgreSQL API (modular monolith)
   web/        Astro static website: landing, legal, help, /invite (doseberry.mdali.dev)
 packages/
-  shared/     Domain constants + zod schemas shared by both apps
-docker-compose.yml   Local PostgreSQL
+  shared/     Domain constants + zod schemas shared by the apps and the API
 ```
+
+The API is not in this repo: it is the `doseberry` app of the platform server
+(`../platform-server`, served under `/v1/doseberry`). See `docs/DOSEBERRY.md` there.
 
 ## Machine setup (macOS, Apple Silicon) — all free, no Android Studio
 
 | Tool                           | Install                                            | Used for                    |
 | ------------------------------ | -------------------------------------------------- | --------------------------- |
 | Node 24 + pnpm 10              | nvm / corepack                                     | everything                  |
-| Docker Desktop                 | already installed                                  | local PostgreSQL            |
 | Xcode + iOS Simulator runtime  | App Store, then `xcodebuild -downloadPlatform iOS` | iOS Simulator builds        |
 | OpenJDK 17                     | `brew install openjdk@17`                          | Android (Gradle) builds     |
 | Android SDK command-line tools | `brew install --cask android-commandlinetools`     | `sdkmanager` / `avdmanager` |
@@ -47,10 +47,16 @@ export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDRO
 
 ```bash
 pnpm install
-cp apps/api/.env.example apps/api/.env   # already done on this machine
-pnpm db:up                               # PostgreSQL in Docker
-pnpm db:migrate                          # apply Prisma migrations
-pnpm api                                 # http://localhost:4000/v1/health
+```
+
+The API runs from the platform server, in its own terminal. Its `pnpm dev` starts a local
+PostgreSQL (no Docker), applies the migrations and watches the code:
+
+```bash
+cd ../platform-server
+pnpm install
+cp .env.example .env    # already done on this machine; Doseberry settings go under [doseberry]
+pnpm dev                # http://localhost:8080/v1/doseberry/health
 ```
 
 In a second terminal:
@@ -71,14 +77,14 @@ After the first native build, day-to-day you only need `pnpm mobile` (Metro) —
 
 ## Everyday commands
 
-| Command                                          |                                                    |
-| ------------------------------------------------ | -------------------------------------------------- |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test`     | checks across all workspaces                       |
-| `pnpm db:studio`                                 | browse the database                                |
-| `pnpm doctor`                                    | `expo-doctor`                                      |
-| `cd apps/api && pnpm db:migrate --name <change>` | new migration after editing `prisma/schema.prisma` |
+| Command                                      |                              |
+| -------------------------------------------- | ---------------------------- |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | checks across all workspaces |
+| `pnpm doctor`                                | `expo-doctor`                |
 
-The app finds the API automatically in development (same host that serves Metro, port 4000). Override with `EXPO_PUBLIC_API_URL` in `apps/mobile/.env.local`.
+The app finds the API automatically in development (same host that serves Metro, port 8080, path `/v1/doseberry`). Override with `EXPO_PUBLIC_API_URL` in `apps/mobile/.env.local`; the website uses `PUBLIC_API_URL`.
+
+**Changing `packages/shared`:** the platform server keeps a copy. After editing it here, run `pnpm sync:doseberry` in `../platform-server` (its `pnpm sync:doseberry --check` fails while the copy is out of date). Database migrations and API tests live there too.
 
 ## Known workarounds
 

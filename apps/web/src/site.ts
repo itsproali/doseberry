@@ -22,11 +22,12 @@ export const SITE = {
   /** App Store listing or TestFlight public link (https://testflight.apple.com/join/…). */
   appStoreUrl: null as string | null,
   /**
-   * The API the website's forms and /admin call (Render, behind this custom domain). Override at
-   * build time with PUBLIC_API_URL, e.g. the onrender.com URL before the domain is set up.
+   * The API the website's forms and /admin call: the doseberry app on the platform server
+   * (../platform-server), which serves every app from api.mdali.dev/v1/<app>. Override at build time with PUBLIC_API_URL,
+   * e.g. http://localhost:8080/v1/doseberry in development.
    */
   apiUrl:
-    (import.meta.env.PUBLIC_API_URL as string | undefined) ?? 'https://api.doseberry.mdali.dev/v1',
+    (import.meta.env.PUBLIC_API_URL as string | undefined) ?? 'https://api.mdali.dev/v1/doseberry',
   /** Date shown on the privacy policy and terms. Bump it when either changes. */
   legalUpdated: '18 December 2026',
 } as const;

@@ -42,9 +42,7 @@ example
 apps/mobile/ios
 apps/mobile/android
 
-# API
-apps/api/src/generated/
-apps/api/dist/
+# env files (the API lives in ../platform-server)
 .env
 !.env.example
 
