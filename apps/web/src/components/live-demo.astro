@@ -1,0 +1,558 @@
+---
+/**
+ * Two phones on one household. Tap Given on either and the other updates live, with a sync pulse
+ * between them: the product in ten seconds. If nobody taps, "Sam" logs a dose after a moment.
+ */
+const people = [
+  { id: 'you', label: 'Your phone', initial: 'Y' },
+  { id: 'sam', label: 'Sam’s phone', initial: 'S' },
+];
+---
+
+<div class="demo" data-live-demo>
+  <svg class="beam" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="beam-grad" x1="0" x2="1">
+        <stop offset="0" stop-color="#ff5c93" stop-opacity="0" />
+        <stop offset="0.5" stop-color="#ff8fb4" />
+        <stop offset="1" stop-color="#a874ff" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path class="beam-track" d="M2 30 C 30 2, 70 2, 98 30" />
+    <path class="beam-pulse" d="M2 30 C 30 2, 70 2, 98 30" pathLength="100" />
+  </svg>
+
+  {
+    people.map((person, i) => (
+      <div class:list={['phone', `phone-${person.id}`]} data-phone={person.id} data-tilt={i === 0 ? '' : undefined}>
+        <div class="screen">
+          <div class="island" />
+          <div class="toast" role="status" aria-live="polite" />
+          <div class="top">
+            <div>
+              <p class="date">Friday</p>
+              <p class="title">Today</p>
+            </div>
+            <div class="ring" aria-hidden="true">
+              <svg viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15.5" class="ring-bg" />
+                <circle cx="18" cy="18" r="15.5" class="ring-fg" pathLength="100" />
+              </svg>
+              <span class="ring-label">0/3</span>
+            </div>
+          </div>
+          <p class="who">
+            <span class="avatar">{person.initial}</span>
+            {person.label}
+          </p>
+          <ul class="doses" />
+        </div>
+      </div>
+    ))
+  }
+  <p class="hint">
+    <span class="tap" aria-hidden="true" /> Tap <strong>Given</strong> on either phone
+    <button class="reset" type="button" hidden>Replay</button>
+  </p>
+</div>
+
+<script>
+  type Dose = { med: string; pet: string; time: string; art: string };
+  type Log = { by: string; at: string } | null;
+
+  const DOSES: Dose[] = [
+    { med: 'Apoquel', pet: 'Biscuit', time: '8:00 AM', art: 'dog' },
+    { med: 'Thyroid tablet', pet: 'Miso', time: '9:00 AM', art: 'cat' },
+    { med: 'Ear drops', pet: 'Pepper', time: '6:00 PM', art: 'bunny' },
+  ];
+  const NAMES: Record<string, string> = { you: 'You', sam: 'Sam' };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-live-demo]')) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const phones = [...root.querySelectorAll<HTMLElement>('[data-phone]')];
+    const pulse = root.querySelector<SVGPathElement>('.beam-pulse')!;
+    const reset = root.querySelector<HTMLButtonElement>('.reset')!;
+    let logs: Log[] = DOSES.map(() => null);
+    let touched = false;
+    let autoTimer: number | undefined;
+
+    const clock = () =>
+      new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+    function render(highlight?: number) {
+      const done = logs.filter(Boolean).length;
+      for (const phone of phones) {
+        const owner = phone.dataset.phone!;
+        const list = phone.querySelector('.doses')!;
+        list.replaceChildren(
+          ...DOSES.map((dose, i) => {
+            const log = logs[i];
+            const li = document.createElement('li');
+            li.className = `dose${log ? ' given' : ''}${highlight === i ? ' flash' : ''}`;
+            const by = log ? (log.by === owner ? 'You' : NAMES[log.by]) : '';
+            li.innerHTML = `
+              <img class="pet" src="/art/${dose.art}.svg" alt="" width="36" height="36" />
+              <span class="text"><strong></strong><small></small></span>
+              ${
+                log
+                  ? `<span class="chip-given"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg></span>`
+                  : `<button type="button" class="give">Given</button>`
+              }`;
+            li.querySelector('strong')!.textContent = dose.med;
+            li.querySelector('small')!.textContent = log
+              ? `${by} · ${log.at}`
+              : `${dose.pet} · ${dose.time}`;
+            li.querySelector('button')?.addEventListener('click', () => give(i, owner, true));
+            return li;
+          }),
+        );
+        phone.querySelector('.ring-label')!.textContent = `${done}/3`;
+        phone
+          .querySelector<SVGCircleElement>('.ring-fg')!
+          .style.setProperty('stroke-dashoffset', String(100 - (done / DOSES.length) * 100));
+        phone.classList.toggle('all-done', done === DOSES.length);
+      }
+      reset.hidden = done < DOSES.length;
+    }
+
+    function toast(phone: HTMLElement, text: string) {
+      const el = phone.querySelector<HTMLElement>('.toast')!;
+      el.textContent = text;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+    }
+
+    function give(i: number, by: string, fromUser: boolean) {
+      if (logs[i]) return;
+      if (fromUser) touched = true;
+      logs = logs.map((l, j) => (j === i ? { by, at: clock() } : l));
+      const dir = by === 'you' ? 'to-right' : 'to-left';
+      root.dataset.dir = dir;
+      pulse.classList.remove('run');
+      void pulse.getBoundingClientRect();
+      pulse.classList.add('run');
+      render(i);
+      const other = phones.find((p) => p.dataset.phone !== by);
+      if (other) {
+        window.setTimeout(
+          () => toast(other, `${NAMES[by]} gave ${DOSES[i].med} to ${DOSES[i].pet}`),
+          reduced ? 0 : 450,
+        );
+      }
+    }
+
+    // If nobody has tapped yet, Sam logs a dose so the sync is visible without interaction.
+    function scheduleAuto() {
+      window.clearTimeout(autoTimer);
+      autoTimer = window.setTimeout(() => {
+        if (touched || logs[1]) return;
+        const btn = phones[1].querySelectorAll<HTMLButtonElement>('.give')[1];
+        btn?.classList.add('pressing');
+        window.setTimeout(() => give(1, 'sam', false), reduced ? 0 : 380);
+      }, 2600);
+    }
+
+    reset.addEventListener('click', () => {
+      logs = DOSES.map(() => null);
+      touched = false;
+      render();
+      scheduleAuto();
+    });
+
+    render();
+    new IntersectionObserver(
+      (entries, io) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          scheduleAuto();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.5 },
+    ).observe(root);
+  }
+</script>
+
+<style>
+  .demo {
+    --u: min(16px, 3.35vw);
+    position: relative;
+    font-size: var(--u);
+    width: 30em;
+    height: 38em;
+    margin-inline: auto;
+  }
+  .phone {
+    position: absolute;
+    width: 17.5em;
+    height: 35.5em;
+    border-radius: 2.8em;
+    padding: 0.55em;
+    background: linear-gradient(150deg, #3a3048, #120d1c 40%, #251c33);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.12),
+      0 40px 80px -20px rgb(0 0 0 / 0.9),
+      0 0 120px -30px rgb(232 52 110 / 0.5);
+    transition: transform 0.4s var(--ease-out);
+    transform-style: preserve-3d;
+  }
+  .phone-you {
+    left: 0;
+    top: 2.5em;
+    z-index: 2;
+  }
+  .phone-sam {
+    right: 0;
+    top: 0;
+    transform: rotate(4deg);
+    filter: saturate(0.95);
+  }
+  .screen {
+    position: relative;
+    height: 100%;
+    border-radius: 2.3em;
+    overflow: hidden;
+    padding: 2.6em 1.05em 1em;
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgb(232 52 110 / 0.35), transparent 60%),
+      linear-gradient(180deg, #160f22, #0b0812);
+    color: #f6f1fb;
+    font-family: var(--font-body);
+  }
+  .island {
+    position: absolute;
+    top: 0.7em;
+    left: 50%;
+    width: 5.6em;
+    height: 1.55em;
+    transform: translateX(-50%);
+    border-radius: 1em;
+    background: #000;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5em;
+  }
+  .date {
+    margin: 0;
+    font-size: 0.72em;
+    color: #b6acc4;
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.7em;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .ring {
+    position: relative;
+    width: 3.4em;
+    height: 3.4em;
+  }
+  .ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .ring circle {
+    fill: none;
+    stroke-width: 3.4;
+  }
+  .ring-bg {
+    stroke: rgb(255 255 255 / 0.1);
+  }
+  .ring-fg {
+    stroke: #34e3a4;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    transition: stroke-dashoffset 0.8s var(--ease-out);
+    filter: drop-shadow(0 0 4px rgb(52 227 164 / 0.7));
+  }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 0.72em;
+    font-weight: 700;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    margin: 0 0 0.9em;
+    font-size: 0.72em;
+    color: #b6acc4;
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 1.7em;
+    height: 1.7em;
+    border-radius: 50%;
+    background: var(--gradient);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85em;
+  }
+  .phone-sam .avatar {
+    background: linear-gradient(135deg, #5fe1ff, #8e3cf5);
+  }
+  .doses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55em;
+  }
+  .doses :global(.dose) {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    padding: 0.7em 0.7em;
+    border-radius: 1.05em;
+    background: rgb(255 255 255 / 0.05);
+    border: 1px solid rgb(255 255 255 / 0.07);
+    transition:
+      background 0.4s,
+      border-color 0.4s;
+  }
+  .doses :global(.dose.given) {
+    background: rgb(52 227 164 / 0.08);
+    border-color: rgb(52 227 164 / 0.25);
+  }
+  .doses :global(.dose.flash) {
+    animation: flash 1s var(--ease-out);
+  }
+  @keyframes flash {
+    0% {
+      box-shadow: 0 0 0 0 rgb(52 227 164 / 0.6);
+      transform: scale(1.03);
+    }
+    100% {
+      box-shadow: 0 0 0 1em rgb(52 227 164 / 0);
+      transform: none;
+    }
+  }
+  .doses :global(.pet) {
+    flex: none;
+    width: 2.1em;
+    height: 2.1em;
+    border-radius: 50%;
+  }
+  .doses :global(.text) {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    line-height: 1.25;
+  }
+  .doses :global(.text strong) {
+    font-size: 0.8em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .doses :global(.text small) {
+    font-size: 0.66em;
+    color: #b6acc4;
+  }
+  .doses :global(.dose.given small) {
+    color: #7ff0c6;
+  }
+  .doses :global(.give) {
+    flex: none;
+    font: inherit;
+    font-size: 0.72em;
+    font-weight: 700;
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.55em 1em;
+    background: var(--gradient);
+    cursor: pointer;
+    box-shadow: 0 6px 18px -6px rgb(232 52 110 / 0.8);
+    transition: transform 0.15s;
+  }
+  .doses :global(.give:hover) {
+    transform: scale(1.06);
+  }
+  .doses :global(.give:active),
+  .doses :global(.give.pressing) {
+    transform: scale(0.9);
+  }
+  .doses :global(.chip-given) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 50%;
+    background: #34e3a4;
+    animation: pop 0.5s var(--ease-out);
+  }
+  .doses :global(.chip-given svg) {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: #06261a;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0) rotate(-45deg);
+    }
+    70% {
+      transform: scale(1.2);
+    }
+  }
+  .toast {
+    position: absolute;
+    z-index: 3;
+    top: 2.5em;
+    left: 0.8em;
+    right: 0.8em;
+    padding: 0.75em 0.9em;
+    border-radius: 1.1em;
+    background: rgb(40 30 55 / 0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    font-size: 0.7em;
+    font-weight: 600;
+    transform: translateY(-160%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .toast:global(.show) {
+    animation: toast 3.2s var(--ease-out) forwards;
+  }
+  .toast::before {
+    content: 'Doseberry · now';
+    display: block;
+    font-weight: 500;
+    color: #b6acc4;
+    font-size: 0.85em;
+    margin-bottom: 0.15em;
+  }
+  @keyframes toast {
+    0% {
+      transform: translateY(-160%);
+      opacity: 0;
+    }
+    12%,
+    82% {
+      transform: none;
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-160%);
+      opacity: 0;
+    }
+  }
+  .phone:global(.all-done) .screen::after {
+    content: 'All done for today ✨';
+    position: absolute;
+    left: 1em;
+    right: 1em;
+    bottom: 1.2em;
+    padding: 0.8em;
+    border-radius: 1em;
+    text-align: center;
+    font-size: 0.75em;
+    font-weight: 700;
+    background: linear-gradient(135deg, rgb(52 227 164 / 0.2), rgb(95 225 255 / 0.15));
+    border: 1px solid rgb(52 227 164 / 0.35);
+    animation: pop 0.6s var(--ease-out);
+  }
+
+  .beam {
+    position: absolute;
+    left: 8em;
+    right: 6em;
+    top: -1em;
+    width: calc(100% - 14em);
+    height: 5em;
+    overflow: visible;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .beam path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+  .beam-track {
+    stroke: rgb(255 255 255 / 0.14);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 5;
+  }
+  .beam-pulse {
+    stroke: url(#beam-grad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 18 100;
+    stroke-dashoffset: 18;
+    opacity: 0;
+    filter: drop-shadow(0 0 6px #ff5c93);
+  }
+  .beam-pulse:global(.run) {
+    animation: beam 0.7s ease-in-out;
+  }
+  .demo[data-dir='to-left'] .beam {
+    transform: scaleX(-1);
+  }
+  @keyframes beam {
+    0% {
+      stroke-dashoffset: 18;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 1;
+    }
+  }
+
+  .hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2.2em;
+    margin: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5em;
+    font-size: max(0.85em, 13px);
+    color: var(--muted);
+  }
+  .tap {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    background: var(--berry-400);
+    animation: tap 1.6s ease-out infinite;
+  }
+  @keyframes tap {
+    0% {
+      box-shadow: 0 0 0 0 rgb(255 92 147 / 0.7);
+    }
+    100% {
+      box-shadow: 0 0 0 0.9em rgb(255 92 147 / 0);
+    }
+  }
+  .reset {
+    font: inherit;
+    font-weight: 600;
+    color: var(--berry-300);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

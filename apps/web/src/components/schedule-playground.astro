@@ -1,0 +1,174 @@
+---
+/** Pick a schedule and watch the next two weeks of doses light up. */
+const options = [
+  { id: 'twice', label: 'Twice a day' },
+  { id: 'weekdays', label: 'Mon · Wed · Fri' },
+  { id: 'every3', label: 'Every 3 days' },
+  { id: 'monthly', label: 'Every 30 days' },
+];
+---
+
+<div class="playground card" data-schedule-demo>
+  <div class="seg" role="radiogroup" aria-label="Schedule">
+    {
+      options.map((o, i) => (
+        <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-kind={o.id}>
+          {o.label}
+        </button>
+      ))
+    }
+  </div>
+  <div class="days" aria-hidden="true"></div>
+  <p class="summary" aria-live="polite"></p>
+</div>
+
+<script>
+  type Kind = 'twice' | 'weekdays' | 'every3' | 'monthly';
+  const DAY_NAMES = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+  function dosesOn(kind: Kind, offset: number, weekday: number): string[] {
+    switch (kind) {
+      case 'twice':
+        return ['8:00', '20:00'];
+      case 'weekdays':
+        return [1, 3, 5].includes(weekday) ? ['9:00'] : [];
+      case 'every3':
+        return offset % 3 === 0 ? ['18:00'] : [];
+      case 'monthly':
+        return offset === 0 ? ['10:00'] : [];
+    }
+  }
+  const SUMMARY: Record<Kind, string> = {
+    twice: '28 reminders in the next 14 days, at 8:00 and 20:00. Daylight saving handled.',
+    weekdays: 'Mondays, Wednesdays and Fridays at 9:00. Weekends stay quiet.',
+    every3: 'Every third day at 18:00, counted from the start date.',
+    monthly: 'Next in 30 days. Perfect for flea, tick and heartworm prevention.',
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-schedule-demo]')) {
+    const days = root.querySelector<HTMLElement>('.days')!;
+    const summary = root.querySelector<HTMLElement>('.summary')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+
+    function render(kind: Kind) {
+      const today = new Date();
+      days.replaceChildren(
+        ...Array.from({ length: 14 }, (_, offset) => {
+          const d = new Date(today);
+          d.setDate(today.getDate() + offset);
+          const times = dosesOn(kind, offset, d.getDay());
+          const col = document.createElement('div');
+          col.className = `day${times.length ? ' on' : ''}${offset === 0 ? ' today' : ''}`;
+          col.style.setProperty('--i', String(offset));
+          col.innerHTML = `<span class="dname">${DAY_NAMES[d.getDay()]}</span><span class="dnum">${d.getDate()}</span><span class="dots">${times
+            .map(() => '<i></i>')
+            .join('')}</span>`;
+          return col;
+        }),
+      );
+      summary.textContent = SUMMARY[kind];
+      for (const b of buttons) b.setAttribute('aria-checked', String(b.dataset.kind === kind));
+    }
+
+    for (const b of buttons) b.addEventListener('click', () => render(b.dataset.kind as Kind));
+    render('twice');
+  }
+</script>
+
+<style>
+  .playground {
+    padding: 1.5rem;
+  }
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.35rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.35);
+    border: 1px solid var(--border);
+    width: fit-content;
+    max-width: 100%;
+  }
+  .seg button {
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      background 0.3s;
+  }
+  .seg button[aria-checked='true'] {
+    color: #fff;
+    background: var(--gradient);
+    box-shadow: 0 6px 20px -6px rgb(232 52 110 / 0.7);
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin: 1.5rem 0 1rem;
+  }
+  .days :global(.day) {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    padding: 0.6rem 0 0.7rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgb(255 255 255 / 0.02);
+    animation: rise 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 30ms);
+  }
+  .days :global(.day.on) {
+    background: linear-gradient(180deg, rgb(255 92 147 / 0.18), rgb(142 60 245 / 0.1));
+    border-color: rgb(255 92 147 / 0.35);
+  }
+  .days :global(.day.today) {
+    outline: 1px solid var(--leaf-400);
+    outline-offset: 2px;
+  }
+  .days :global(.dname) {
+    font-size: 0.7rem;
+    color: var(--faint);
+  }
+  .days :global(.dnum) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .days :global(.dots) {
+    display: flex;
+    gap: 3px;
+    min-height: 7px;
+  }
+  .days :global(.dots i) {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--berry-400);
+    box-shadow: 0 0 8px var(--berry-400);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+    }
+  }
+  .summary {
+    margin: 0;
+    color: var(--muted);
+    min-height: 1.6em;
+  }
+  @media (max-width: 640px) {
+    .days {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+</style>

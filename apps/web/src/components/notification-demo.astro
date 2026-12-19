@@ -1,0 +1,284 @@
+---
+/** A lock screen with a working reminder: Given / Skip log it, "Hide names" shows the private mode. */
+---
+
+<div class="lock" data-notif-demo data-tilt>
+  <div class="lock-glow" aria-hidden="true"></div>
+  <p class="lock-date">Friday 19 December</p>
+  <p class="lock-time">8:00</p>
+
+  <div class="notif" data-state="due">
+    <div class="notif-head">
+      <img src="/mark.svg" alt="" width="20" height="20" />
+      <span>Doseberry</span>
+      <span class="sens">Time sensitive</span>
+      <span class="now">now</span>
+    </div>
+    <p class="notif-title"><span data-named>Apoquel for Biscuit</span><span data-private>Dose reminder</span></p>
+    <p class="notif-body"><span data-named>1 tablet with food · 8:00 AM</span><span data-private>Open Doseberry to see what’s due</span></p>
+    <div class="notif-actions">
+      <button type="button" data-act="GIVEN">Given</button>
+      <button type="button" data-act="SKIPPED">Skip</button>
+    </div>
+    <div class="notif-done" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      <span></span>
+    </div>
+  </div>
+
+  <label class="switch">
+    <input type="checkbox" data-hide />
+    <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    Hide names on the lock screen
+  </label>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-notif-demo]')) {
+    const notif = root.querySelector<HTMLElement>('.notif')!;
+    const done = notif.querySelector<HTMLElement>('.notif-done span')!;
+    const hide = root.querySelector<HTMLInputElement>('[data-hide]')!;
+    let timer: number | undefined;
+
+    hide.addEventListener('change', () => root.classList.toggle('private', hide.checked));
+
+    for (const btn of notif.querySelectorAll<HTMLButtonElement>('[data-act]')) {
+      btn.addEventListener('click', () => {
+        const given = btn.dataset.act === 'GIVEN';
+        done.textContent = given
+          ? 'Logged as given · everyone in the household sees it'
+          : 'Skipped · noted in the history';
+        notif.dataset.state = given ? 'given' : 'skipped';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          notif.dataset.state = 'leaving';
+          window.setTimeout(() => (notif.dataset.state = 'due'), 450);
+        }, 2600);
+      });
+    }
+  }
+</script>
+
+<style>
+  .lock {
+    position: relative;
+    max-width: 420px;
+    margin-inline: auto;
+    padding: 2.5rem 1.25rem 1.75rem;
+    border-radius: 36px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background:
+      radial-gradient(90% 70% at 20% 0%, rgb(232 52 110 / 0.55), transparent 60%),
+      radial-gradient(80% 60% at 100% 100%, rgb(142 60 245 / 0.55), transparent 60%),
+      #0b0714;
+    box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.9);
+    transition: transform 0.4s var(--ease-out);
+  }
+  .lock-glow {
+    position: absolute;
+    inset: auto -30% -40% -30%;
+    height: 60%;
+    background: radial-gradient(circle, rgb(95 225 255 / 0.18), transparent 60%);
+    pointer-events: none;
+  }
+  .lock-date {
+    margin: 0;
+    text-align: center;
+    font-weight: 600;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .lock-time {
+    margin: 0 0 1.5rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 14vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.55));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .notif {
+    position: relative;
+    padding: 0.9rem 1rem 1rem;
+    border-radius: 22px;
+    background: rgb(30 22 42 / 0.72);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    animation: slide-in 0.6s var(--ease-out);
+    transition:
+      transform 0.45s var(--ease-out),
+      opacity 0.45s;
+  }
+  .notif[data-state='leaving'] {
+    transform: translateY(-30px) scale(0.96);
+    opacity: 0;
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateY(-40px) scale(0.95);
+      opacity: 0;
+    }
+  }
+  .notif-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    color: rgb(255 255 255 / 0.7);
+    margin-bottom: 0.35rem;
+  }
+  .notif-head img {
+    border-radius: 5px;
+  }
+  .sens {
+    color: var(--amber-400);
+    font-weight: 600;
+  }
+  .now {
+    margin-left: auto;
+  }
+  .notif-title {
+    margin: 0;
+    font-weight: 700;
+  }
+  .notif-body {
+    margin: 0 0 0.8rem;
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 0.75);
+  }
+  [data-private] {
+    display: none;
+  }
+  .private [data-private] {
+    display: inline;
+  }
+  .private [data-named] {
+    display: none;
+  }
+  .notif-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .notif-actions button {
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    min-height: 44px;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background: rgb(255 255 255 / 0.08);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      transform 0.15s;
+  }
+  .notif-actions button:first-child {
+    background: var(--gradient);
+    border-color: transparent;
+  }
+  .notif-actions button:hover {
+    transform: translateY(-1px);
+  }
+  .notif-actions button:active {
+    transform: scale(0.97);
+  }
+  .notif-done {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1rem;
+    border-radius: inherit;
+    background: rgb(18 60 46 / 0.92);
+    color: #b8ffe5;
+    font-weight: 600;
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.96);
+    transition:
+      opacity 0.35s,
+      transform 0.35s var(--ease-out);
+  }
+  .notif[data-state='skipped'] .notif-done {
+    background: rgb(60 44 18 / 0.92);
+    color: #ffe2a8;
+  }
+  .notif[data-state='given'] .notif-done,
+  .notif[data-state='skipped'] .notif-done {
+    opacity: 1;
+    transform: none;
+  }
+  .notif-done svg {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+  .notif[data-state='given'] .notif-done svg,
+  .notif[data-state='skipped'] .notif-done svg {
+    animation: draw 0.5s 0.1s var(--ease-out) forwards;
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 0.85);
+    cursor: pointer;
+  }
+  .switch input {
+    position: absolute;
+    opacity: 0;
+    min-height: 0;
+  }
+  .track {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 28px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.18);
+    transition: background 0.25s;
+  }
+  .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .switch input:checked + .track {
+    background: var(--leaf-500);
+  }
+  .switch input:checked + .track .knob {
+    transform: translateX(18px);
+  }
+  .switch input:focus-visible + .track {
+    outline: 2px solid var(--berry-400);
+    outline-offset: 3px;
+  }
+</style>

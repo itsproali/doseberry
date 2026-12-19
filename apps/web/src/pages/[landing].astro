@@ -8,7 +8,8 @@ import PostCard from '../components/post-card.astro';
 import StoreButtons from '../components/store-buttons.astro';
 import { LANDINGS } from '../data/landings';
 import Base from '../layouts/base.astro';
-import { SITE } from '../site';
+import PawTrail from '../components/paw-trail.astro';
+import { appSchema, breadcrumbSchema, faqSchema } from '../lib/schema';
 
 export const getStaticPaths = (() =>
   LANDINGS.map((landing) => ({ params: { landing: landing.slug }, props: { landing } }))) satisfies GetStaticPaths;
@@ -24,43 +25,32 @@ const related = (await Promise.all(landing.related.map((id) => getEntry('blog', 
 );
 
 const structuredData = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: landing.faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'MobileApplication',
-    name: SITE.name,
-    description: landing.description,
-    operatingSystem: 'Android, iOS',
-    applicationCategory: 'LifestyleApplication',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  },
+  faqSchema(landing.faqs),
+  appSchema(landing.description),
+  breadcrumbSchema([[landing.title, `/${landing.slug}`]]),
 ];
 ---
 
 <Base title={landing.title} description={landing.description} structuredData={structuredData}>
   <section class="hero wrap">
-    <div>
-      <p class="eyebrow">{landing.eyebrow}</p>
+    <PawTrail class="landing-paws" steps={6} />
+    <div data-reveal>
+      <nav class="crumbs small" aria-label="Breadcrumb">
+        <a href="/">Home</a> <span aria-hidden="true">›</span> <span>{landing.eyebrow}</span>
+      </nav>
       <h1>{landing.heading}</h1>
       <p class="lede muted">{landing.lede}</p>
       <div class="cta-row"><StoreButtons /></div>
       <p class="muted small">Free during the alpha · Android and iPhone · No ads</p>
     </div>
-    <div class="hero-art">
+    <div class="hero-art" data-reveal style="--i:1">
+      <img class="landing-art" src={landing.art.src} alt={landing.art.alt} width="200" height="200" />
       <PhoneMockup screen={landing.mockup} label={MOCKUP_LABEL[landing.mockup]} />
     </div>
   </section>
 
   <section class="section wrap">
-    <div class="benefits">
+    <div class="benefits" data-stagger>
       {
         landing.benefits.map((b) => (
           <article class="card">
@@ -133,6 +123,7 @@ const structuredData = [
 
 <style>
   .hero {
+    position: relative;
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
     gap: 3rem;
@@ -146,9 +137,41 @@ const structuredData = [
   .cta-row {
     margin: 1.5rem 0 1rem;
   }
+  h1 {
+    font-size: clamp(2.4rem, 5.2vw, 4.2rem);
+  }
+  .crumbs {
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .crumbs a {
+    color: var(--berry-300);
+    text-decoration: none;
+  }
+  .hero :global(.landing-paws) {
+    right: 4%;
+    bottom: -2rem;
+    transform: rotate(-12deg);
+  }
   .hero-art {
+    position: relative;
     display: flex;
     justify-content: center;
+  }
+  .landing-art {
+    position: absolute;
+    z-index: 2;
+    left: max(0rem, calc(50% - 15rem));
+    bottom: 3rem;
+    width: 150px;
+    height: auto;
+    filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.6));
+    animation: bob 5s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(-10px) rotate(-3deg);
+    }
   }
   .benefits {
     display: grid;

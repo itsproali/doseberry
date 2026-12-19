@@ -11,6 +11,8 @@ export type Landing = {
   heading: string;
   lede: string;
   mockup: 'today' | 'reminder' | 'history';
+  /** Illustration from public/art (exported from the app's art) and its alt text. */
+  art: { src: string; alt: string };
   benefits: { title: string; body: string }[];
   /** Optional comparison table: rows of [need, Doseberry, alternative…]. */
   comparison?: { columns: string[]; rows: string[][] };
@@ -29,6 +31,7 @@ export const LANDINGS: Landing[] = [
     heading: 'The dog medication reminder your whole family can use',
     lede: 'Daily pills, twice-a-day antibiotics, monthly heartworm prevention: Doseberry reminds everyone who walks, feeds and cares for your dog, and shows who already gave the dose.',
     mockup: 'today',
+    art: { src: '/art/dog.svg', alt: 'Illustrated happy dog' },
     benefits: [
       {
         title: 'Every schedule a dog needs',
@@ -72,6 +75,7 @@ export const LANDINGS: Landing[] = [
     heading: 'Cat medication reminders that keep everyone in sync',
     lede: 'Thyroid pills, insulin twice a day, a course of antibiotics: Doseberry reminds whoever is home, and the whole household sees the moment a dose is given.',
     mockup: 'reminder',
+    art: { src: '/art/cat.svg', alt: 'Illustrated happy cat' },
     benefits: [
       {
         title: 'Twice-a-day schedules made easy',
@@ -115,6 +119,10 @@ export const LANDINGS: Landing[] = [
     heading: 'One pet, many helpers, one shared log',
     lede: 'When several people look after the same pet, the question isn’t only “did we forget?” It’s also “did someone already give it?” Doseberry answers both, instantly.',
     mockup: 'history',
+    art: {
+      src: '/art/family-care-circle.svg',
+      alt: 'Two caregivers and a dog connected by a heart',
+    },
     benefits: [
       {
         title: 'Invite with a link',
@@ -158,6 +166,7 @@ export const LANDINGS: Landing[] = [
     heading: 'Pet medication tracker, paper chart or phone alarm?',
     lede: 'All of them can work. What matters is whether everyone who gives medication can see, at any moment, what’s due and what’s already been given.',
     mockup: 'today',
+    art: { src: '/art/dog-cat-bunny.svg', alt: 'Illustrated dog, cat and rabbit' },
     benefits: [
       {
         title: 'Paper chart on the fridge',

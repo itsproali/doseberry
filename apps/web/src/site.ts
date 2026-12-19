@@ -2,9 +2,14 @@
 export const SITE = {
   name: 'Doseberry',
   url: 'https://doseberry.mdali.dev',
-  tagline: 'Pet medication reminders for the whole household',
+  /** Home page <title> after the brand. Main keyword first. */
+  tagline: 'Pet Medication Reminder App for Dogs & Cats',
+  /** Default meta description, about 155 characters. */
   description:
-    'Doseberry reminds you when your pet’s medication is due, lets everyone in the household log a dose with one tap, and keeps a shared history so nobody gives a dose twice.',
+    'Free pet medication reminder app for dogs and cats. Reminders for every dose, one-tap logging and a shared history, so your family never misses or doubles a dose.',
+  /** One-sentence definition, written to be quoted by search and AI answers. */
+  definition:
+    'Doseberry is a free pet medication reminder app for iPhone and Android. It reminds everyone who cares for your pet, logs each dose in one tap, and prevents double doses.',
   /** Android package and iOS bundle id; also in assetlinks.json and apple-app-site-association. */
   androidPackage: 'com.doseberry.app',
   /** The one address for everything: support, privacy, deletion requests and app emails. */
