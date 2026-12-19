@@ -12,6 +12,8 @@ import { useSession } from '@/features/auth/session-provider';
 import { PetAvatar } from '@/features/pets/pet-avatar';
 import { dismissDose, useQueuedFor } from '@/features/sync/dose-queue';
 
+import { noteDoseForReview } from '@/features/review/review-prompt';
+
 import { effectiveStatus, useSubmitDose } from './doses-api';
 import { describeActor, describeDoseTime } from './format';
 
@@ -24,7 +26,7 @@ export function DoseRow({ dose, now }: { dose: DoseItem; now: Date }) {
   const status = effectiveStatus(dose, queued, now);
   const time = describeDoseTime(dose);
 
-  const mark = (s: DoseStatus) =>
+  const mark = (s: DoseStatus) => {
     void submit(
       {
         kind: 'record',
@@ -32,6 +34,8 @@ export function DoseRow({ dose, now }: { dose: DoseItem; now: Date }) {
       },
       dose,
     );
+    void noteDoseForReview(s);
+  };
 
   const by = dose.event && !pending ? describeActor(dose.event.recordedBy, user?.id) : null;
   const canMark = !dose.event && !pending;

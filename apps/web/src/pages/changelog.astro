@@ -1,0 +1,32 @@
+---
+import NewsletterForm from '../components/newsletter-form.astro';
+import { CHANGELOG } from '../data/changelog';
+import Prose from '../layouts/prose.astro';
+
+const format = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+---
+
+<Prose title="What’s new" description="Every Doseberry update: new features, fixes and improvements to the pet medication reminder app.">
+  {
+    CHANGELOG.map((entry) => (
+      <section>
+        <h2>{entry.title}</h2>
+        <p class="muted small">
+          <time datetime={entry.date}>{format(entry.date)}</time>
+          {entry.version && <> · {entry.version}</>}
+        </p>
+        <ul>
+          {entry.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <NewsletterForm title="Get updates by email" />
+</Prose>

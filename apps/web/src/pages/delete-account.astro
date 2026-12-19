@@ -1,4 +1,5 @@
 ---
+import RequestForm from '../components/request-form.astro';
 import Prose from '../layouts/prose.astro';
 import { SITE } from '../site';
 
@@ -17,7 +18,10 @@ const mailto = `mailto:${SITE.supportEmail}?subject=${encodeURIComponent('Delete
   <ol>
     <li>Open Doseberry and go to the <strong>Household</strong> tab.</li>
     <li>Tap <strong>Settings</strong>, then <strong>Delete account</strong>.</li>
-    <li>Check the summary of what will be deleted, enter your password and confirm.</li>
+    <li>
+      Check the summary of what will be deleted, then confirm with your password (or by signing in
+      with Apple or Google again, if that’s how you sign in).
+    </li>
   </ol>
   <p>
     Want a copy first? In the same Settings screen, tap <strong>Export my data</strong>.
@@ -25,11 +29,12 @@ const mailto = `mailto:${SITE.supportEmail}?subject=${encodeURIComponent('Delete
 
   <h2>Without the app</h2>
   <p>
-    If you no longer have the app or can’t sign in, <a href={mailto}>email us from the address you
-    signed up with</a> ({SITE.supportEmail}). To protect your account we may ask you to confirm the
-    request with a code sent to that address. We complete requests within 30 days, usually much
-    sooner.
+    If you no longer have the app or can’t sign in, send the request below, or
+    <a href={mailto}>email us from the address you signed up with</a> ({SITE.supportEmail}). To
+    protect your account we’ll email that address to confirm before deleting anything. We complete
+    requests within 30 days, usually much sooner.
   </p>
+  <RequestForm kind="DELETION" />
 
   <h2>What is deleted</h2>
   <ul>

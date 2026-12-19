@@ -1,0 +1,20 @@
+---
+import { CATEGORIES } from '../content.config';
+import { formatDate, type Post, postUrl, readingMinutes } from '../lib/blog';
+
+interface Props {
+  post: Post;
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, headingLevel: Heading = 'h2' } = Astro.props;
+---
+
+<a class="card post-card" href={postUrl(post)}>
+  <span class="eyebrow">{CATEGORIES[post.data.category]}</span>
+  <Heading>{post.data.title}</Heading>
+  <p class="muted">{post.data.description}</p>
+  <p class="muted small">
+    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time> ·
+    {readingMinutes(post)} min read
+  </p>
+</a>

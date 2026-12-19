@@ -1,4 +1,5 @@
 // @ts-check
+import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
@@ -9,9 +10,11 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   integrations: [
+    mdx(),
     sitemap({
-      // The invite page only forwards links to the app: nothing to index.
-      filter: (page) => !page.includes('/invite') && !page.includes('/404'),
+      // The invite page only forwards links to the app, and /admin is private: nothing to index.
+      filter: (page) =>
+        !page.includes('/invite') && !page.includes('/404') && !page.includes('/admin'),
     }),
   ],
 });

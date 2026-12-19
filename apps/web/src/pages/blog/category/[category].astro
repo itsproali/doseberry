@@ -1,0 +1,22 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import { CATEGORIES, type Category } from '../../../content.config';
+import BlogList from '../../../layouts/blog-list.astro';
+import { getPosts } from '../../../lib/blog';
+
+export const getStaticPaths = (() =>
+  Object.keys(CATEGORIES).map((category) => ({ params: { category } }))) satisfies GetStaticPaths;
+
+const category = Astro.params.category as Category;
+const label = CATEGORIES[category];
+const posts = (await getPosts()).filter((p) => p.data.category === category);
+---
+
+<BlogList
+  title={`${label}: Doseberry blog`}
+  heading={label}
+  description={`Doseberry blog posts about ${label.toLowerCase()}: practical, calm guides for pet owners. No dosing advice, ever.`}
+  posts={posts}
+  activeCategory={category}
+/>

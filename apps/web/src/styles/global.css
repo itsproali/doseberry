@@ -237,9 +237,14 @@ img {
   max-width: 340px;
 }
 .site-footer nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.5rem 2.5rem;
+}
+@media (max-width: 720px) {
+  .site-footer nav {
+    grid-template-columns: repeat(2, auto);
+  }
 }
 .site-footer nav a {
   color: var(--text);
@@ -333,4 +338,126 @@ summary {
 }
 details[open] summary {
   margin-bottom: 0.75rem;
+}
+
+/* Blog */
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+  margin: 2rem 0 0;
+}
+.post-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: inherit;
+}
+.post-card h2,
+.post-card h3 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+.post-card p {
+  margin: 0;
+}
+.post-card:hover h2,
+.post-card:hover h3 {
+  color: var(--accent);
+}
+ul.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.chip[aria-current='page'] {
+  background: var(--accent);
+  color: #fff;
+}
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.author-box {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-top: 3rem;
+}
+.author-box img {
+  flex: none;
+}
+
+/* Forms (newsletter, requests, admin) */
+.form {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.25rem 0 0;
+}
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.form-row input {
+  flex: 1 1 240px;
+}
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+input,
+textarea,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-small);
+  padding: 0.75rem 1rem;
+  min-height: 52px;
+}
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.form-status {
+  margin: 0;
+  font-weight: 600;
+}
+.form-status[data-tone='ok'] {
+  color: var(--leaf-500);
+}
+.form-status[data-tone='error'] {
+  color: var(--berry-500);
+}
+.h3 {
+  font-size: 1.2rem;
+}
+.newsletter {
+  margin-top: 3rem;
 }

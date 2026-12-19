@@ -63,6 +63,24 @@ const envSchema = z
     APPLE_KEY_ID: z.string().min(1).optional(),
     /** The .p8 file's contents; `\n` escapes are accepted for one-line env values. */
     APPLE_PRIVATE_KEY: z.string().min(1).optional(),
+    /**
+     * Accounts allowed into /v1/admin (comma-separated emails). The account's email must also be
+     * verified, so registering an admin's address without access to its inbox grants nothing.
+     */
+    ADMIN_EMAILS: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((email) => email.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    /**
+     * Newsletter: Resend segment new subscribers join (Resend → Audience → Segments). Signup
+     * works whenever RESEND_API_KEY is set; without a segment, contacts just aren't grouped.
+     */
+    RESEND_SEGMENT_ID: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_PROVIDER !== 'resend') return;

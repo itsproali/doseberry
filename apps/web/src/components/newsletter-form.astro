@@ -1,0 +1,43 @@
+---
+import { SITE } from '../site';
+
+interface Props {
+  title?: string;
+}
+const { title = 'New posts and app news, about once a month' } = Astro.props;
+---
+
+<section class="card newsletter" aria-labelledby="newsletter-title">
+  <h2 id="newsletter-title" class="h3">{title}</h2>
+  <form class="form" data-endpoint={`${SITE.apiUrl}/newsletter`} data-newsletter>
+    <div class="form-row">
+      <label class="hp" aria-hidden="true">
+        Leave empty <input name="website" tabindex="-1" autocomplete="off" />
+      </label>
+      <input
+        type="email"
+        name="email"
+        required
+        autocomplete="email"
+        placeholder="you@example.com"
+        aria-label="Email address"
+      />
+      <button class="btn" type="submit">Subscribe</button>
+    </div>
+    <p class="muted small">
+      No spam, unsubscribe in one click. See the <a href="/privacy">privacy policy</a>.
+    </p>
+    <p class="form-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<script>
+  import { submitJson } from '../lib/forms';
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-newsletter]')) {
+    submitJson(form, {
+      body: (data) => ({ email: data.get('email'), website: data.get('website') || undefined }),
+      success: 'You’re in. Thanks for subscribing!',
+    });
+  }
+</script>

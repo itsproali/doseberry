@@ -26,8 +26,20 @@ iOS later, Apple's $99/year).
 3. Check `https://<service>.onrender.com/v1/health`. Your API URL is
    `https://<service>.onrender.com/v1`.
 
-The free instance sleeps after ~15 idle minutes and takes up to a minute to wake. Reminders are
-local notifications, so they fire regardless; only the first sync after a pause is slow.
+**Keep it awake (no cold starts, still free).** A free Render instance sleeps after ~15 idle
+minutes and then takes up to a minute to answer: new users would leave before the sign-up
+finishes. One service running all month (~744 h) fits in Render's 750 free hours, so keep it awake:
+
+1. Sign up at [cron-job.org](https://cron-job.org) (free).
+2. Create cronjob → URL `https://<service>.onrender.com/v1/health/live`, every **10 minutes**,
+   request method GET. Save.
+
+`/v1/health/live` doesn't touch the database, so Neon still sleeps when nobody uses the app
+(its first query after a pause takes well under a second). Don't ping `/v1/health`: that wakes
+Neon each time and uses up its free compute hours.
+
+If Render ever stops this, the next free step is Google Cloud Run (needs a card on file, wakes
+in 1–3 s); always-on paid hosting starts at about $5–7/month.
 
 ## 1. Website (doseberry.mdali.dev)
 
@@ -44,6 +56,27 @@ Cloudflare → Workers & Pages → Create → Pages → connect the GitHub repo:
 
 Then add the custom domain `doseberry.mdali.dev` and turn on **Web Analytics** for the project
 (cookieless, already described in the privacy policy).
+
+**API domain for the website's forms and `/admin`.** The site calls
+`https://api.doseberry.mdali.dev/v1`. Render → the service → Settings → Custom Domains → add
+`api.doseberry.mdali.dev` (free plan included). In Cloudflare DNS add the `CNAME api.doseberry →
+<service>.onrender.com` it shows, **DNS only** (grey cloud) so Render can issue the certificate.
+Until then, set `PUBLIC_API_URL=https://<service>.onrender.com/v1` in the Pages project's
+environment variables and redeploy. Point the app at the same URL (`EXPO_PUBLIC_API_URL`).
+
+**Admin.** Set `ADMIN_EMAILS` on Render to your own address, sign up in the app with it using a
+password and verify the email, then sign in at `https://doseberry.mdali.dev/admin`.
+
+**Newsletter.** Signups go to Resend contacts (free up to 1,000). Optional: Resend → Audience →
+Segments → create "Newsletter", put its id in `RESEND_SEGMENT_ID`. Send issues as Broadcasts;
+Resend adds the unsubscribe link.
+
+**Search Console (free).** search.google.com/search-console → Add property → Domain
+`doseberry.mdali.dev` → copy the TXT record into Cloudflare DNS → Verify → Sitemaps → submit
+`sitemap-index.xml`. Do the same in Bing Webmaster Tools (it can import from Search Console).
+Core Web Vitals show up there after ~28 days of traffic; until then check pages with PageSpeed
+Insights. The site is static, with fonts self-hosted, sized images and no third-party scripts
+besides Cloudflare's analytics beacon, so it should stay in the green.
 
 **Inbox:** one address for everything, `doseberry@mdali.dev` (support, privacy, deletion
 requests, and the sender of app emails). Cloudflare → `mdali.dev` → Email → Email Routing: add a

@@ -1,0 +1,44 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+
+import PostCard from '../../../components/post-card.astro';
+import Base from '../../../layouts/base.astro';
+import { getPosts } from '../../../lib/blog';
+import { SITE } from '../../../site';
+
+export const getStaticPaths = (async () => {
+  const authors = await getCollection('authors');
+  return authors.map((author) => ({ params: { author: author.id }, props: { author } }));
+}) satisfies GetStaticPaths;
+
+const { author } = Astro.props;
+const posts = (await getPosts()).filter((p) => p.data.author.id === author.id);
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    mainEntity: {
+      '@type': 'Organization',
+      name: author.data.name,
+      description: author.data.bio,
+      url: `${SITE.url}/blog/author/${author.id}`,
+    },
+  },
+];
+---
+
+<Base
+  title={`${author.data.name}: Doseberry blog`}
+  description={author.data.bio.slice(0, 155)}
+  structuredData={structuredData}>
+  <section class="wrap prose">
+    <p class="eyebrow">{author.data.role}</p>
+    <h1>{author.data.name}</h1>
+    <p class="muted narrow" style="margin-left:0">{author.data.bio}</p>
+    <h2>Posts</h2>
+    <div class="post-grid">
+      {posts.map((post) => <PostCard post={post} headingLevel="h3" />)}
+    </div>
+  </section>
+</Base>

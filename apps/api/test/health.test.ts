@@ -14,6 +14,12 @@ describe('GET /v1/health', () => {
     expect(res.headers['x-request-id']).toBeTruthy();
   });
 
+  it('answers the liveness ping without the database', async () => {
+    const res = await request(app).get('/v1/health/live');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: 'ok' });
+  });
+
   it('returns a stable error shape for unknown routes', async () => {
     const res = await request(app).get('/v1/nope');
     expect(res.status).toBe(404);

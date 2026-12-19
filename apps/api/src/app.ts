@@ -9,6 +9,9 @@ import type { Env } from './config/env';
 import type { PrismaClient } from './db/prisma';
 import { errorHandler, notFoundHandler } from './lib/errors';
 import { createMailer, type Mailer } from './lib/mailer';
+import { createNewsletter, type Newsletter } from './lib/newsletter';
+import { adminRouter } from './modules/admin/admin.routes';
+import { createAdminService } from './modules/admin/admin.service';
 import { authRouter } from './modules/auth/auth.routes';
 import { createAuthService } from './modules/auth/auth.service';
 import {
@@ -33,6 +36,8 @@ import { petsRouter } from './modules/pets/pets.routes';
 import { createPetsService } from './modules/pets/pets.service';
 import { schedulesRouter } from './modules/schedules/schedules.routes';
 import { createSchedulesService } from './modules/schedules/schedules.service';
+import { siteRouter } from './modules/site/site.routes';
+import { createSiteService } from './modules/site/site.service';
 import { usersRouter } from './modules/users/users.routes';
 import { createUsersService } from './modules/users/users.service';
 
@@ -47,6 +52,8 @@ export type AppDeps = {
   verifyIdToken?: IdTokenVerifier;
   /** Apple token endpoints (revoke on deletion); built from env when omitted. */
   appleTokens?: AppleTokenClient;
+  /** Newsletter signups (Resend contacts); built from env when omitted. */
+  newsletter?: Newsletter;
 };
 
 /**
@@ -60,6 +67,7 @@ export function createApp({
   mailer = createMailer(env),
   verifyIdToken = createIdTokenVerifier(env),
   appleTokens = createAppleTokenClient(env),
+  newsletter = createNewsletter(env),
 }: AppDeps): Express {
   const app = express();
 
@@ -144,6 +152,14 @@ export function createApp({
   );
   v1.use(
     syncRouter({ syncService: createSyncService({ prisma, now }), requireAuth: authenticated }),
+  );
+  v1.use(siteRouter({ siteService: createSiteService({ prisma, newsletter }), env }));
+  v1.use(
+    '/admin',
+    adminRouter({
+      adminService: createAdminService({ prisma, adminEmails: env.ADMIN_EMAILS, now }),
+      requireAuth: authenticated,
+    }),
   );
   app.use('/v1', v1);
 

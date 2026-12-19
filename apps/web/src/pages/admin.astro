@@ -1,0 +1,359 @@
+---
+import Base from '../layouts/base.astro';
+import { SITE } from '../site';
+---
+
+<Base title="Admin" description="Doseberry admin." noindex>
+  <section class="wrap prose admin" data-api={SITE.apiUrl}>
+    <h1>Admin</h1>
+
+    <form id="signin" class="form card narrow-form" hidden>
+      <p class="muted small">
+        For accounts listed in the API’s <code>ADMIN_EMAILS</code>, with a verified email and a
+        password.
+      </p>
+      <label class="field">Email <input type="email" name="email" required autocomplete="username" /></label>
+      <label class="field"
+        >Password <input type="password" name="password" required autocomplete="current-password" /></label
+      >
+      <div><button class="btn" type="submit">Sign in</button></div>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <div id="dashboard" hidden>
+      <p class="muted small">
+        <span id="generated"></span> · <button class="link" id="refresh" type="button">Refresh</button> ·
+        <button class="link" id="signout" type="button">Sign out</button>
+      </p>
+
+      <h2>Numbers</h2>
+      <div class="stats" id="stats"></div>
+      <p class="muted small">
+        Counts only. Usage funnels and crash reports are in PostHog; page views in Cloudflare Web
+        Analytics.
+      </p>
+
+      <h2>Requests from the website</h2>
+      <p>
+        <label><input type="checkbox" id="show-done" /> Show done</label>
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Received</th><th>Kind</th><th>Email</th><th>Message</th><th>Account</th><th></th></tr>
+          </thead>
+          <tbody id="requests"></tbody>
+        </table>
+      </div>
+      <p class="muted small">
+        Deletion requests: email the address to confirm, then delete the account (Neon SQL editor or
+        a script) and mark the request done. Reply to support questions by email.
+      </p>
+
+      <h2>Feature flags</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Key</th><th>Description</th><th>On</th><th></th></tr></thead>
+          <tbody id="flags"></tbody>
+        </table>
+      </div>
+      <form id="new-flag" class="form-row">
+        <input name="key" required placeholder="today.streaks" pattern="[a-z][a-z0-9_.]{1,63}" aria-label="Flag key" />
+        <input name="description" placeholder="What it turns on" maxlength="200" aria-label="Description" />
+        <button class="btn btn-small" type="submit">Add flag (off)</button>
+      </form>
+      <p class="muted small">The app reads flags that are on from <code>GET /v1/flags</code>.</p>
+
+      <h2>Blog posts</h2>
+      <p>
+        Posts are files in <code>apps/web/src/content/blog</code> (Markdown or MDX, file name = URL).
+        Copy an existing post, change the frontmatter, set <code>draft: true</code> while writing,
+        and push to <code>main</code>: Cloudflare Pages publishes it in about a minute. Add a
+        “What’s new” entry in <code>apps/web/src/data/changelog.ts</code>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import type {
+    AdminStats,
+    AuthResponse,
+    FeatureFlag,
+    SupportRequestItem,
+  } from '@doseberry/shared';
+
+  const root = document.querySelector<HTMLElement>('.admin')!;
+  const API = root.dataset.api!;
+  const KEY = 'doseberry.admin.tokens';
+  const signin = document.querySelector<HTMLFormElement>('#signin')!;
+  const dashboard = document.querySelector<HTMLElement>('#dashboard')!;
+
+  type Tokens = AuthResponse['tokens'];
+  // Session storage: gone when the tab closes; never in localStorage or cookies.
+  const load = (): Tokens | null => {
+    try {
+      return JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Tokens | null;
+    } catch {
+      return null;
+    }
+  };
+  const save = (t: Tokens | null) =>
+    t ? sessionStorage.setItem(KEY, JSON.stringify(t)) : sessionStorage.removeItem(KEY);
+
+  async function refreshTokens(): Promise<boolean> {
+    const t = load();
+    if (!t) return false;
+    const res = await fetch(`${API}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: t.refreshToken }),
+    });
+    if (!res.ok) return false;
+    save(((await res.json()) as AuthResponse).tokens);
+    return true;
+  }
+
+  async function api<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+    const t = load();
+    const res = await fetch(`${API}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(t ? { Authorization: `Bearer ${t.accessToken}` } : {}),
+      },
+    });
+    if (res.status === 401 && retry && (await refreshTokens())) return api<T>(path, init, false);
+    if (res.status === 401 || res.status === 403) {
+      save(null);
+      showSignin(res.status === 403 ? 'This account isn’t an admin.' : 'Please sign in again.');
+      throw new Error('auth');
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (res.status === 204 ? undefined : await res.json()) as T;
+  }
+
+  const el = <K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    text?: string,
+    attrs: Record<string, string> = {},
+  ) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  };
+  const when = (iso: string) =>
+    new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+
+  function showSignin(message?: string) {
+    dashboard.hidden = true;
+    signin.hidden = false;
+    const status = signin.querySelector<HTMLElement>('.form-status')!;
+    status.textContent = message ?? '';
+    status.dataset.tone = 'error';
+  }
+
+  async function renderStats() {
+    const s = await api<AdminStats>('/admin/stats');
+    const cards: [string, number][] = [
+      ['Accounts', s.users.total],
+      ['Verified', s.users.verified],
+      ['New, 7 days', s.users.last7Days],
+      ['New, 30 days', s.users.last30Days],
+      ['Households', s.households],
+      ['Pets', s.pets],
+      ['Medications', s.medications],
+      ['Doses logged, 7 days', s.doseEventsLast7Days],
+      ['Open requests', s.openSupportRequests],
+    ];
+    const box = document.querySelector('#stats')!;
+    box.replaceChildren(
+      ...cards.map(([label, value]) => {
+        const card = el('div', undefined, { class: 'card stat' });
+        card.append(el('strong', value.toLocaleString('en-GB')), el('span', label));
+        return card;
+      }),
+    );
+    document.querySelector('#generated')!.textContent = `Updated ${when(s.generatedAt)}`;
+  }
+
+  async function renderRequests() {
+    const showDone = document.querySelector<HTMLInputElement>('#show-done')!.checked;
+    const rows = await api<SupportRequestItem[]>(
+      `/admin/support-requests${showDone ? '' : '?status=OPEN'}`,
+    );
+    const body = document.querySelector('#requests')!;
+    if (rows.length === 0) {
+      const tr = el('tr');
+      tr.append(el('td', 'Nothing here.', { colspan: '6' }));
+      body.replaceChildren(tr);
+      return;
+    }
+    body.replaceChildren(
+      ...rows.map((r) => {
+        const tr = el('tr');
+        const mail = el('a', r.email, {
+          href: `mailto:${r.email}?subject=${encodeURIComponent(r.kind === 'DELETION' ? 'Your Doseberry deletion request' : 'Re: your Doseberry question')}`,
+        });
+        const emailCell = el('td');
+        emailCell.append(mail);
+        const action = el('td');
+        const btn = el('button', r.status === 'OPEN' ? 'Mark done' : 'Reopen', {
+          class: 'btn btn-small btn-ghost',
+          type: 'button',
+        });
+        btn.addEventListener('click', async () => {
+          await api(`/admin/support-requests/${r.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: r.status === 'OPEN' ? 'DONE' : 'OPEN' }),
+          });
+          await Promise.all([renderRequests(), renderStats()]);
+        });
+        action.append(btn);
+        tr.append(
+          el('td', when(r.createdAt)),
+          el('td', r.kind === 'DELETION' ? 'Deletion' : 'Support'),
+          emailCell,
+          el('td', r.message ?? '—'),
+          el('td', r.hasAccount ? 'Yes' : 'No account'),
+          action,
+        );
+        return tr;
+      }),
+    );
+  }
+
+  async function renderFlags() {
+    const flags = await api<FeatureFlag[]>('/admin/flags');
+    const body = document.querySelector('#flags')!;
+    if (flags.length === 0) {
+      const tr = el('tr');
+      tr.append(el('td', 'No flags yet.', { colspan: '4' }));
+      body.replaceChildren(tr);
+      return;
+    }
+    body.replaceChildren(
+      ...flags.map((f) => {
+        const tr = el('tr');
+        const toggle = el('input', undefined, { type: 'checkbox', 'aria-label': `Turn ${f.key} on` });
+        (toggle as HTMLInputElement).checked = f.enabled;
+        toggle.addEventListener('change', async () => {
+          await api(`/admin/flags/${encodeURIComponent(f.key)}`, {
+            method: 'PUT',
+            body: JSON.stringify({ enabled: (toggle as HTMLInputElement).checked }),
+          });
+        });
+        const on = el('td');
+        on.append(toggle);
+        const del = el('button', 'Delete', { class: 'btn btn-small btn-ghost', type: 'button' });
+        del.addEventListener('click', async () => {
+          if (!confirm(`Delete the flag “${f.key}”?`)) return;
+          await api(`/admin/flags/${encodeURIComponent(f.key)}`, { method: 'DELETE' });
+          await renderFlags();
+        });
+        const actions = el('td');
+        actions.append(del);
+        const key = el('td');
+        key.append(el('code', f.key));
+        tr.append(key, el('td', f.description ?? '—'), on, actions);
+        return tr;
+      }),
+    );
+  }
+
+  async function showDashboard() {
+    try {
+      await Promise.all([renderStats(), renderRequests(), renderFlags()]);
+      signin.hidden = true;
+      dashboard.hidden = false;
+    } catch (err) {
+      if ((err as Error).message !== 'auth') showSignin('Couldn’t reach the API.');
+    }
+  }
+
+  signin.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(signin);
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: data.get('email'),
+        password: data.get('password'),
+        device: { platform: 'web' },
+      }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      showSignin(res ? 'Wrong email or password.' : 'Couldn’t reach the API.');
+      return;
+    }
+    save(((await res.json()) as AuthResponse).tokens);
+    signin.reset();
+    await showDashboard();
+  });
+
+  document.querySelector('#refresh')!.addEventListener('click', () => void showDashboard());
+  document.querySelector('#show-done')!.addEventListener('change', () => void renderRequests());
+  document.querySelector('#signout')!.addEventListener('click', async () => {
+    const t = load();
+    save(null);
+    if (t) {
+      await fetch(`${API}/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: t.refreshToken }),
+      }).catch(() => undefined);
+    }
+    showSignin();
+  });
+  document.querySelector<HTMLFormElement>('#new-flag')!.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    await api(`/admin/flags/${encodeURIComponent(String(data.get('key')))}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        enabled: false,
+        description: String(data.get('description') ?? '').trim() || undefined,
+      }),
+    });
+    form.reset();
+    await renderFlags();
+  });
+
+  if (load()) void showDashboard();
+  else showSignin();
+</script>
+
+<style>
+  .narrow-form {
+    max-width: 420px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.75rem;
+  }
+  .stats :global(.stat) {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+  }
+  .stats :global(.stat strong) {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+  }
+  .link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  #new-flag {
+    margin-top: 1rem;
+  }
+</style>

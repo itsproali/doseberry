@@ -33,6 +33,7 @@ export const ANALYTICS_EVENTS = {
   password_reset: z.object({}),
   data_exported: z.object({}),
   account_deletion_requested: z.object({}),
+  review_prompt_shown: z.object({}),
 } satisfies Record<string, z.ZodObject>;
 
 export type AnalyticsEvent = keyof typeof ANALYTICS_EVENTS;

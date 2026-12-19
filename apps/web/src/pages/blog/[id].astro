@@ -1,0 +1,115 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
+
+import NewsletterForm from '../../components/newsletter-form.astro';
+import PostCard from '../../components/post-card.astro';
+import { CATEGORIES } from '../../content.config';
+import Base from '../../layouts/base.astro';
+import { formatDate, getPosts, postUrl, readingMinutes } from '../../lib/blog';
+import { ALPHA_MAILTO, SITE } from '../../site';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const author = await getEntry(post.data.author);
+const related = (await getPosts())
+  .filter((p) => p.id !== post.id)
+  .sort(
+    (a, b) =>
+      Number(b.data.category === post.data.category) -
+      Number(a.data.category === post.data.category),
+  )
+  .slice(0, 2);
+
+const url = `${SITE.url}${postUrl(post)}`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.pubDate.toISOString(),
+    dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+    author: { '@type': 'Organization', name: author.data.name, url: `${SITE.url}/blog/author/${author.id}` },
+    publisher: { '@type': 'Organization', name: SITE.name, logo: `${SITE.url}/icon-512.png` },
+    mainEntityOfPage: url,
+    image: `${SITE.url}/og.png`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Blog', item: `${SITE.url}/blog` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: CATEGORIES[post.data.category],
+        item: `${SITE.url}/blog/category/${post.data.category}`,
+      },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: url },
+    ],
+  },
+];
+---
+
+<Base title={post.data.title} description={post.data.description} structuredData={structuredData}>
+  <article class="prose narrow">
+    <p class="eyebrow">
+      <a href={`/blog/category/${post.data.category}`}>{CATEGORIES[post.data.category]}</a>
+    </p>
+    <h1>{post.data.title}</h1>
+    <p class="muted small post-meta">
+      <span>By <a href={`/blog/author/${author.id}`}>{author.data.name}</a></span>
+      <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+      {
+        post.data.updatedDate && (
+          <span>
+            Updated <time datetime={post.data.updatedDate.toISOString()}>{formatDate(post.data.updatedDate)}</time>
+          </span>
+        )
+      }
+      <span>{readingMinutes(post)} min read</span>
+    </p>
+
+    <Content />
+
+    <div class="callout">
+      <p>
+        <strong>Doseberry</strong> reminds everyone in your household when a dose is due and keeps
+        a shared log, so nobody gives a dose twice. Free while in alpha.
+        <a href={SITE.playStoreUrl ?? SITE.appStoreUrl ?? ALPHA_MAILTO}>Get the app</a>
+      </p>
+    </div>
+    <p class="muted small">
+      This article is general information, not veterinary advice. Always follow your vet’s
+      instructions and the medication label.
+    </p>
+
+    <div class="author-box">
+      <img src="/mark.svg" alt="" width="48" height="48" />
+      <div>
+        <p><strong><a href={`/blog/author/${author.id}`}>{author.data.name}</a></strong></p>
+        <p class="muted small">{author.data.bio}</p>
+      </div>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section>
+          <h2>Keep reading</h2>
+          <div class="post-grid">
+            {related.map((p) => (
+              <PostCard post={p} headingLevel="h3" />
+            ))}
+          </div>
+        </section>
+      )
+    }
+    <NewsletterForm />
+  </article>
+</Base>

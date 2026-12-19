@@ -14,7 +14,7 @@ export const TEST_PASSWORD = 'correct horse battery staple';
 
 export function createTestContext(
   envOverrides: Partial<AppDeps['env']> = {},
-  options: Pick<AppDeps, 'now' | 'mailer' | 'verifyIdToken' | 'appleTokens'> = {},
+  options: Pick<AppDeps, 'now' | 'mailer' | 'verifyIdToken' | 'appleTokens' | 'newsletter'> = {},
 ): {
   app: Express;
   prisma: PrismaClient;
@@ -26,6 +26,7 @@ export function createTestContext(
     mailer: options.mailer,
     verifyIdToken: options.verifyIdToken ?? fakeIdTokenVerifier,
     appleTokens: options.appleTokens,
+    newsletter: options.newsletter,
     env: {
       NODE_ENV: 'test',
       CORS_ORIGINS: [],
@@ -37,6 +38,7 @@ export function createTestContext(
       TRUST_PROXY: 0,
       GOOGLE_CLIENT_IDS: [],
       APPLE_BUNDLE_ID: 'com.doseberry.app',
+      ADMIN_EMAILS: [],
       ...envOverrides,
     },
   });

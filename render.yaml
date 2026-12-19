@@ -1,7 +1,8 @@
 # Render Blueprint for the API (free web service). Database: Neon free tier (DATABASE_URL).
 # Render → New → Blueprint → pick this repo. Steps: docs/android-release.md §0.
-# Free instances sleep after ~15 idle minutes; the first request then takes up to a minute.
-# Reminders are local notifications, so they still fire while the API sleeps.
+# Free instances sleep after ~15 idle minutes (the first request then takes up to a minute), so a
+# free pinger (cron-job.org) calls /v1/health/live every 10 minutes: one service running all month
+# fits in Render's 750 free hours. That endpoint skips the database so Neon can still sleep.
 services:
   - type: web
     name: doseberry-api
@@ -14,7 +15,8 @@ services:
     buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @doseberry/api build
     # Free plan has no pre-deploy step, so migrations run on start (a no-op when up to date).
     startCommand: pnpm --filter @doseberry/api db:deploy && pnpm --filter @doseberry/api start
-    healthCheckPath: /v1/health
+    # Not /v1/health: Render checks every few seconds, which would keep Neon awake all month.
+    healthCheckPath: /v1/health/live
     envVars:
       - key: NODE_VERSION
         value: 24.11.1
@@ -43,6 +45,11 @@ services:
       - key: APPLE_KEY_ID
         sync: false
       - key: APPLE_PRIVATE_KEY
+        sync: false
+      # Website admin (/admin): your verified account's email. Newsletter: optional Resend segment.
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: RESEND_SEGMENT_ID
         sync: false
       - key: EMAIL_FROM
         value: Doseberry <doseberry@mdali.dev>

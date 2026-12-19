@@ -161,20 +161,21 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [ ] Google Cloud: consent screen + web, iOS and Android OAuth clients; ids into EAS env and Render
 - [ ] Apple: Sign in with Apple key on Render (revoke), relay-email sender registered
 
-## M15 — App Store Optimization (ASO) `[ ]`
+## M15 — App Store Optimization (ASO) `[~]` ← listing, keywords and review prompt done; screenshots and store work wait on the store accounts
 
-- [ ] Keyword research for Play Store and App Store (pet medication reminder, dog/cat pill tracker, vet meds…)
-- [ ] Store listing: title, short and full description (Play), subtitle, keywords and promotional text (App Store)
-- [ ] Screenshots (phone + tablet) with captions, feature graphic, optional promo video
-- [ ] Localised listings for the first launch markets
-- [ ] In-app review prompt after a run of logged doses (`expo-store-review`), never after a missed one
-- [ ] Track installs, conversion and ratings, and A/B test listings (Play store listing experiments, App Store product page optimization)
+- [x] Keyword research for Play Store and App Store (AppGazers, US): `docs/store-listing.md`
+- [x] Store listing: title, short and full description (Play), subtitle, keywords and promotional text (App Store)
+- [ ] Screenshots (phone) with captions, feature graphic: shot list and captions in `docs/store-listing.md`; capture from a build with demo data
+- [ ] Localised listings (after the English listing converts)
+- [x] In-app review prompt after 7 Given doses in a row from Today (`expo-store-review`), at most every 120 days, never after a skip
+- [ ] Track installs, conversion and ratings, and A/B test listings (needs the live listings)
 
-## M16 — Website growth: blog, SEO pages, admin `[ ]`
+## M16 — Website growth: blog, SEO pages, admin `[x]` ← code done; Search Console needs your Google login
 
-- [ ] Blog with MDX posts, categories, RSS, author pages; posts in the sitemap
-- [ ] SEO landing pages: per species/use case ("dog medication reminder", "cat insulin schedule", "shared pet care"), comparison and how-to guides. Care guides only, no dosing advice
-- [ ] Changelog / "What's new" page
-- [ ] Admin (`/admin`, behind an admin role in the API): write and publish posts, user and household counts (no pet or medication details), handle deletion/support requests, feature flags
-- [ ] Newsletter / waitlist signup via Resend audiences
-- [ ] Core Web Vitals and Search Console checks
+- [x] Blog with MDX posts, categories, RSS, author pages; posts in the sitemap (4 launch posts)
+- [x] SEO landing pages: dog / cat medication reminder, shared pet care, pet medication tracker comparison. Care guides only, no dosing advice
+- [x] Changelog / "What's new" page
+- [x] Admin (`/admin`, API `/v1/admin` for verified `ADMIN_EMAILS` accounts): counts (no pet or medication details), website deletion/support requests, feature flags (`GET /v1/flags`). Posts stay as files in git (push → published)
+- [x] Newsletter signup via Resend contacts (optional segment)
+- [x] Website forms for deletion and support requests (stored, handled in /admin)
+- [ ] Search Console + Bing verification, Core Web Vitals check: steps in `docs/android-release.md` §1

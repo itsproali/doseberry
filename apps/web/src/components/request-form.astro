@@ -1,0 +1,47 @@
+---
+import { SITE } from '../site';
+
+interface Props {
+  kind: 'DELETION' | 'SUPPORT';
+}
+const { kind } = Astro.props;
+const deletion = kind === 'DELETION';
+---
+
+<form class="form" data-endpoint={`${SITE.apiUrl}/support-requests`} data-request={kind}>
+  <label class="hp" aria-hidden="true">
+    Leave empty <input name="website" tabindex="-1" autocomplete="off" />
+  </label>
+  <label class="field">
+    {deletion ? 'The email address you signed up with' : 'Your email address'}
+    <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+  </label>
+  <label class="field">
+    {deletion ? 'Anything we should know (optional)' : 'How can we help?'}
+    <textarea name="message" maxlength="2000" required={!deletion}></textarea>
+  </label>
+  <div>
+    <button class="btn" type="submit">{deletion ? 'Request deletion' : 'Send'}</button>
+  </div>
+  <p class="form-status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  import { submitJson } from '../lib/forms';
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-request]')) {
+    const kind = form.dataset.request;
+    submitJson(form, {
+      body: (data) => ({
+        kind,
+        email: data.get('email'),
+        message: String(data.get('message') ?? '').trim() || undefined,
+        website: data.get('website') || undefined,
+      }),
+      success:
+        kind === 'DELETION'
+          ? 'Got it. We’ll email that address to confirm, then delete the account within 30 days.'
+          : 'Thanks! We’ll reply by email, usually within two working days.',
+    });
+  }
+</script>

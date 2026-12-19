@@ -1,0 +1,14 @@
+---
+import BlogList from '../../layouts/blog-list.astro';
+import { getPosts } from '../../lib/blog';
+
+const posts = await getPosts();
+---
+
+<BlogList
+  title="Blog: pet medication tips and shared care"
+  heading="Pet medication, made calmer"
+  description="Practical guides on giving pets their medication, sharing the care with your household and getting ready for vet visits. No dosing advice, ever."
+  intro="Practical guides on giving medication, sharing the care, and getting more from vet visits. We never give dosing advice: your vet’s label always wins."
+  posts={posts}
+/>

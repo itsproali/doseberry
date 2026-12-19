@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /invite
+Disallow: /admin
 
 Sitemap: https://doseberry.mdali.dev/sitemap-index.xml
