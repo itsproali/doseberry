@@ -12,8 +12,17 @@ import { useTheme } from '@/hooks/use-theme';
 
 export default function RemindersScreen() {
   const theme = useTheme();
-  const { permission, request, generic, setGeneric, scheduledCount, syncError, rebuild } =
-    useReminders();
+  const {
+    permission,
+    request,
+    generic,
+    setGeneric,
+    scheduledCount,
+    syncError,
+    rebuild,
+    onTime,
+    requestExactTimes,
+  } = useReminders();
   const on = permission?.state === 'granted';
   const blocked = permission?.state === 'denied';
 
@@ -53,6 +62,26 @@ export default function RemindersScreen() {
           />
         ) : null}
       </Card>
+
+      {on && onTime === false ? (
+        <Card>
+          <View style={styles.row}>
+            <Icon name="alert" size={22} color="warning" />
+            <View style={styles.fill}>
+              <ThemedText type="bodyStrong">Reminders may come late</ThemedText>
+              <ThemedText type="label" themeColor="textSecondary">
+                Allow “Alarms & reminders” so they arrive on the minute
+              </ThemedText>
+            </View>
+            <Button
+              size="sm"
+              title="Allow"
+              // Some phones have no such page; the app's settings are the next best place.
+              onPress={() => void requestExactTimes().catch(() => Linking.openSettings())}
+            />
+          </View>
+        </Card>
+      ) : null}
 
       <Card>
         <View style={styles.row}>

@@ -19,12 +19,14 @@ import { deviceTimeZone } from '@/lib/format-date';
 import { analytics } from '@/lib/telemetry/analytics';
 
 import {
+  canFireOnTime,
   clearAllReminders,
   countScheduled,
   dismissLogged,
   getPermission,
   HORIZON_DAYS,
   type Permission,
+  requestOnTime,
   requestPermission,
   scheduleReminders,
 } from './notifications';
@@ -46,6 +48,9 @@ type Reminders = {
    * first schedule is saved, or when a caregiver first sees pets on Today. No-op afterwards.
    */
   askOnce: () => void;
+  /** False when Android may deliver reminders late ("Alarms & reminders" is off); null until checked. */
+  onTime: boolean | null;
+  requestExactTimes: () => Promise<void>;
   /** Reminders currently scheduled on this phone, once known. */
   scheduledCount: number | null;
   /** Set when scheduling failed; the in-app list still works. */
@@ -76,6 +81,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
   const enabled = status === 'signedIn';
   const { household } = useActiveHousehold();
   const [permission, setPermission] = useState<Permission | null>(null);
+  const [onTime, setOnTime] = useState<boolean | null>(null);
   const [generic, setGenericState] = useState(false);
   const [anchor, setAnchor] = useState(currentHour);
   const [timeZone, setTimeZone] = useState(deviceTimeZone);
@@ -106,6 +112,13 @@ export function RemindersProvider({ children }: PropsWithChildren) {
     getPermission()
       .then(setPermission)
       .catch(() => {});
+    canFireOnTime()
+      .then(setOnTime)
+      .catch(() => {});
+  }, []);
+
+  const requestExactTimes = useCallback(async () => {
+    setOnTime(await requestOnTime());
   }, []);
 
   const request = useCallback(async () => {
@@ -145,6 +158,9 @@ export function RemindersProvider({ children }: PropsWithChildren) {
       if (state !== 'active') return;
       getPermission()
         .then(setPermission)
+        .catch(() => {});
+      canFireOnTime()
+        .then(setOnTime)
         .catch(() => {});
       setTimeZone(deviceTimeZone());
       setAnchor(currentHour());
@@ -194,7 +210,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
       if (!ok) analytics.track('reminder_schedule_failed', { reason: 'mismatch' });
       setSyncError(!ok);
     });
-  }, [status, enabled, permission, data, logged, generic, timeZone, rebuilds, run]);
+  }, [status, enabled, permission, data, logged, generic, timeZone, onTime, rebuilds, run]);
 
   const rebuild = useCallback(() => {
     analytics.track('reminders_rebuilt');
@@ -217,11 +233,24 @@ export function RemindersProvider({ children }: PropsWithChildren) {
       },
       request,
       askOnce,
+      onTime,
+      requestExactTimes,
       scheduledCount,
       syncError: syncError || !!doses.error,
       rebuild,
     }),
-    [permission, generic, request, askOnce, scheduledCount, syncError, doses.error, rebuild],
+    [
+      permission,
+      generic,
+      request,
+      askOnce,
+      onTime,
+      requestExactTimes,
+      scheduledCount,
+      syncError,
+      doses.error,
+      rebuild,
+    ],
   );
 
   return <Context value={value}>{children}</Context>;

@@ -90,6 +90,21 @@ export async function requestPermission(): Promise<Permission> {
   return toPermission(await Notifications.requestPermissionsAsync());
 }
 
+/**
+ * Whether reminders can fire at the exact minute. Android 14+ denies this to new installs until
+ * the person allows "Alarms & reminders"; without it the system may deliver late. Always true on iOS.
+ */
+export async function canFireOnTime(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  return (await Notifications.getExactAlarmPermissionsAsync()).granted;
+}
+
+/** Opens Android's "Alarms & reminders" page for the app; resolves when the person comes back. */
+export async function requestOnTime(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  return (await Notifications.requestExactAlarmPermissionsAsync()).granted;
+}
+
 /** Lock-screen-safe wording leaves out pet and medication names (PRD §9, §14). */
 function contentFor(dose: DoseItem, generic: boolean) {
   if (generic) {
@@ -130,6 +145,8 @@ export async function scheduleReminders(
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: new Date(dose.scheduledForUtc),
         channelId: CHANNEL_ID,
+        // Android: not deferred by battery savers. Falls back to best effort without the permission.
+        delivery: 'alarmClock',
       },
     });
   }
