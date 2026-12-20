@@ -4,6 +4,7 @@ import '@fontsource/sora/600.css';
 import '@fontsource/sora/700.css';
 import '../styles/global.css';
 
+import AnalyticsConsent from '../components/analytics-consent.astro';
 import { ALPHA_MAILTO, SITE } from '../site';
 
 interface Props {
@@ -26,6 +27,8 @@ const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
 const canonical = new URL(path || '/', SITE.url).href;
 const ogImage = new URL('/og.png', SITE.url).href;
 const year = new Date().getFullYear();
+// iOS ships first; either store link turns the header button into "Get the app".
+const storeUrl = SITE.appStoreUrl ?? SITE.playStoreUrl;
 ---
 
 <!doctype html>
@@ -46,16 +49,6 @@ const year = new Date().getFullYear();
       // Turns on scroll-reveal styles only when JavaScript runs, so content never stays hidden.
       document.documentElement.classList.add('js');
     </script>
-    {
-      SITE.cfAnalyticsToken && (
-        <script
-          is:inline
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon={JSON.stringify({ token: SITE.cfAnalyticsToken })}
-        />
-      )
-    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-512.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -112,8 +105,8 @@ const year = new Date().getFullYear();
           <a href="/#features">Features</a>
           <a href="/blog">Blog</a>
           <a href="/support">Help</a>
-          <a class="btn btn-small" href={SITE.playStoreUrl ?? ALPHA_MAILTO}>
-            {SITE.playStoreUrl ? 'Get the app' : 'Join the alpha'}
+          <a class="btn btn-small" href={storeUrl ?? ALPHA_MAILTO}>
+            {storeUrl ? 'Get the app' : 'Join the alpha'}
           </a>
         </nav>
       </div>
@@ -143,10 +136,16 @@ const year = new Date().getFullYear();
           <a href="/terms">Terms</a>
           <a href="/delete-account">Delete your account</a>
           <a href={`mailto:${SITE.supportEmail}`}>Contact</a>
+          {SITE.gaMeasurementId && !noindex && (
+            <a href="/privacy#website" data-cookie-settings>
+              Cookie settings
+            </a>
+          )}
         </nav>
       </div>
       <p class="wrap muted small">© {year} Doseberry</p>
     </footer>
+    {!noindex && <AnalyticsConsent />}
     <script>
       import { initSite } from '../lib/site-motion';
       initSite();

@@ -120,11 +120,15 @@ import { SITE } from '../site';
     reminder”.
   </p>
 
-  <h3>This website</h3>
+  <h3 id="website">This website</h3>
   <p>
-    This site uses no cookies and no advertising trackers. We count page views with Cloudflare Web
-    Analytics, which doesn’t use cookies or fingerprinting. On the invite page the invite code stays
-    in the part of the link after “#”, which browsers never send to a server.
+    If you accept, we use Google Analytics to count visits and see which pages are useful. It sets
+    cookies (names starting with <code>_ga</code>, kept up to 2 years) and Google receives your IP
+    address, browser and the pages you view. We turned off Google signals and ad personalisation,
+    and we don’t use it for advertising. If you decline, no analytics script loads and no cookie is
+    set. You can change your choice any time with “Cookie settings” at the bottom of each page.
+    Analytics never runs on the invite page, where the invite code stays in the part of the link
+    after “#”, which browsers never send to a server. The app does not use Google Analytics.
   </p>
 
   <h2>Who can see your data</h2>
@@ -140,7 +144,7 @@ import { SITE } from '../site';
         <li>Resend: sends verification, password-reset and invite emails, and the newsletter.</li>
         <li>PostHog (EU servers): usage events and crash reports, if you share usage data.</li>
         <li>Vercel: hosts this website.</li>
-        <li>Cloudflare: counts page views on this website.</li>
+        <li>Google (Google Analytics): counts website visits, only if you accept cookies.</li>
         <li>Google Play and Apple (App Store, TestFlight): distribute the app under their own privacy policies.</li>
         <li>Apple and Google: confirm who you are when you choose to sign in with them.</li>
       </ul>

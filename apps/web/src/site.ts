@@ -29,10 +29,10 @@ export const SITE = {
   apiUrl:
     (import.meta.env.PUBLIC_API_URL as string | undefined) ?? 'https://api.mdali.dev/v1/doseberry',
   /**
-   * Cloudflare Web Analytics site token (public; cookieless page views). Set PUBLIC_CF_ANALYTICS_TOKEN
-   * at build time. Unset = no beacon.
+   * Google Analytics 4 measurement id (G-…, public). Set PUBLIC_GA_MEASUREMENT_ID at build time.
+   * Unset = no analytics and no cookie banner. Loads only after the visitor accepts.
    */
-  cfAnalyticsToken: (import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined) || null,
+  gaMeasurementId: (import.meta.env.PUBLIC_GA_MEASUREMENT_ID as string | undefined) || null,
   /** Date shown on the privacy policy and terms. Bump it when either changes. */
   legalUpdated: '20 December 2026',
 } as const;

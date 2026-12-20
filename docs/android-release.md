@@ -10,7 +10,7 @@ iOS later, Apple's $99/year).
 | ----------------------------- | ---------------------------------------------- |
 | API                           | Render web service (platform server)           |
 | PostgreSQL                    | Neon                                           |
-| Website + web analytics       | Vercel + Cloudflare Web Analytics (beacon)     |
+| Website + web analytics       | Vercel + Google Analytics 4 (after consent)    |
 | Support inbox                 | Cloudflare Email Routing → your own inbox      |
 | App analytics + crash reports | PostHog (EU cloud)                             |
 | Email (M12)                   | Resend                                         |
@@ -55,11 +55,13 @@ pnpm --filter @doseberry/web build      # → apps/web/dist
 The site is deployed on Vercel from this repo (custom domain `doseberry.mdali.dev`, output
 `apps/web/dist`). Every push to `main` redeploys.
 
-**Web Analytics (Cloudflare, cookieless, works on any host).** Cloudflare dashboard → Analytics &
-Logs → Web Analytics → Add a site → hostname `doseberry.mdali.dev` → choose the **JS snippet**
-option (not automatic setup) and copy the `token` from the snippet. Vercel → project → Settings →
-Environment Variables → `PUBLIC_CF_ANALYTICS_TOKEN=<token>` (Production) → redeploy. The site adds
-the beacon only when the token is set.
+**Web analytics (Google Analytics 4).** analytics.google.com → Admin → Create property
+"Doseberry website" → Web data stream for `https://doseberry.mdali.dev` → copy the **Measurement
+ID** (`G-…`). In the property: Data collection → turn **Google signals off**; Data retention →
+2 months or 14 months, your call (the privacy policy doesn't promise one). Vercel → project →
+Settings → Environment Variables → `PUBLIC_GA_MEASUREMENT_ID=G-…` (Production) → redeploy. The
+site then shows a consent banner and loads GA only after "Accept"; it never loads on noindex
+pages (invite, admin, 404).
 
 **API domain for the website's forms and `/admin`.** The site calls
 `https://api.mdali.dev/v1/doseberry`. One domain serves every app on the platform server
@@ -83,7 +85,7 @@ Resend adds the unsubscribe link.
 `sitemap-index.xml`. Do the same in Bing Webmaster Tools (it can import from Search Console).
 Core Web Vitals show up there after ~28 days of traffic; until then check pages with PageSpeed
 Insights. The site is static, with fonts self-hosted, sized images and no third-party scripts
-besides Cloudflare's analytics beacon, so it should stay in the green.
+besides Google Analytics (after consent), so it should stay in the green.
 
 **Inbox:** one address for everything, `doseberry@mdali.dev` (support, privacy, deletion
 requests, and the sender of app emails). Cloudflare → `mdali.dev` → Email → Email Routing: add a

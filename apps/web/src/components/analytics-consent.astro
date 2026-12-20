@@ -1,0 +1,117 @@
+---
+import { SITE } from '../site';
+
+/*
+ * Google Analytics 4, loaded only after the visitor accepts. Until then no Google script runs and
+ * no cookie is set. The choice is kept in localStorage; "Cookie settings" in the footer reopens it.
+ * Not used on noindex pages (invite, admin, 404): the invite link carries a token after "#".
+ */
+const id = SITE.gaMeasurementId;
+---
+
+{
+  id && (
+    <>
+      <div class="consent" id="consent" role="dialog" aria-label="Cookies" hidden>
+        <p class="small">
+          May we use Google Analytics cookies to count visits? It helps us improve the site. No ads,
+          and nothing from the app. <a href="/privacy#website">Privacy</a>
+        </p>
+        <div class="consent-actions">
+          <button class="btn btn-small btn-ghost" type="button" data-consent="denied">
+            No thanks
+          </button>
+          <button class="btn btn-small" type="button" data-consent="granted">
+            Accept
+          </button>
+        </div>
+      </div>
+      <script is:inline define:vars={{ id }}>
+        (() => {
+          const KEY = 'doseberry-analytics-consent';
+          const banner = document.getElementById('consent');
+          let loaded = false;
+          const load = () => {
+            if (loaded) return;
+            loaded = true;
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function gtag() {
+              window.dataLayer.push(arguments);
+            };
+            window.gtag('js', new Date());
+            window.gtag('config', id, {
+              allow_google_signals: false,
+              allow_ad_personalization_signals: false,
+            });
+            const s = document.createElement('script');
+            s.async = true;
+            s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+            document.head.appendChild(s);
+          };
+          const clearCookies = () => {
+            for (const c of document.cookie.split(';')) {
+              const name = c.split('=')[0].trim();
+              if (!name.startsWith('_ga')) continue;
+              for (const domain of ['', `; domain=.${location.hostname}`]) {
+                document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+              }
+            }
+          };
+          let choice = null;
+          try {
+            choice = localStorage.getItem(KEY);
+          } catch {}
+          if (choice === 'granted') load();
+          else if (choice !== 'denied') banner.hidden = false;
+          banner.addEventListener('click', (e) => {
+            const value = e.target.closest('[data-consent]')?.dataset.consent;
+            if (!value) return;
+            try {
+              localStorage.setItem(KEY, value);
+            } catch {}
+            banner.hidden = true;
+            if (value === 'granted') load();
+            else if (loaded) {
+              // Withdrawn after loading: drop the cookies and stop on the next page.
+              clearCookies();
+              location.reload();
+            } else clearCookies();
+          });
+          document.addEventListener('click', (e) => {
+            if (!e.target.closest('[data-cookie-settings]')) return;
+            e.preventDefault();
+            banner.hidden = false;
+          });
+        })();
+      </script>
+    </>
+  )
+}
+
+<style>
+  .consent {
+    position: fixed;
+    inset: auto 16px 16px;
+    z-index: 50;
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 16px 18px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    background: var(--bg-2);
+    box-shadow: var(--shadow);
+    display: grid;
+    gap: 12px;
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  .consent p {
+    margin: 0;
+  }
+  .consent-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+</style>

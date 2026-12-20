@@ -22,7 +22,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## Status today
 
-- Landing page live at `doseberry.mdali.dev` (Vercel; page views via Cloudflare Web Analytics once its token is set)
+- Landing page live at `doseberry.mdali.dev` (Vercel; Google Analytics 4 with a consent banner once `PUBLIC_GA_MEASUREMENT_ID` is set)
 - Platform server live at `https://api.mdali.dev/v1/doseberry` (Render + Neon), email via Resend
 - Android and iOS builds configured, not yet in any store
 
@@ -32,12 +32,13 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ### M17 — Carried over from Phase 1 `[~]`
 
-Mostly accounts and consoles, not code.
+Mostly accounts and consoles, not code. iOS goes first: both are submitted together, but a new Play
+Console account needs a closed test (12 testers, 14 days) before production, so Android follows.
 
 #### Website (was M12.5, M16)
 
 - [ ] Fill the two SHA-256 fingerprints in `apps/web/public/.well-known/assetlinks.json` (EAS upload key, Play app signing key)
-- [~] Web Analytics on the website (beacon wired, needs `PUBLIC_CF_ANALYTICS_TOKEN` on Vercel); set `DOSEBERRY_WEB_URL` on the platform server
+- [~] Web Analytics on the website (GA4 + consent banner wired, needs `PUBLIC_GA_MEASUREMENT_ID` on Vercel); set `DOSEBERRY_WEB_URL` on the platform server
 - [ ] Search Console + Bing verification, Core Web Vitals check: steps in `docs/android-release.md` §1
 
 #### Android (was M13)
