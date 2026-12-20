@@ -12,7 +12,7 @@ iOS later, Apple's $99/year).
 | PostgreSQL                    | Neon                                           |
 | Website + web analytics       | Vercel + Google Analytics 4 (after consent)    |
 | Support inbox                 | Cloudflare Email Routing → your own inbox      |
-| App analytics + crash reports | PostHog (EU cloud)                             |
+| App analytics + crash reports | PostHog (US cloud)                             |
 | Email (M12)                   | Resend                                         |
 | Builds and submissions        | EAS (free plan's monthly builds, or `--local`) |
 
@@ -98,7 +98,7 @@ Check after deploy: `/`, `/privacy`, `/terms`, `/delete-account`, `/support`,
 
 ## 1b. PostHog (analytics + crash reports)
 
-Sign up at PostHog's EU cloud, create a project, copy its **project API key** (`phc_…`, public).
+Sign up at PostHog's US cloud, create a project, copy its **project API key** (`phc_…`, public).
 Turn on Error tracking in the project. One key covers both: analytics events and crash reports
 (release builds only). Free plan: 1M events and 100k exceptions a month.
 
@@ -113,9 +113,10 @@ Run `eas login` and `eas init` first (§3).
 `EXPO_PUBLIC_WEB_URL` per profile. Put the rest in EAS (`eas env:create`) for the `preview` and
 `production` environments:
 
-| Name                      | Value                                          | Visibility |
-| ------------------------- | ---------------------------------------------- | ---------- |
-| `EXPO_PUBLIC_POSTHOG_KEY` | PostHog project key (optional; off when unset) | plain text |
+| Name                       | Value                                                        | Visibility |
+| -------------------------- | ------------------------------------------------------------ | ---------- |
+| `EXPO_PUBLIC_POSTHOG_KEY`  | PostHog project key (optional; off when unset)               | plain text |
+| `EXPO_PUBLIC_POSTHOG_HOST` | `https://us.i.posthog.com` (the app defaults to the EU host) | plain text |
 
 On Render, set `DOSEBERRY_WEB_URL` to the website (`https://doseberry.mdali.dev`).
 
