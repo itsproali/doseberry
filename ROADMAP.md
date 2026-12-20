@@ -53,10 +53,11 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 - [x] App Store Connect app; `ascAppId` in `eas.json`
 - [x] TestFlight build (1.0.0, build 13), internal group, external group “Public Beta” with its test information
-- [ ] Test account for Apple, Beta App Review, public link → `SITE.appStoreUrl`
+- [~] Test account for Apple with demo data (done), Beta App Review (build 13 submitted 2026-12-20), then public link → `SITE.appStoreUrl`
 - [x] App Store Connect: App Privacy answers published (update them if the app starts collecting anything new)
 - [x] App Store Connect: 174 countries (not China mainland), header image, US/UK/Australian listings and keywords (`docs/store-listing.md`)
-- [ ] App Store Connect, owner only: review phone number and test account, EU trader status (Digital Services Act) under App Compliance
+- [x] App Store Connect: review contact, notes and test account
+- [ ] App Store Connect, owner only: EU trader status (Digital Services Act) under App Compliance
 
 #### Sign in with Apple and Google (was M14.5)
 
