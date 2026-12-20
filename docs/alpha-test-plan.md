@@ -33,7 +33,7 @@ Note phone model, Android version and app version (Household → Settings, botto
 - [ ] "Hide names" → next reminder reads "Dose reminder / A pet medication is due…".
 - [ ] Reboot the phone → reminders still arrive.
 - [ ] Battery saver / Samsung "sleeping apps" on → does the reminder still fire? Note how late.
-- [ ] Android 14+: check reminders fire on time (exact alarms may be restricted).
+- [ ] Android 14+: Reminders shows “Reminders may come late”. Tap Allow, turn on “Alarms & reminders”, go back: the card is gone and a reminder fires on the minute.
 - [ ] Change the phone's timezone → Today and reminders follow the schedule's own timezone.
 - [ ] Edit a schedule's times → old reminders replaced, none duplicated.
 - [ ] Archive the medication → its reminders stop.

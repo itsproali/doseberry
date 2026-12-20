@@ -5,8 +5,7 @@
       "namespace": "android_app",
       "package_name": "com.doseberry.app",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_APP_SIGNING_KEY_SHA256",
-        "REPLACE_WITH_EAS_UPLOAD_KEY_SHA256"
+        "F6:78:53:44:67:23:BD:46:28:2A:78:77:56:F4:6F:C7:6E:E4:12:ED:D6:11:8F:EF:F1:DE:84:2B:7E:3B:3A:4F"
       ]
     }
   }

@@ -61,7 +61,7 @@ contact email `doseberry@mdali.dev`, and "What to test".
 - **Privacy policy URL:** `https://doseberry.mdali.dev/privacy` · **Support URL:**
   `https://doseberry.mdali.dev/support`
 - **Account deletion:** in app (Household → Settings → Delete account), required by Apple.
-- **Age rating:** 4+, no objectionable content. **Category:** Lifestyle (secondary: Productivity).
+- **Age rating:** 4+, no objectionable content. **Category:** Lifestyle (secondary: Productivity; see `store-listing.md`).
 - **Encryption:** already answered in the build (exempt).
 
 ### App Privacy ("nutrition label")

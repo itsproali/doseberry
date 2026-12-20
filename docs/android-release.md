@@ -110,8 +110,8 @@ Stack traces are minified. To read one, symbolicate it locally against the build
 Run `eas login` and `eas init` first (§3).
 
 `eas.json` sets `EXPO_PUBLIC_API_URL` (`https://api.mdali.dev/v1/doseberry`) and
-`EXPO_PUBLIC_WEB_URL` per profile. Put the rest in EAS (`eas env:create`) for the `preview` and
-`production` environments:
+`EXPO_PUBLIC_WEB_URL` per profile. Put the rest in EAS (`eas env:set`) for the `preview` and
+`production` environments. Both are already set, along with the Google client ids:
 
 | Name                       | Value                                                        | Visibility |
 | -------------------------- | ------------------------------------------------------------ | ---------- |
@@ -135,20 +135,27 @@ eas build --profile preview --platform android      # APK for direct install / q
 eas build --profile production --platform android   # AAB for Play; versionCode auto-increments
 ```
 
-The first build asks to generate an Android keystore: let EAS manage it.
+The keystore was created on 20 Dec 2026 and is managed by EAS. Google can reset a lost upload key,
+but download a backup anyway: `eas credentials -p android` → production → Keystore → Download. Keep
+it in a password manager, never in the repo.
 
 ## 4. App Links fingerprints
 
-`apps/web/public/.well-known/assetlinks.json` has two placeholders. Replace them, redeploy the site:
+`apps/web/public/.well-known/assetlinks.json` lists the SHA-256 of every key that signs the app:
 
-- **EAS upload key** (signs preview APKs): `eas credentials -p android` → SHA-256 fingerprint.
-- **Play app signing key** (signs what Play installs): Play Console → Test and release → App
+- **EAS upload key** (signs preview APKs): in place.
+- **Play app signing key** (signs what Play installs): still to add as a second entry, then redeploy
+  the site. Until then invite links open the browser on Play installs. Find it in Play Console → Test and release → App
   integrity → App signing → SHA-256.
 
 Verify on a device: `adb shell pm get-app-links com.doseberry.app` should show
 `doseberry.mdali.dev: verified`. Re-verify: `adb shell pm verify-app-links --re-verify com.doseberry.app`.
 
 ## 5. Play Console: internal testing
+
+The listing text is in `apps/mobile/store/play/`, the graphics in `brand/store/android/`, and the
+reasoning in [`store-listing.md`](store-listing.md). A new personal developer account needs a closed
+test with 12 testers for 14 days before production access, so start recruiting early.
 
 1. Upload the first AAB by hand (Play requires one manual upload before the API can submit):
    Test and release → Testing → Internal testing → Create release.
@@ -163,6 +170,11 @@ Verify on a device: `adb shell pm get-app-links com.doseberry.app` should show
 - **Privacy policy:** `https://doseberry.mdali.dev/privacy`
 - **Account deletion:** `https://doseberry.mdali.dev/delete-account` (in-app path: Household → Settings → Delete account)
 - **Ads:** No ads. **Target audience:** 18+ (not designed for children). **Health apps:** not a medical/health app for humans; pet care reminders.
+- **Exact alarms:** the app declares `SCHEDULE_EXACT_ALARM` (the person allows it in phone settings), not
+  `USE_EXACT_ALARM`, which Google keeps for alarm-clock and calendar apps. If Play asks why: “Pet
+  medication reminders the user schedules for an exact time.”
+- **App access:** sign-in is required, so give Google a test account (email + password) with a pet and a
+  medication set up.
 - **Content rating:** questionnaire → Utility/productivity, no sensitive content.
 
 ### Data safety answers (matches the code and the privacy policy)
@@ -186,6 +198,6 @@ Not collected: name, phone, location, contacts, photos, files, payment info, dev
 
 Use the test plan in [`alpha-test-plan.md`](alpha-test-plan.md). Cover at least:
 
-- Android 10 or 11 (no notification permission prompt), 13 (runtime permission), 14+ (exact alarm rules), latest.
+- Android 10 or 11 (no notification permission prompt), 13 (runtime permission), 14+ (Reminders screen shows “Reminders may come late” until “Alarms & reminders” is allowed), latest.
 - One Samsung or Xiaomi phone (aggressive battery savers).
 - Two timezones (change the phone's zone mid-test) and a DST change if one is near.

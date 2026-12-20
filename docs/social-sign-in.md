@@ -44,7 +44,8 @@ Google Cloud Console (free) → create project "Doseberry" → APIs & Services:
      client per key:
      - development builds (React Native debug key):
        `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`
-     - EAS builds: `eas credentials -p android` → SHA-1
+     - EAS builds (upload key, also shown by `eas credentials -p android`):
+       `74:C0:63:C3:1D:A1:69:F9:38:E9:05:8F:62:97:24:91:86:04:93:88`
      - Play installs: Play Console → App integrity → App signing key → SHA-1
 
 Then set the ids:

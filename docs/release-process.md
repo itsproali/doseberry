@@ -20,11 +20,7 @@ app version, so a JS bundle never lands on a binary it wasn't built for.
 Each build profile has its own EAS Update channel (`eas.json`): `development`, `preview`,
 `production`. A build only receives updates published to its channel.
 
-One-time setup, after `eas init`:
-
-```bash
-eas update:configure   # adds updates.url (u.expo.dev/<projectId>) to app.json: commit it
-```
+The update URL is already in `app.json` (`updates.url`).
 
 ## Shipping a store release
 
@@ -37,7 +33,9 @@ eas update:configure   # adds updates.url (u.expo.dev/<projectId>) to app.json: 
    ```
    Android goes to the internal track (`submit.production.android.track`); promote it in Play
    Console. iOS goes to TestFlight; submit it for review in App Store Connect.
-4. Push `main` so the website's changelog goes live.
+4. Update the store text (`apps/mobile/store.config.json`, `apps/mobile/store/play/`) if a feature
+   changed; see [`store-listing.md`](store-listing.md).
+5. Push `main` so the website's changelog goes live.
 
 ## Shipping a JS-only fix (OTA)
 
