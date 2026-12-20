@@ -88,6 +88,8 @@ export async function enqueueDose(
   request: QueuedDose['request'],
   occurrenceKey: string,
   label: string,
+  /** Only for analytics: who logged it, by role. */
+  role?: 'OWNER' | 'CAREGIVER',
 ): Promise<QueuedDose> {
   const entry: QueuedDose = {
     id: randomUUID(),
@@ -102,6 +104,7 @@ export async function enqueueDose(
   analytics.track('dose_status_recorded', {
     status: entry.status,
     correction: request.kind === 'correct',
+    role,
   });
   // If the encrypted store is unavailable the entry still lives in memory and is sent.
   await save(entry).catch(() => {});

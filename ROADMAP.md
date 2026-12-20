@@ -38,8 +38,8 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 #### Website (was M12.5, M16)
 
 - [ ] Fill the two SHA-256 fingerprints in `apps/web/public/.well-known/assetlinks.json` (EAS upload key, Play app signing key)
-- [~] Web Analytics on the website (GA4 + consent banner wired, needs `PUBLIC_GA_MEASUREMENT_ID` on Vercel); set `DOSEBERRY_WEB_URL` on the platform server
-- [ ] Search Console + Bing verification, Core Web Vitals check: steps in `docs/android-release.md` §1
+- [x] Web Analytics on the website (Google Analytics 4 after cookie consent); `DOSEBERRY_WEB_URL` on the platform server
+- [x] Search Console + Bing verification, Core Web Vitals check: steps in `docs/android-release.md` §1
 
 #### Android (was M13)
 
@@ -48,13 +48,13 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 #### iOS (was M14)
 
-- [ ] App Store Connect app (EAS Submit creates it on the first submit); `ascAppId` in `eas.json`
+- [x] App Store Connect app; `ascAppId` in `eas.json`
 - [ ] TestFlight build (`eas build -p ios --profile production --auto-submit`), external group + public link → `SITE.appStoreUrl`
 
 #### Sign in with Apple and Google (was M14.5)
 
-- [ ] Google Cloud: consent screen + web, iOS and Android OAuth clients; ids into EAS env and Render
-- [ ] Apple: Sign in with Apple key on Render (revoke), relay-email sender registered
+- [~] Google Cloud: consent screen + web and iOS OAuth clients, ids in EAS env and Render; Android clients wait for the Play signing key
+- [x] Apple: Sign in with Apple key on Render (revoke), relay-email sender registered
 
 #### Store listings (was M15)
 
@@ -72,32 +72,32 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 ## B. Reliability and measurement
 
-### M19 — Metrics `[ ]`
+### M19 — Metrics `[~]`
 
-- [ ] Funnel from the existing event allowlist: activation (pet + medication + schedule), notification permission, first dose logged, weekly logging, caregiver invite sent / accepted / first caregiver log
-- [ ] PostHog dashboards: activation, week 1 / week 4 household retention, sync and notification errors, duplicate events, crash-free sessions
-- [ ] Owner and retention period for analytics data written down (PRD §15)
+- [x] Funnel from the existing event allowlist: activation (pet + medication + schedule), notification permission, first dose logged, weekly logging, caregiver invite sent / accepted / first caregiver log (`role` on `dose_status_recorded`; funnels in `docs/analytics.md`)
+- [~] PostHog dashboards: activation, week 1 / week 4 household retention, sync and notification errors, duplicate events, crash-free sessions (specified in `docs/analytics.md`; build in PostHog once events arrive)
+- [x] Owner and retention period for analytics data written down (PRD §15): `docs/analytics.md`
 - [ ] Numeric targets after the first two weeks of real users
 
-### M20 — Onboarding `[ ]`
+### M20 — Onboarding `[x]`
 
-- [ ] First-run flow that ends with the first reminder scheduled: pet → medication → schedule → notification permission
-- [ ] Shorter forms: only the fields a first schedule needs, the rest later
-- [ ] Clear next step on Today until setup is complete; drop-off measured per step (M19)
+- [x] First-run flow that ends with the first reminder scheduled: pet → medication → schedule → notification permission (asked after the first schedule, not at launch)
+- [x] Shorter forms: only the fields a first schedule needs, the rest behind "Add more details"
+- [x] Clear next step on Today until setup is complete; drop-off measured per step (activation funnel, M19)
 
-### M21 — Notification reliability `[ ]`
+### M21 — Notification reliability `[~]`
 
-- [ ] Device matrix for missed alarms: OEM battery savers (Samsung, Xiaomi, OnePlus), Doze, exact-alarm permission on Android 14+
-- [ ] In-app check that reminders are actually scheduled, with a fix-it path when they are not
-- [ ] Scheduling failures and permission loss reported to analytics (coarse reason only)
-- [ ] Reinstall and restore-from-backup: reminders rebuilt, permission state correct
+- [ ] Device matrix for missed alarms: OEM battery savers (Samsung, Xiaomi, OnePlus), Doze, exact-alarm permission on Android 14+ (needs phones; Android 14+ falls back to inexact alarms today, decide on exact-alarm permission with the Play release)
+- [x] In-app check that reminders are actually scheduled, with a fix-it path when they are not ("Rebuild reminders")
+- [x] Scheduling failures and permission loss reported to analytics (coarse reason only)
+- [ ] Reinstall and restore-from-backup: reminders rebuilt, permission state correct (rebuilt at every launch; verify on devices)
 
-### M22 — Caregiver and sync reliability `[ ]`
+### M22 — Caregiver and sync reliability `[~]`
 
-- [ ] Membership changes in `/sync/changes`: a removed caregiver finds out on the next sync, not the next 404 (was M10)
-- [ ] Two people logging the same dose at once, offline on both phones
-- [ ] Sync health shown to the user (last synced, items waiting)
-- [ ] Email invites tested end to end with the live website links
+- [x] Membership changes in `/sync/changes`: joins and removals report the household to other members; a removed caregiver's next sync returns 404 and the app moves on (was M10)
+- [ ] Two people logging the same dose at once, offline on both phones (needs two phones)
+- [x] Sync health shown to the user (last synced, items waiting) on the Sync screen
+- [ ] Email invites tested end to end with the live website links (needs the TestFlight build)
 
 ---
 

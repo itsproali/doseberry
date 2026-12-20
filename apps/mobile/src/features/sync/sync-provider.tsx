@@ -14,6 +14,7 @@ import { clearQueryCache } from '@/lib/query-client';
 import { secureKv, wipeSecureDb } from '@/lib/secure-db';
 
 import { flushQueue, loadQueue, resetQueue, useDoseQueue } from './dose-queue';
+import { markSynced, resetSyncHealth } from './sync-health';
 
 const POLL_MS = 60_000;
 const RETRY_MS = 30_000;
@@ -38,6 +39,7 @@ export function SyncProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (status === 'signedOut') {
       resetQueue();
+      resetSyncHealth();
       void clearQueryCache().catch(() => {});
       void wipeSecureDb().catch(() => {});
     }
@@ -47,7 +49,10 @@ export function SyncProvider({ children }: PropsWithChildren) {
   const flush = useCallback(async () => {
     if (!signedIn) return;
     const { sent } = await flushQueue(authRequest);
-    if (sent > 0) await client.invalidateQueries({ queryKey: doseKeys.all });
+    if (sent > 0) {
+      markSynced();
+      await client.invalidateQueries({ queryKey: doseKeys.all });
+    }
   }, [signedIn, authRequest, client]);
 
   // New report, reconnect or sign-in: try now; while anything waits, retry every 30 s.
@@ -71,6 +76,7 @@ export function SyncProvider({ children }: PropsWithChildren) {
       const qs = new URLSearchParams({ householdId });
       if (cursor.current.value) qs.set('cursor', cursor.current.value);
       const changes = await authRequest<SyncChanges>(`/sync/changes?${qs}`);
+      markSynced();
       // First sync on this phone: the cache is already fresh from normal loading.
       const first = !cursor.current.value;
       cursor.current = { householdId, value: changes.cursor };

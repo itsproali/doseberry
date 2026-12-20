@@ -4,11 +4,14 @@ import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { PetForm } from '@/features/pets/pet-form';
-import { useCreatePet } from '@/features/pets/pets-api';
+import { useCreatePet, usePets } from '@/features/pets/pets-api';
 
 export default function NewPetScreen() {
   const { household, isOwner } = useActiveHousehold();
   const createPet = useCreatePet(household?.id ?? '');
+  const pets = usePets(household?.id);
+  // First run (M20): the first pet leads straight on to its first medication.
+  const firstPet = pets.data?.length === 0;
 
   if (!household || !isOwner) {
     return (
@@ -34,6 +37,7 @@ export default function NewPetScreen() {
         });
         router.dismiss();
         router.push({ pathname: '/pet/[petId]', params: { petId: pet.id } });
+        if (firstPet) router.push({ pathname: '/medication/new', params: { petId: pet.id } });
       }}
     />
   );

@@ -7,6 +7,7 @@ import { Spacing } from '@/constants/theme';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { useMedication } from '@/features/medications/medications-api';
 import { ScheduleForm } from '@/features/schedules/schedule-form';
+import { useReminders } from '@/features/reminders/reminders-provider';
 import { useCreateSchedule } from '@/features/schedules/schedules-api';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/form-errors';
@@ -17,6 +18,7 @@ export default function NewScheduleScreen() {
   const { data: medication, isPending, error } = useMedication(medicationId);
   const { isOwner } = useActiveHousehold();
   const createSchedule = useCreateSchedule(medicationId);
+  const { askOnce } = useReminders();
 
   if (isPending) {
     return (
@@ -44,6 +46,8 @@ export default function NewScheduleScreen() {
       onSubmit={async (values) => {
         await createSchedule.mutateAsync(values);
         router.back();
+        // Last first-run step: the permission prompt, right after the first reminder exists.
+        askOnce();
       }}
     />
   );

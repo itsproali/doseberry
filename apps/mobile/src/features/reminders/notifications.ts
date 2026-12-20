@@ -136,6 +136,11 @@ export async function scheduleReminders(
   return upcoming.length;
 }
 
+/** How many reminders this phone really has pending: the check behind "Reminders on" (M21). */
+export async function countScheduled(): Promise<number> {
+  return (await Notifications.getAllScheduledNotificationsAsync()).length;
+}
+
 /** Takes down reminders already showing for doses someone has since logged. */
 export async function dismissLogged(logged: Set<string>): Promise<void> {
   if (logged.size === 0) return;

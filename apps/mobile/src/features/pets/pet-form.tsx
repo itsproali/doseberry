@@ -34,6 +34,8 @@ export function PetForm({ initial, submitLabel, onSubmit }: PetFormProps) {
   const [species, setSpecies] = useState<Species | undefined>(initial?.species);
   const [birthDate, setBirthDate] = useState<string | null>(initial?.birthDate ?? null);
   const [notes, setNotes] = useState(initial?.notes ?? '');
+  // A new pet needs a species and a name; the rest can wait (M20).
+  const [moreOpen, setMoreOpen] = useState(!!initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
@@ -108,23 +110,36 @@ export function PetForm({ initial, submitLabel, onSubmit }: PetFormProps) {
           returnKeyType="next"
           maxLength={60}
         />
-        <BirthDateField
-          value={birthDate}
-          onChange={edit('birthDate', setBirthDate)}
-          error={errors.birthDate}
-        />
-        <TextField
-          label="Notes (optional)"
-          icon="notes"
-          value={notes}
-          onChangeText={edit('notes', setNotes)}
-          error={errors.notes}
-          hint="e.g. “takes pills in cheese”"
-          placeholder="Allergies, habits, vet details…"
-          multiline
-          maxLength={1000}
-          style={styles.notes}
-        />
+        {moreOpen || errors.birthDate || errors.notes ? (
+          <>
+            <BirthDateField
+              value={birthDate}
+              onChange={edit('birthDate', setBirthDate)}
+              error={errors.birthDate}
+            />
+            <TextField
+              label="Notes (optional)"
+              icon="notes"
+              value={notes}
+              onChangeText={edit('notes', setNotes)}
+              error={errors.notes}
+              hint="e.g. “takes pills in cheese”"
+              placeholder="Allergies, habits, vet details…"
+              multiline
+              maxLength={1000}
+              style={styles.notes}
+            />
+          </>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="add"
+            title="Add more details"
+            accessibilityHint="Birth date and notes"
+            onPress={() => setMoreOpen(true)}
+          />
+        )}
 
         {formError ? <FormError message={formError} /> : null}
 

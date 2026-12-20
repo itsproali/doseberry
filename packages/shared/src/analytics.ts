@@ -23,6 +23,8 @@ export const ANALYTICS_EVENTS = {
   dose_status_recorded: z.object({
     status: z.enum(['GIVEN', 'SKIPPED']),
     correction: z.boolean(),
+    /** M19: tells owner logging from caregiver logging ("first caregiver log"). */
+    role: z.enum(['OWNER', 'CAREGIVER']).optional(),
   }),
   dose_event_sync_succeeded: z.object({ count: z.number().int().min(1).max(1000) }),
   dose_event_sync_failed: z.object({ reason }),
@@ -34,6 +36,12 @@ export const ANALYTICS_EVENTS = {
   data_exported: z.object({}),
   account_deletion_requested: z.object({}),
   review_prompt_shown: z.object({}),
+  /** M21: reminders on this phone didn't match the household's doses. Coarse reason only. */
+  reminder_schedule_failed: z.object({ reason: z.enum(['error', 'mismatch']) }),
+  /** M21: notification permission was on and now isn't (turned off in phone settings). */
+  notification_permission_lost: z.object({}),
+  /** M21: the person used "Rebuild reminders" on the Reminders screen. */
+  reminders_rebuilt: z.object({}),
 } satisfies Record<string, z.ZodObject>;
 
 export type AnalyticsEvent = keyof typeof ANALYTICS_EVENTS;

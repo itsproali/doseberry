@@ -9,6 +9,7 @@ import {
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { useSession } from '@/features/auth/session-provider';
+import { useActiveHousehold } from '@/features/households/active-household';
 import { enqueueDose, type QueuedDose } from '@/features/sync/dose-queue';
 
 export const doseKeys = {
@@ -46,10 +47,11 @@ export function useDose(key: string | undefined) {
  * it works offline and survives restarts; the Idempotency-Key makes resends safe (PRD §13).
  */
 export function useSubmitDose() {
+  const role = useActiveHousehold().household?.role;
   return (
     request: QueuedDose['request'],
     dose: Pick<DoseItem, 'key' | 'medicationName' | 'petName'>,
-  ) => enqueueDose(request, dose.key, `${dose.medicationName} · ${dose.petName}`);
+  ) => enqueueDose(request, dose.key, `${dose.medicationName} · ${dose.petName}`, role);
 }
 
 /** What to show for a dose, counting a report still waiting on this phone. */

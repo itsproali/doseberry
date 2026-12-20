@@ -1,6 +1,6 @@
 import type { DoseItem } from '@doseberry/shared';
-import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -96,7 +96,7 @@ export default function TodayScreen() {
   const theme = useTheme();
   const now = useNow();
   const { household, isOwner } = useActiveHousehold();
-  const { permission } = useReminders();
+  const { permission, askOnce } = useReminders();
 
   // The day on this phone; the query key changes at midnight or when the timezone changes.
   const zone = deviceTimeZone();
@@ -115,6 +115,12 @@ export default function TodayScreen() {
   const remindersOn = permission?.state === 'granted';
   const setupDone = !!firstPet && !!firstMedication;
   const done = [!!firstPet, !!firstMedication, remindersOn];
+  // Caregivers skip the setup steps: they're asked once they first see a medication here.
+  useFocusEffect(
+    useCallback(() => {
+      if (setupDone) askOnce();
+    }, [setupDone, askOnce]),
+  );
   const subtitles = [
     firstPet ? `${firstPet.name} is all set` : undefined,
     firstMedication ? `${firstMedication.name} added` : undefined,

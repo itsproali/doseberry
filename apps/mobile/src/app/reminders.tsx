@@ -12,7 +12,8 @@ import { useTheme } from '@/hooks/use-theme';
 
 export default function RemindersScreen() {
   const theme = useTheme();
-  const { permission, request, generic, setGeneric, scheduledCount, syncError } = useReminders();
+  const { permission, request, generic, setGeneric, scheduledCount, syncError, rebuild } =
+    useReminders();
   const on = permission?.state === 'granted';
   const blocked = permission?.state === 'denied';
 
@@ -28,7 +29,7 @@ export default function RemindersScreen() {
             {on ? (
               <ThemedText type="label" themeColor={syncError ? 'warning' : 'textSecondary'}>
                 {syncError
-                  ? 'Couldn’t update, retrying on next open'
+                  ? 'Some reminders didn’t get set on this phone'
                   : `${scheduledCount ?? 0} in the next ${HORIZON_DAYS} days`}
               </ThemedText>
             ) : null}
@@ -41,6 +42,16 @@ export default function RemindersScreen() {
             />
           )}
         </View>
+        {on && syncError ? (
+          <Button
+            variant="tonal"
+            size="sm"
+            icon="sync"
+            title="Rebuild reminders"
+            onPress={rebuild}
+            style={styles.fix}
+          />
+        ) : null}
       </Card>
 
       <Card>
@@ -68,4 +79,5 @@ export default function RemindersScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1, gap: Spacing.half },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three - 4 },
+  fix: { marginTop: Spacing.three - 4, alignSelf: 'flex-start' },
 });

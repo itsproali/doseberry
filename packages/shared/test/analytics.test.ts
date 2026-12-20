@@ -27,4 +27,20 @@ describe('analytics allowlist', () => {
     expect(allowedAnalyticsEvent('pet_created', { species: 'Biscuit' })).toBeNull();
     expect(allowedAnalyticsEvent('dose_event_sync_failed', { reason: 'a@b.c' })).toBeNull();
   });
+
+  it('passes the M19 and M21 events with coarse properties only', () => {
+    expect(
+      allowedAnalyticsEvent('dose_status_recorded', {
+        status: 'SKIPPED',
+        correction: false,
+        role: 'CAREGIVER',
+      }),
+    ).toEqual({ status: 'SKIPPED', correction: false, role: 'CAREGIVER' });
+    expect(allowedAnalyticsEvent('reminder_schedule_failed', { reason: 'mismatch' })).toEqual({
+      reason: 'mismatch',
+    });
+    expect(allowedAnalyticsEvent('reminder_schedule_failed', { reason: 'Apoquel' })).toBeNull();
+    expect(allowedAnalyticsEvent('notification_permission_lost', {})).toEqual({});
+    expect(allowedAnalyticsEvent('reminders_rebuilt', {})).toEqual({});
+  });
 });

@@ -20,6 +20,7 @@ import { analytics } from '@/lib/telemetry/analytics';
 
 import {
   clearAllReminders,
+  countScheduled,
   dismissLogged,
   getPermission,
   HORIZON_DAYS,
@@ -29,7 +30,7 @@ import {
 } from './notifications';
 
 const GENERIC_KEY = 'doseberry.reminders.genericText';
-/** Set once the app has shown the system prompt by itself, so it never nags at launch. */
+/** Set once the app has shown the system prompt by itself, so it never asks twice. */
 const AUTO_ASKED_KEY = 'doseberry.reminders.autoAsked';
 const HOUR_MS = 3_600_000;
 
@@ -40,10 +41,17 @@ type Reminders = {
   generic: boolean;
   setGeneric: (value: boolean) => void;
   request: () => Promise<Permission>;
+  /**
+   * Shows the system prompt once per install, at the end of first-run setup (M20): after the
+   * first schedule is saved, or when a caregiver first sees pets on Today. No-op afterwards.
+   */
+  askOnce: () => void;
   /** Reminders currently scheduled on this phone, once known. */
   scheduledCount: number | null;
   /** Set when scheduling failed; the in-app list still works. */
   syncError: boolean;
+  /** Fix-it path: refetch the doses and schedule everything again from scratch. */
+  rebuild: () => void;
 };
 
 const Context = createContext<Reminders | null>(null);
@@ -73,6 +81,8 @@ export function RemindersProvider({ children }: PropsWithChildren) {
   const [timeZone, setTimeZone] = useState(deviceTimeZone);
   const [scheduledCount, setScheduledCount] = useState<number | null>(null);
   const [syncError, setSyncError] = useState(false);
+  /** Bumped by rebuild() so the scheduling effect runs again even when nothing else changed. */
+  const [rebuilds, setRebuilds] = useState(0);
 
   const granted = enabled && permission?.state === 'granted';
   const window = useMemo(() => horizon(anchor), [anchor]);
@@ -107,10 +117,8 @@ export function RemindersProvider({ children }: PropsWithChildren) {
     return next;
   }, []);
 
-  // Ask once by ourselves on the first signed-in launch: few people find the switch in
-  // Settings. After that, the Today card and Reminders screen offer it again.
   const autoAsked = useRef(false);
-  useEffect(() => {
+  const askOnce = useCallback(() => {
     if (!enabled || permission?.state !== 'undetermined' || autoAsked.current) return;
     autoAsked.current = true;
     void (async () => {
@@ -120,6 +128,16 @@ export function RemindersProvider({ children }: PropsWithChildren) {
       await request().catch(() => {});
     })();
   }, [enabled, permission?.state, request]);
+
+  // Permission switched off in phone settings while reminders were on (M21).
+  const lastState = useRef<Permission['state'] | null>(null);
+  useEffect(() => {
+    const state = permission?.state ?? null;
+    if (lastState.current === 'granted' && state && state !== 'granted') {
+      analytics.track('notification_permission_lost');
+    }
+    lastState.current = state;
+  }, [permission?.state]);
 
   // Coming back to the app: permission, timezone or time may all have changed.
   useEffect(() => {
@@ -142,7 +160,10 @@ export function RemindersProvider({ children }: PropsWithChildren) {
   // One rebuild at a time, in order.
   const queue = useRef(Promise.resolve());
   const run = useCallback((job: () => Promise<void>) => {
-    queue.current = queue.current.then(job).catch(() => setSyncError(true));
+    queue.current = queue.current.then(job).catch(() => {
+      setSyncError(true);
+      analytics.track('reminder_schedule_failed', { reason: 'error' });
+    });
   }, []);
 
   useEffect(() => {
@@ -164,11 +185,27 @@ export function RemindersProvider({ children }: PropsWithChildren) {
     }
     if (!data) return;
     run(async () => {
-      setScheduledCount(await scheduleReminders(data, { generic }));
+      const expected = await scheduleReminders(data, { generic });
+      setScheduledCount(expected);
       await dismissLogged(logged);
-      setSyncError(false);
+      // Trust but verify: some phones drop alarms silently (M21).
+      const actual = await countScheduled();
+      const ok = actual >= expected;
+      if (!ok) analytics.track('reminder_schedule_failed', { reason: 'mismatch' });
+      setSyncError(!ok);
     });
-  }, [status, enabled, permission, data, logged, generic, timeZone, run]);
+  }, [status, enabled, permission, data, logged, generic, timeZone, rebuilds, run]);
+
+  const rebuild = useCallback(() => {
+    analytics.track('reminders_rebuilt');
+    setSyncError(false);
+    setAnchor(currentHour());
+    setRebuilds((n) => n + 1);
+    void getPermission()
+      .then(setPermission)
+      .catch(() => {});
+    if (granted) void refetch();
+  }, [granted, refetch]);
 
   const value = useMemo<Reminders>(
     () => ({
@@ -179,10 +216,12 @@ export function RemindersProvider({ children }: PropsWithChildren) {
         SecureStore.setItemAsync(GENERIC_KEY, String(v)).catch(() => {});
       },
       request,
+      askOnce,
       scheduledCount,
       syncError: syncError || !!doses.error,
+      rebuild,
     }),
-    [permission, generic, request, scheduledCount, syncError, doses.error],
+    [permission, generic, request, askOnce, scheduledCount, syncError, doses.error, rebuild],
   );
 
   return <Context value={value}>{children}</Context>;

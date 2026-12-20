@@ -51,6 +51,10 @@ export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFor
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
+  // New medications ask only what a first reminder needs; editing shows every field (M20).
+  const [moreOpen, setMoreOpen] = useState(!!initial);
+  // An error in a hidden field opens the section so it can be seen.
+  const showMore = moreOpen || !!(errors.strength || errors.form || errors.endDate || errors.notes);
 
   /** Wraps a setter so editing a field clears its error. */
   const edit =
@@ -125,39 +129,6 @@ export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFor
           maxLength={80}
         />
         <TextField
-          label="Strength (optional)"
-          icon="strength"
-          value={strength}
-          onChangeText={edit('strength', setStrength)}
-          error={errors.strength}
-          placeholder="e.g. 16 mg"
-          autoCapitalize="none"
-          maxLength={40}
-        />
-
-        <View style={styles.group}>
-          <ThemedText type="label" themeColor="textSecondary">
-            Form (optional)
-          </ThemedText>
-          <View style={styles.chips} accessibilityRole="radiogroup">
-            {MEDICATION_FORMS.map((kind) => (
-              <Chip
-                key={kind}
-                label={MEDICATION_FORM_LABELS[kind]}
-                selected={form === kind}
-                // Tapping the selected form again clears it, since it's optional.
-                onPress={() => edit('form', setForm)(form === kind ? null : kind)}
-              />
-            ))}
-          </View>
-          {errors.form ? (
-            <ThemedText type="caption" themeColor="danger">
-              {errors.form}
-            </ThemedText>
-          ) : null}
-        </View>
-
-        <TextField
           label="Vet’s instructions"
           icon="instructions"
           value={instructions}
@@ -180,7 +151,43 @@ export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFor
               error={errors.startDate}
             />
           </View>
-          <View>
+        </View>
+
+        {showMore ? (
+          <>
+            <TextField
+              label="Strength (optional)"
+              icon="strength"
+              value={strength}
+              onChangeText={edit('strength', setStrength)}
+              error={errors.strength}
+              placeholder="e.g. 16 mg"
+              autoCapitalize="none"
+              maxLength={40}
+            />
+
+            <View style={styles.group}>
+              <ThemedText type="label" themeColor="textSecondary">
+                Form (optional)
+              </ThemedText>
+              <View style={styles.chips} accessibilityRole="radiogroup">
+                {MEDICATION_FORMS.map((kind) => (
+                  <Chip
+                    key={kind}
+                    label={MEDICATION_FORM_LABELS[kind]}
+                    selected={form === kind}
+                    // Tapping the selected form again clears it, since it's optional.
+                    onPress={() => edit('form', setForm)(form === kind ? null : kind)}
+                  />
+                ))}
+              </View>
+              {errors.form ? (
+                <ThemedText type="caption" themeColor="danger">
+                  {errors.form}
+                </ThemedText>
+              ) : null}
+            </View>
+
             <DateField
               label="Ends (optional)"
               icon="eventEnd"
@@ -191,20 +198,28 @@ export function MedicationForm({ initial, submitLabel, onSubmit }: MedicationFor
               clearable
               min={startDate ?? undefined}
             />
-          </View>
-        </View>
-
-        <TextField
-          label="Notes (optional)"
-          icon="notes"
-          value={notes}
-          onChangeText={edit('notes', setNotes)}
-          error={errors.notes}
-          placeholder="Refill reminders, how to give it…"
-          multiline
-          maxLength={1000}
-          style={styles.multiline}
-        />
+            <TextField
+              label="Notes (optional)"
+              icon="notes"
+              value={notes}
+              onChangeText={edit('notes', setNotes)}
+              error={errors.notes}
+              placeholder="Refill reminders, how to give it…"
+              multiline
+              maxLength={1000}
+              style={styles.multiline}
+            />
+          </>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="add"
+            title="Add more details"
+            accessibilityHint="Strength, form, end date and notes"
+            onPress={() => setMoreOpen(true)}
+          />
+        )}
 
         {formError ? <FormError message={formError} /> : null}
 

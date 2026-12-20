@@ -10,11 +10,18 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { formatInstant } from '@/features/doses/format';
 import { dismissDose, retryDose, useDoseQueue } from '@/features/sync/dose-queue';
+import { describeLastSync, useLastSyncedAt } from '@/features/sync/sync-health';
+import { useNow } from '@/features/doses/format';
 
-/** Reports saved on this phone: waiting to send, or refused by the server. */
+/** Sync health (M22): when this phone last synced, and reports waiting or refused. */
 export default function SyncScreen() {
   const queue = useDoseQueue();
   const offline = useNetworkState().isConnected === false;
+  const lastSyncedAt = useLastSyncedAt();
+  const now = useNow();
+  const last = lastSyncedAt
+    ? `Last synced ${describeLastSync(lastSyncedAt, now.getTime())}`
+    : 'Not synced yet since opening the app';
 
   if (queue.length === 0) {
     return (
@@ -22,14 +29,19 @@ export default function SyncScreen() {
         <EmptyState
           art="doseLog"
           title="All synced"
-          body={offline ? 'You’re offline.' : 'Nothing waiting.'}
+          body={offline ? `You’re offline. ${last}.` : `Nothing waiting. ${last}.`}
         />
       </Screen>
     );
   }
 
+  const waiting = queue.filter((e) => e.state === 'pending').length;
   return (
     <Screen underHeader>
+      <ThemedText type="label" themeColor="textSecondary">
+        {last} · {waiting} waiting
+        {queue.length > waiting ? `, ${queue.length - waiting} not sent` : ''}
+      </ThemedText>
       {offline ? (
         <View style={styles.row}>
           <Icon name="cloudOff" size={18} color="textSecondary" />
