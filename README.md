@@ -1,6 +1,6 @@
 # Doseberry
 
-Pet medication reminders shared across a household. Product scope: [`pet-medication-reminder-mvp-prd.md`](pet-medication-reminder-mvp-prd.md).
+Pet medication reminders shared across a household. Product scope: [`docs/pet-medication-reminder-mvp-prd.md`](docs/pet-medication-reminder-mvp-prd.md).
 
 ```
 apps/

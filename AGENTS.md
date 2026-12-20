@@ -1,4 +1,4 @@
-Doseberry is a pet medication reminder (see `pet-medication-reminder-mvp-prd.md`). It is a pnpm-workspace monorepo:
+Doseberry is a pet medication reminder (see `docs/pet-medication-reminder-mvp-prd.md`; build order in `ROADMAP.md`). It is a pnpm-workspace monorepo:
 
 | Path              | What                                                                                                                              |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |

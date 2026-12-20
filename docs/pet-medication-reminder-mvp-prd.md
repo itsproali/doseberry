@@ -1,6 +1,6 @@
 # Pet Medication Reminder — MVP Product Requirements
 
-**Status:** Draft for validation  
+**Status:** Draft for validation. Updated 2026-12-20: Phase 1 (private alpha) is built. The plan now covers the full product, not only the MVP; build order is in `ROADMAP.md`. Sections 5–16 describe the MVP that was built; sections 4 and 17 describe what comes next.  
 **Audience:** Product, design, engineering, and early test users
 
 ## 1. Product summary and positioning
@@ -44,7 +44,9 @@ Possible experiment:
 - Plus: more pets, expanded history/export, and additional caregiver seats.
 - Test range: US$3.99–6.99 monthly or US$29.99–49.99 annually, localized by market.
 
-These limits and prices are research starting points. Do not add paywalls to the initial validation release. If subscriptions are later justified, RevenueCat is the proposed entitlement layer.
+These limits and prices are research starting points, tested before the paywall is built (ROADMAP M23).
+
+**Decision (2026-12-20):** Paid features will ship as an optional in-app subscription (Plus), with RevenueCat as the entitlement layer and the plan shared by the whole household (ROADMAP M24). The app stays free to download and never becomes an upfront paid app: Google Play does not allow a free app to become paid, and existing users would lose access. Features users have before Plus launches stay free for them. Free limits are enforced by the API, not only hidden in the app.
 
 ## 5. Goals, non-goals, and measures
 
@@ -56,6 +58,9 @@ These limits and prices are research starting points. Do not add paywalls to the
 - Review medication and dose history.
 
 ### Exclusions
+
+These bounded the MVP. For the full product, the clinical exclusions (diagnosis, treatment or dosing advice, dose calculations, interaction checking, drug databases, AI medical advice, telehealth, prescription verification, pharmacy ordering) stay permanent. The rest are now planned in `ROADMAP.md`: server push and escalation (M26), stock and refill tracking without ordering (M27), as-needed, tapering and user-entered variable doses (M28), billing via in-app subscription (M24), and a web client (M33).
+
 - Diagnosis, treatment recommendations, dosage calculations, or interaction checking.
 - Prescription verification, refill ordering, pharmacy integrations, or automated clinical advice.
 - SMS/email reminders, escalation chains, or server-generated push reminders.
@@ -251,9 +256,13 @@ Use pseudonymous IDs and no medical free text. Candidate events: account_created
 
 **Phase 1 — Private alpha:** Build account/household, pet, medication, schedule, local alerts, dose log, role authorization, idempotency, offline queue, telemetry, and basic export/deletion paths. Test across iOS/Android and timezones.
 
-**Phase 2 — MVP beta:** Improve onboarding and notification reliability; expand caregiver and sync reliability; measure activation, repeat logging, retention, and coordination feedback. Keep monetization off.
+**Phase 1 status:** Built (ROADMAP M0–M16); store release in progress (M17–M18).
 
-**Phase 3 — Public launch decision:** Proceed when internal reliability, user value, and privacy thresholds are met. Consider payment only after repeat-use and willingness-to-pay evidence. Evaluate server push, richer exports, refill tracking, or professional workflows separately.
+**Phase 2 — Public release and reliability:** Release on Play Store and App Store; improve onboarding and notification reliability; expand caregiver and sync reliability; measure activation, repeat logging, retention, and coordination feedback (ROADMAP A–B, M17–M22).
+
+**Phase 3 — Plus subscription:** Test plan limits and prices with active users, then ship the optional in-app subscription (ROADMAP C, M23–M24).
+
+**Phase 4 — Full product:** Pet photos, server push and caregiver escalation, refill and stock tracking, richer schedules, vet-visit reports, other recurring care, widgets and watch, localization, a web app, and sitter / vet sharing (ROADMAP D–E, M25–M34). Clinic or practice software stays a separate decision.
 
 ## 18. Risks and mitigations
 
