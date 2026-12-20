@@ -1,0 +1,41 @@
+Doseberry is a pet medication reminder and tracker for households that share the care. Everyone gets the reminder on their own phone, anyone can tap Given, and everyone sees it. No more wondering whether someone already gave the pill, or finding out that nobody did.
+
+PET MEDICATION REMINDERS THAT FIT REAL LIFE
+• Set a pet medicine schedule for every day, chosen weekdays, or every few days, up to 12 times a day.
+• Reminders keep to local time through daylight saving and work without a connection.
+• Tap Given or Skip on the reminder and the dose is recorded.
+• Hide pet and medication names on the lock screen if you prefer.
+
+A DOSE TRACKER FOR THE WHOLE FAMILY
+• Invite your partner, family, dog walker or pet sitter with a link. Up to five caregivers per household.
+• If two people log the same dose, only the first counts, and the other sees who gave it.
+• No signal? Log the dose anyway. It syncs when you are back online.
+• Remove a caregiver when the job is done.
+
+ONE PLACE FOR EVERY PET
+• Dogs, cats and other companions, each with their own medications and schedules.
+• Keep the strength, form and your vet’s instructions next to the reminder.
+• See today’s doses for all your pets at a glance: due, given, skipped or missed.
+
+A MEDICATION LOG YOU CAN TRUST
+• Every dose shows who logged it and when.
+• Missed doses are marked, and corrections are kept instead of overwritten.
+• Scroll back through the history when your vet asks how the treatment is going.
+
+PEOPLE USE DOSEBERRY FOR
+• Daily dog medication and cat medication, from thyroid tablets to allergy chews
+• Heartworm, flea and tick prevention
+• Insulin and other twice-a-day schedules for pets with diabetes
+• Antibiotics and short courses after a vet visit
+• Senior pets with several meds
+• Holidays, when a pet sitter takes over
+
+PRIVATE BY DESIGN
+• No ads, and we never sell your data.
+• Usage data is optional: switch it off in Settings.
+• Export your data or delete your account any time, right in the app.
+
+NOT VETERINARY ADVICE
+Doseberry never suggests or calculates doses. You copy the strength and instructions from your veterinarian’s label; Doseberry reminds you and keeps the log. Always follow your vet.
+
+Questions or ideas? Write to doseberry@mdali.dev. We read every email.

@@ -222,6 +222,14 @@ async function slide(platform, s) {
   const out = path.join(STORE, platform, `${s.name}.png`);
   const flat = await sharp(Buffer.from(bg)).composite(layers).png().toBuffer();
   await sharp(flat).flatten({ background: '#E02F6B' }).removeAlpha().png().toFile(out);
+  // App Store Connect requires the 6.3" size too; same shape, so a resize is enough.
+  if (platform === 'ios') {
+    const small = path.join(STORE, 'ios/6.3');
+    fs.mkdirSync(small, { recursive: true });
+    await sharp(out)
+      .resize(1206, 2622, { fit: 'fill' })
+      .toFile(path.join(small, `${s.name}.png`));
+  }
   return path.relative(ROOT, out);
 }
 

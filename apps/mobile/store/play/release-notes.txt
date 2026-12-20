@@ -1,0 +1,1 @@
+First release: pet medication reminders, shared logging for your household, and a history of every dose.

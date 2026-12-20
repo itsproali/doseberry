@@ -1,7 +1,18 @@
 # Store listings (M15: ASO)
 
-Copy to paste into App Store Connect and Google Play Console. Every field is within its limit.
-Keyword data from AppGazers, US stores, 19 Dec 2026 (popularity / difficulty, 0–100, higher
+The copy lives in files, so there is one place to edit it:
+
+| Store       | Source                                                                                          | How it gets there                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| App Store   | `apps/mobile/store.config.json`                                                                 | Saved as a draft for 1.0.0 on 20 Dec 2026. Later: `eas metadata:push` (below) |
+| Google Play | `apps/mobile/store/play/*.txt` (title, short description, full description, release notes)      | Paste into Play Console → Grow → Store presence → Main store listing          |
+| Graphics    | `brand/store/ios`, `brand/store/ios/6.3`, `brand/store/android` (made by `brand/scripts/*.mjs`) | Uploaded to App Store Connect; upload to Play Console by hand                 |
+
+`eas metadata:push` needs an App Store Connect API key with the **App Manager** role. The key used
+for builds has the Developer role and gets a 403, so either make a second key or paste by hand.
+It doesn't cover screenshots, App Privacy or the newer age-rating questions.
+
+Keyword data from AppGazers, US stores, 19–20 Dec 2026 (popularity / difficulty, 0–100, higher
 popularity and lower difficulty are better).
 
 ## Keyword research
@@ -17,6 +28,16 @@ popularity and lower difficulty are better).
 | pet care tracker        | 99 / 40              | 94 / 40                | Description                    |
 | dog care                | 90 / 41              | 100 / 38               | Description only (broad)       |
 | cat medication          | 34 / 41              | 38 / 33                | Low demand: description only   |
+| pet schedule            | 100 / 41             | 100 / 42               | iOS keyword, Play description  |
+| vet records             | 99 / 34              | —                      | iOS keyword                    |
+| puppy tracker           | 98 / 36              | —                      | iOS keyword                    |
+| pet meds                | 84 / 47              | 87 / 30                | Play title, iOS keyword        |
+| pet medicine            | 69 / 34              | 87 / 43 (reminder)     | iOS keyword, Play description  |
+| dog medicine            | 36 / 41              | 86 / 29                | Play description               |
+| flea reminder           | 37 / 16              | —                      | iOS keyword (easy, low demand) |
+| heartworm reminder      | 26 / 20              | —                      | Description only               |
+| pet vaccine tracker     | 71 / 30              | 100 / 39               | Not used: no vaccine feature   |
+| pet sitter              | 98 / 55              | —                      | iOS keyword (sitters log too)  |
 
 What the top results look like: small apps with a handful of ratings (median 2–33 ratings on
 iOS for the medication terms), several rated under 4★. A steady stream of honest 5★ reviews
@@ -28,19 +49,21 @@ give the pill?”). Put it in the first line of every description and in screens
 
 ## App Store (iOS)
 
-| Field                       | Text                                                                                                                                                     |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name (30)                   | `Doseberry: Pet Medication`                                                                                                                              |
-| Subtitle (30)               | `Dog & Cat Pill Reminder + Log`                                                                                                                          |
-| Keywords (100)              | `tracker,medicine,meds,dose,schedule,vet,puppy,kitten,insulin,heartworm,family,caregiver,alarm,share`                                                    |
-| Promotional text (170)      | `Never wonder “did someone give the pill?” again. Reminders for every pet, one-tap logging for the whole household, and a shared history you can trust.` |
-| Category                    | Primary: Lifestyle · Secondary: Medical                                                                                                                  |
-| Age rating                  | 4+                                                                                                                                                       |
-| Support URL / Marketing URL | `https://doseberry.mdali.dev/support` / `https://doseberry.mdali.dev`                                                                                    |
-| Privacy policy URL          | `https://doseberry.mdali.dev/privacy`                                                                                                                    |
+| Field                       | Text                                                                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Name (30)                   | `Doseberry: Pet Medication`                                                                           |
+| Subtitle (30)               | `Dog & Cat Pill Reminder + Log`                                                                       |
+| Keywords (100)              | `tracker,medicine,meds,health,care,schedule,vet,records,puppy,kitten,insulin,flea,sitter,family,dose` |
+| Category                    | Primary: Lifestyle · Secondary: Productivity                                                          |
+| Age rating                  | 4+                                                                                                    |
+| Support URL / Marketing URL | `https://doseberry.mdali.dev/support` / `https://doseberry.mdali.dev`                                 |
+| Privacy policy URL          | `https://doseberry.mdali.dev/privacy`                                                                 |
+
+Why not Medical as the second category: Doseberry gives no medical advice, and the category
+invites medical-app review questions. It doesn't affect search, only browsing.
 
 Keywords rules: no spaces after commas, no words already in the name or subtitle (Apple
-combines them), no competitor or brand names.
+combines them), no competitor or brand names, no feature we don't have.
 
 ## Google Play
 
@@ -49,59 +72,28 @@ combines them), no competitor or brand names.
 | App name (30)           | `Doseberry: Pet Meds Reminder`                                                  |
 | Short description (80)  | `Pet medication reminder & tracker for dogs and cats. Share doses with family.` |
 | Category                | Lifestyle                                                                       |
-| Tags                    | Pets, Reminders, Family                                                         |
+| Tags                    | Choose up to 5 from Google's list: the closest to pets, reminders and family    |
 | Contact email / website | `doseberry@mdali.dev` / `https://doseberry.mdali.dev`                           |
 
-## Full description (both stores, 4000 max; ~1,700 used)
+Google indexes the full description, so Play has its own longer text. Apple doesn't, so the App
+Store text is shorter and written to convince.
 
-```text
-Doseberry is the pet medication reminder for households that share the care. Everyone gets the reminder, anyone can tap Given, and everyone sees it — so your dog or cat never gets a dose twice, or not at all.
-
-WHY DOSEBERRY
-• Reminders that just work: daily, on chosen weekdays, or every few days, several times a day. They follow your timezone and daylight saving and fire even when you’re offline.
-• One tap from the notification: mark a dose Given or Skipped without opening the app.
-• Shared with your household: invite your partner, kids, family or pet sitter with a link. Up to five caregivers per household, each on their own phone.
-• No double doses: if two people log the same dose, only the first counts and the other sees who gave it.
-• A history you can trust: every dose shows who logged it and when. Missed doses are marked, corrections are kept, and you can export it before a vet visit.
-• Every pet in one place: dogs, cats and any other companion, each with their own medications and schedules.
-
-PERFECT FOR
-• Daily pills, heartworm and flea & tick prevention
-• Insulin and other twice-a-day schedules
-• Antibiotics and short courses after a vet visit
-• Senior pets with several medications
-• Pet sitters and dog walkers who help out
-
-PRIVATE BY DESIGN
-• No ads. No selling your data.
-• Hide pet and medication names on the lock screen.
-• Export or delete your account any time, right in the app.
-• Sign in with Apple, Google or email.
-
-NOT VETERINARY ADVICE
-Doseberry never suggests doses. You copy the strength and instructions from your veterinarian’s label; Doseberry reminds you and keeps the log. Always follow your vet.
-
-Questions or ideas? doseberry@mdali.dev — we read every email.
-```
+Check every claim against the app before changing either text. Two were wrong in the first draft:
+Given and Skip on a notification open the app, and the export is a data file, not a vet report.
 
 ## Screenshots
 
-Sizes: iPhone 6.9" (1320 × 2868) is the only one App Store Connect requires; Play phone
-1080 × 1920 or larger (we can upload the same set). No tablet sets: `supportsTablet` is off on
-iOS, and Play only needs tablet shots to feature the app on tablets.
+Six per store, in this order: Never miss a dose (Today) · Share the care (Household) · Know who
+gave it (History) · Every pet, every med (pet page) · Any schedule (reminder times) · Follow your
+vet’s plan (medication).
 
-Caption (top of the frame, 2–4 words, big) → screen:
+- App Store Connect: the 6.3" set (1206 × 2622) is required, the 6.9" set (1320 × 2868) is optional.
+  Both are uploaded. No iPad set: `supportsTablet` is off.
+- Play: phone set 1080 × 1920, feature graphic 1024 × 500 (`brand/store/android/feature-graphic.png`),
+  icon 512 × 512 (`brand/store/android/icon-512.png`). Tablet shots are only needed to be featured on tablets.
 
-1. **Never miss a dose** → Today with three doses (one given, two due), the progress ring.
-2. **Share with your household** → Household tab with two caregivers.
-3. **One tap from the notification** → Lock screen notification with Given / Skip.
-4. **Know who gave it** → History with “Given by Sam · 8:02”.
-5. **Every pet, every med** → Pet page with two medications.
-6. **Any schedule** → Schedule form: every 12 hours / weekdays.
-
-Use demo pets (“Biscuit” the dog, “Miso” the cat), never real user data. Play feature graphic:
-1024 × 500, the hero gradient with the logo and “Pet medication reminders for the whole
-household”.
+Use demo pets (“Biscuit” the dog, “Miso” the cat), never real user data. To redo them, replace the
+captures in `raw/` and run the scripts in `brand/scripts`.
 
 ## After launch
 

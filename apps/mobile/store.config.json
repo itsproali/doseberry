@@ -1,0 +1,40 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "version": "1.0.0",
+    "copyright": "2026 Doseberry",
+    "categories": ["LIFESTYLE", "PRODUCTIVITY"],
+    "info": {
+      "en-US": {
+        "title": "Doseberry: Pet Medication",
+        "subtitle": "Dog & Cat Pill Reminder + Log",
+        "description": "Doseberry is the pet medication reminder for households that share the care. Everyone gets the reminder, anyone can tap Given, and everyone sees it. No more wondering whether your dog or cat already had the pill.\n\nWHY DOSEBERRY\n• Reminders that follow your day: daily, on chosen weekdays, or every few days, several times a day. They keep to local time through daylight saving and work offline.\n• Log from the notification: tap Given or Skip on the reminder and the dose is recorded.\n• Shared with your household: invite your partner, family or pet sitter with a link. Up to five caregivers, each on their own phone.\n• No double doses: if two people log the same dose, only the first counts, and the other sees who gave it.\n• A history you can trust: every dose shows who logged it and when. Missed doses are marked and corrections are kept.\n• Every pet in one place: dogs, cats and other companions, each with their own medications and schedules.\n\nGOOD FOR\n• Daily pills, heartworm and flea & tick prevention\n• Insulin and other twice-a-day schedules\n• Antibiotics and short courses after a vet visit\n• Senior pets with several medications\n• Pet sitters and dog walkers who help out\n\nPRIVATE BY DESIGN\n• No ads, and we never sell your data.\n• Hide pet and medication names on the lock screen.\n• Export your data or delete your account any time, right in the app.\n• Sign in with Apple, Google or email.\n\nNOT VETERINARY ADVICE\nDoseberry never suggests doses. You copy the strength and instructions from your veterinarian’s label; Doseberry reminds you and keeps the log. Always follow your vet.\n\nQuestions or ideas? Write to doseberry@mdali.dev. We read every email.",
+        "keywords": [
+          "tracker",
+          "medicine",
+          "meds",
+          "health",
+          "care",
+          "schedule",
+          "vet",
+          "records",
+          "puppy",
+          "kitten",
+          "insulin",
+          "flea",
+          "sitter",
+          "family",
+          "dose"
+        ],
+        "promoText": "Never wonder “did someone give the pill?” again. Reminders for every pet, one-tap logging for the whole household, and a shared history you can trust.",
+        "marketingUrl": "https://doseberry.mdali.dev",
+        "supportUrl": "https://doseberry.mdali.dev/support",
+        "privacyPolicyUrl": "https://doseberry.mdali.dev/privacy"
+      }
+    },
+    "release": {
+      "automaticRelease": false,
+      "phasedRelease": false
+    }
+  }
+}
