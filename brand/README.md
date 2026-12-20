@@ -23,7 +23,7 @@ The script writes `brand/svg`, `brand/png`, and the app assets in `apps/mobile/a
 frameless tilted card, its key part lifted out larger, and a pet illustration. Captions and the
 lifted part of each screen live in the script. Both stores reject PNGs with an alpha channel; the
 scripts flatten their output. `node feature-graphic.mjs ../..` writes the Play feature graphic
-(1024 × 500).
+(1024 × 500) and `node app-store-header.mjs ../..` the App Store header (3840 × 1646).
 
 ## Files
 

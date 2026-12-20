@@ -54,7 +54,8 @@ Notifications capabilities from `app.json`. The build lands in TestFlight after 
   (`apps/web/src/site.ts`) so the website shows an iPhone button.
 
 Beta App Review needs: a test account (email + password, with a pet and a medication set up), the
-contact email `doseberry@mdali.dev`, and "What to test".
+review contact (name, email and phone), and "What to test". App Store Connect saves none of the
+review details, on this page or on the version page, until the phone number is filled in.
 
 ## 5. App Store Connect answers
 

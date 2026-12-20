@@ -49,18 +49,29 @@ give the pill?”). Put it in the first line of every description and in screens
 
 ## App Store (iOS)
 
-| Field                       | Text                                                                                                  |
-| --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Name (30)                   | `Doseberry: Pet Medication`                                                                           |
-| Subtitle (30)               | `Dog & Cat Pill Reminder + Log`                                                                       |
-| Keywords (100)              | `tracker,medicine,meds,health,care,schedule,vet,records,puppy,kitten,insulin,flea,sitter,family,dose` |
-| Category                    | Primary: Lifestyle · Secondary: Productivity                                                          |
-| Age rating                  | 4+                                                                                                    |
-| Support URL / Marketing URL | `https://doseberry.mdali.dev/support` / `https://doseberry.mdali.dev`                                 |
-| Privacy policy URL          | `https://doseberry.mdali.dev/privacy`                                                                 |
+| Field                       | Text                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Name (30)                   | `Doseberry: Pet Medication`                                                                            |
+| Subtitle (30)               | `Dog & Cat Reminder + Tracker`                                                                         |
+| Keywords (100), US          | `pill,log,diary,health,care,schedule,vet,records,medicine,meds,puppy,planner,insulin,flea,sitter,dose` |
+| Keywords (100), UK          | `tablet,worming,flea,treatment,log,diary,health,care,records,schedule,vet,medicine,meds,puppy,insulin` |
+| Keywords (100), Australia   | `pill,tick,worm,log,diary,health,care,planner,journal,history,medicine,meds,puppy,kitten,family,dose`  |
+| Countries                   | 174: everywhere except China mainland (needs a security assessment and an AI-content filing)           |
+| Accessibility label         | Dark Interface only. Add VoiceOver and Larger Text after testing them on a device                      |
+| Category                    | Primary: Lifestyle · Secondary: Productivity                                                           |
+| Age rating                  | 4+                                                                                                     |
+| Support URL / Marketing URL | `https://doseberry.mdali.dev/support` / `https://doseberry.mdali.dev`                                  |
+| Privacy policy URL          | `https://doseberry.mdali.dev/privacy`                                                                  |
 
 Why not Medical as the second category: Doseberry gives no medical advice, and the category
 invites medical-app review questions. It doesn't affect search, only browsing.
+
+Why this subtitle: with the name it spells “pet medication tracker” (98 / 22) and “pet reminder”
+(93 / 32), the two easiest terms with real demand. The freed keyword space went to `log` (“pet
+log”, 100 / 25), `diary` (“pet diary”, 97 / 26) and `planner` (“pet planner”, 91 / 32). “Pet
+feeding tracker” scores well too, but we have no feeding feature. The UK and Australian listings
+are in English like the app, use local words (tablet, worming) and have their own keywords. Scores
+are AppGazers popularity / difficulty, iOS US, December 2026.
 
 Keywords rules: no spaces after commas, no words already in the name or subtitle (Apple
 combines them), no competitor or brand names, no feature we don't have.
@@ -89,6 +100,8 @@ vet’s plan (medication).
 
 - App Store Connect: the 6.3" set (1206 × 2622) is required, the 6.9" set (1320 × 2868) is optional.
   Both are uploaded. No iPad set: `supportsTablet` is off.
+- App Store header (top of the product page, iOS 27 and later): `brand/store/ios/header.png`, 3840 × 1646.
+  No search-results image on purpose: it would replace the screenshots in search.
 - Play: phone set 1080 × 1920, feature graphic 1024 × 500 (`brand/store/android/feature-graphic.png`),
   icon 512 × 512 (`brand/store/android/icon-512.png`). Tablet shots are only needed to be featured on tablets.
 
