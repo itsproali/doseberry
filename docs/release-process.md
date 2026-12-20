@@ -1,0 +1,53 @@
+# Release process (M18)
+
+Runs from `apps/mobile`. EAS CLI: `pnpm dlx eas-cli@latest <command>` (written `eas` below).
+
+## Versions
+
+| Number                                       | Where                                    | Who changes it                                 |
+| -------------------------------------------- | ---------------------------------------- | ---------------------------------------------- |
+| App version (`1.0.0`, shown in the store)    | `version` in `app.json`                  | You, by hand, for each store release (semver)  |
+| Build number (`versionCode` / `buildNumber`) | EAS servers (`appVersionSource: remote`) | EAS, `autoIncrement` on every production build |
+| Runtime version                              | `runtimeVersion.policy: appVersion`      | Follows the app version                        |
+
+Bump `version` when a release adds native code (a new library, an `app.json` change, an Expo SDK
+upgrade) or when you want a new store version. Patch (`1.0.1`) for fixes, minor (`1.1.0`) for
+features. Because the runtime version follows it, an OTA update only reaches builds with the same
+app version, so a JS bundle never lands on a binary it wasn't built for.
+
+## Channels
+
+Each build profile has its own EAS Update channel (`eas.json`): `development`, `preview`,
+`production`. A build only receives updates published to its channel.
+
+One-time setup, after `eas init`:
+
+```bash
+eas update:configure   # adds updates.url (u.expo.dev/<projectId>) to app.json: commit it
+```
+
+## Shipping a store release
+
+1. Bump `version` in `app.json` if needed; add a "What's new" entry in
+   `apps/web/src/data/changelog.ts` with `version` set.
+2. `pnpm format && pnpm lint && pnpm typecheck && pnpm test`, then commit and tag: `git tag v1.1.0`.
+3. Build and submit:
+   ```bash
+   eas build --profile production --platform all --auto-submit
+   ```
+   Android goes to the internal track (`submit.production.android.track`); promote it in Play
+   Console. iOS goes to TestFlight; submit it for review in App Store Connect.
+4. Push `main` so the website's changelog goes live.
+
+## Shipping a JS-only fix (OTA)
+
+Only for changes to JS/TS and assets, with no native change:
+
+```bash
+eas update --channel preview --message "Fix: …"      # try it on preview builds first
+eas update --channel production --message "Fix: …"
+```
+
+Roll back with `eas update:republish` (pick the previous update) or `eas update:roll-back-to-embedded`.
+Store rules: OTA is for bug fixes and small changes, never to change what the app does in a way
+that would need review.

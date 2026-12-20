@@ -10,7 +10,7 @@ iOS later, Apple's $99/year).
 | ----------------------------- | ---------------------------------------------- |
 | API                           | Render web service (platform server)           |
 | PostgreSQL                    | Neon                                           |
-| Website + web analytics       | Cloudflare Pages + Cloudflare Web Analytics    |
+| Website + web analytics       | Vercel + Cloudflare Web Analytics (beacon)     |
 | Support inbox                 | Cloudflare Email Routing → your own inbox      |
 | App analytics + crash reports | PostHog (EU cloud)                             |
 | Email (M12)                   | Resend                                         |
@@ -52,15 +52,14 @@ in 1–3 s); always-on paid hosting starts at about $5–7/month.
 pnpm --filter @doseberry/web build      # → apps/web/dist
 ```
 
-Cloudflare → Workers & Pages → Create → Pages → connect the GitHub repo:
+The site is deployed on Vercel from this repo (custom domain `doseberry.mdali.dev`, output
+`apps/web/dist`). Every push to `main` redeploys.
 
-- Root directory: _(empty, repo root, so pnpm sees the workspace lockfile)_
-- Build command: `pnpm --filter @doseberry/web build`
-- Output directory: `apps/web/dist`
-- Environment variable: `NODE_VERSION=24`
-
-Then add the custom domain `doseberry.mdali.dev` and turn on **Web Analytics** for the project
-(cookieless, already described in the privacy policy).
+**Web Analytics (Cloudflare, cookieless, works on any host).** Cloudflare dashboard → Analytics &
+Logs → Web Analytics → Add a site → hostname `doseberry.mdali.dev` → choose the **JS snippet**
+option (not automatic setup) and copy the `token` from the snippet. Vercel → project → Settings →
+Environment Variables → `PUBLIC_CF_ANALYTICS_TOKEN=<token>` (Production) → redeploy. The site adds
+the beacon only when the token is set.
 
 **API domain for the website's forms and `/admin`.** The site calls
 `https://api.mdali.dev/v1/doseberry`. One domain serves every app on the platform server
@@ -68,7 +67,7 @@ Then add the custom domain `doseberry.mdali.dev` and turn on **Web Analytics** f
 service → Settings → Custom Domains → add `api.mdali.dev` (free plan included). In Cloudflare DNS
 add the `CNAME api → <service>.onrender.com` it shows, **DNS only** (grey cloud) so Render can
 issue the certificate. Until then, set `PUBLIC_API_URL=https://<service>.onrender.com/v1/doseberry`
-in the Pages project's environment variables and redeploy. Point the app at the same URL
+in the Vercel project's environment variables and redeploy. Point the app at the same URL
 (`EXPO_PUBLIC_API_URL=https://api.mdali.dev/v1/doseberry`). API docs: `https://api.mdali.dev/docs/doseberry`.
 
 **Admin.** Doseberry's admins are the platform server's admins. Put your address in `ADMIN_EMAILS`
@@ -176,7 +175,7 @@ Data is not sold and not used for advertising.
 | Crash logs, Diagnostics (App info and performance)                | Yes       | No      | Optional (same switch)     | App functionality / analytics         |
 | User IDs (pseudonymous account id)                                | Yes       | No      | Required                   | Account management, analytics         |
 
-¹ Processors acting on our behalf (Render, Neon, Resend, PostHog, Cloudflare) don't count as "sharing" under Play's definition.
+¹ Processors acting on our behalf (Render, Neon, Resend, PostHog, Vercel, Cloudflare) don't count as "sharing" under Play's definition.
 
 Not collected: name, phone, location, contacts, photos, files, payment info, device IDs.
 

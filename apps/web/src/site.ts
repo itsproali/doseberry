@@ -28,8 +28,13 @@ export const SITE = {
    */
   apiUrl:
     (import.meta.env.PUBLIC_API_URL as string | undefined) ?? 'https://api.mdali.dev/v1/doseberry',
+  /**
+   * Cloudflare Web Analytics site token (public; cookieless page views). Set PUBLIC_CF_ANALYTICS_TOKEN
+   * at build time. Unset = no beacon.
+   */
+  cfAnalyticsToken: (import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined) || null,
   /** Date shown on the privacy policy and terms. Bump it when either changes. */
-  legalUpdated: '18 December 2026',
+  legalUpdated: '20 December 2026',
 } as const;
 
 export const ALPHA_MAILTO = `mailto:${SITE.supportEmail}?subject=${encodeURIComponent('Doseberry alpha')}&body=${encodeURIComponent('Hi! I’d like to test Doseberry. My phone (Android or iPhone): \nThe Google account (Android) or Apple ID email (iPhone) I’d test with: ')}`;

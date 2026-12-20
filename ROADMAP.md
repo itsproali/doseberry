@@ -22,7 +22,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## Status today
 
-- Landing page live at `doseberry.mdali.dev` (Vercel)
+- Landing page live at `doseberry.mdali.dev` (Vercel; page views via Cloudflare Web Analytics once its token is set)
 - Platform server live at `https://api.mdali.dev/v1/doseberry` (Render + Neon), email via Resend
 - Android and iOS builds configured, not yet in any store
 
@@ -30,14 +30,14 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## A. Release
 
-### M17 — Carried over from Phase 1 `[ ]`
+### M17 — Carried over from Phase 1 `[~]`
 
 Mostly accounts and consoles, not code.
 
 #### Website (was M12.5, M16)
 
 - [ ] Fill the two SHA-256 fingerprints in `apps/web/public/.well-known/assetlinks.json` (EAS upload key, Play app signing key)
-- [ ] Web Analytics on the website; set `DOSEBERRY_WEB_URL` on the platform server
+- [~] Web Analytics on the website (beacon wired, needs `PUBLIC_CF_ANALYTICS_TOKEN` on Vercel); set `DOSEBERRY_WEB_URL` on the platform server
 - [ ] Search Console + Bing verification, Core Web Vitals check: steps in `docs/android-release.md` §1
 
 #### Android (was M13)
@@ -60,12 +60,12 @@ Mostly accounts and consoles, not code.
 - [ ] Screenshots (phone) with captions, feature graphic: shot list and captions in `docs/store-listing.md`; capture from a build with demo data
 - [ ] Track installs, conversion and ratings, and A/B test listings (needs the live listings)
 
-### M18 — Public release `[ ]`
+### M18 — Public release `[~]`
 
 - [ ] Play Store: internal → closed → open testing → production
 - [ ] App Store: TestFlight → App Review → release
 - [ ] Store links on the website (`SITE.playStoreUrl`, `SITE.appStoreUrl`) replace "Join the alpha"
-- [ ] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes
+- [~] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes (`docs/release-process.md`; `expo-updates` + channels in, `eas update:configure` after `eas init`)
 
 ---
 
