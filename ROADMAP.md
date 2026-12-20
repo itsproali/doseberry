@@ -24,7 +24,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 - Landing page live at `doseberry.mdali.dev` (Vercel; Google Analytics 4 with a consent banner once `PUBLIC_GA_MEASUREMENT_ID` is set)
 - Platform server live at `https://api.mdali.dev/v1/doseberry` (Render + Neon), email via Resend
-- Android and iOS builds configured, not yet in any store
+- iOS: build 13 (1.0.0) is in TestFlight for internal testers; the App Store listing is filled in as a draft
+- Android: signing key and release builds on EAS, store listing and graphics ready; waiting for a Play Console account
 
 ---
 
@@ -37,28 +38,32 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 #### Website (was M12.5, M16)
 
-- [ ] Fill the two SHA-256 fingerprints in `apps/web/public/.well-known/assetlinks.json` (EAS upload key, Play app signing key)
+- [~] SHA-256 fingerprints in `apps/web/public/.well-known/assetlinks.json`: EAS upload key in; add the Play app signing key once the Play app exists
 - [x] Web Analytics on the website (Google Analytics 4 after cookie consent); `DOSEBERRY_WEB_URL` on the platform server
-- [x] Search Console + Bing verification, Core Web Vitals check: steps in `docs/android-release.md` §1
+- [x] Search Console verified, sitemap submitted
+- [ ] Bing Webmaster Tools (import from Search Console) and a Core Web Vitals check after ~28 days of traffic: `docs/android-release.md` §1
 
 #### Android (was M13)
 
-- [ ] `eas init`, first production build (EAS-managed keystore), Play Console app + internal testing track, first manual AAB upload
+- [x] `eas init`, EAS-managed keystore, first production build (AAB) and preview build (APK)
+- [ ] Play Console account and app, internal testing track, first manual AAB upload
 - [ ] Test on real devices across Android versions and timezones (`docs/alpha-test-plan.md`)
 
 #### iOS (was M14)
 
 - [x] App Store Connect app; `ascAppId` in `eas.json`
-- [ ] TestFlight build (`eas build -p ios --profile production --auto-submit`), external group + public link → `SITE.appStoreUrl`
+- [x] TestFlight build (1.0.0, build 13), internal group, external group “Public Beta” with its test information
+- [ ] Test account for Apple, Beta App Review, public link → `SITE.appStoreUrl`
+- [ ] App Store Connect: publish the App Privacy answers, choose countries (China mainland needs extra filings), review contact and test account
 
 #### Sign in with Apple and Google (was M14.5)
 
-- [~] Google Cloud: consent screen + web and iOS OAuth clients, ids in EAS env and Render; Android clients wait for the Play signing key
-- [x] Apple: Sign in with Apple key on Render (revoke), relay-email sender registered
+- [~] Google Cloud: consent screen + web and iOS OAuth clients, ids in EAS env and Render; Android client for the Play signing key waits for the Play app
+- [~] Apple: relay-email sender registered, key created; confirm `DOSEBERRY_APPLE_KEY_ID` and `DOSEBERRY_APPLE_PRIVATE_KEY` are set on Render (revoke on account deletion)
 
 #### Store listings (was M15)
 
-- [ ] Screenshots (phone) with captions, feature graphic: shot list and captions in `docs/store-listing.md`; capture from a build with demo data
+- [x] Listing text (`apps/mobile/store.config.json`, `apps/mobile/store/play/`), keywords, screenshots and feature graphic (`brand/store/`); reasoning in `docs/store-listing.md`
 - [ ] Track installs, conversion and ratings, and A/B test listings (needs the live listings)
 
 ### M18 — Public release `[~]`
@@ -66,7 +71,7 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 - [ ] Play Store: internal → closed → open testing → production
 - [ ] App Store: TestFlight → App Review → release
 - [ ] Store links on the website (`SITE.playStoreUrl`, `SITE.appStoreUrl`) replace "Join the alpha"
-- [~] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes (`docs/release-process.md`; `expo-updates` + channels in, `eas update:configure` after `eas init`)
+- [~] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes (`docs/release-process.md`; channels and update URL configured; publish a first update to `preview` to prove it works)
 
 ---
 
@@ -87,7 +92,8 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 ### M21 — Notification reliability `[~]`
 
-- [ ] Device matrix for missed alarms: OEM battery savers (Samsung, Xiaomi, OnePlus), Doze, exact-alarm permission on Android 14+ (needs phones; Android 14+ falls back to inexact alarms today, decide on exact-alarm permission with the Play release)
+- [ ] Device matrix for missed alarms: OEM battery savers (Samsung, Xiaomi, OnePlus), Doze, exact-alarm permission on Android 14+ (needs phones)
+- [x] Exact alarms on Android: alarm-clock delivery with `SCHEDULE_EXACT_ALARM`, and a fix-it card on Reminders when the phone doesn't allow it (checked on an Android 16 emulator, screen off: on the minute)
 - [x] In-app check that reminders are actually scheduled, with a fix-it path when they are not ("Rebuild reminders")
 - [x] Scheduling failures and permission loss reported to analytics (coarse reason only)
 - [ ] Reinstall and restore-from-backup: reminders rebuilt, permission state correct (rebuilt at every launch; verify on devices)
