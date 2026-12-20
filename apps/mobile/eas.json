@@ -52,6 +52,7 @@
         "releaseStatus": "completed"
       },
       "ios": {
+        "ascAppId": "6849749943",
         "appleTeamId": "P2BKBU3P5R",
         "bundleIdentifier": "com.doseberry.app",
         "sku": "doseberry",

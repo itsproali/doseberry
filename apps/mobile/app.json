@@ -142,6 +142,15 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/b8a38f36-bd5d-4d36-9d6c-61ba936a3d4a"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b8a38f36-bd5d-4d36-9d6c-61ba936a3d4a"
+      }
+    },
+    "owner": "itsproali"
   }
 }
