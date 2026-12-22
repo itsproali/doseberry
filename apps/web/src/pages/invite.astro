@@ -32,6 +32,14 @@ import { ALPHA_MAILTO, SITE } from '../site';
             {SITE.playStoreUrl && SITE.appStoreUrl && ' · '}
             {SITE.appStoreUrl && <a href={SITE.appStoreUrl}>iPhone (TestFlight)</a>}
             {
+              SITE.appStoreUrl && !SITE.playStoreUrl && (
+                <>
+                  {' · '}
+                  <a href={ALPHA_MAILTO}>Android (email us to join)</a>
+                </>
+              )
+            }
+            {
               !SITE.playStoreUrl && !SITE.appStoreUrl && (
                 <>
                   ask the person who invited you to add you as a tester, or{' '}

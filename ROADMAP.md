@@ -53,7 +53,7 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 - [x] App Store Connect app; `ascAppId` in `eas.json`
 - [x] TestFlight build (1.0.0, build 13), internal group, external group “Public Beta” with its test information
-- [~] Test account for Apple with demo data (done), Beta App Review (build 13 submitted 2026-12-20), then public link → `SITE.appStoreUrl`
+- [x] Test account for Apple with demo data, Beta App Review (build 13 approved), public link → `SITE.appStoreUrl`
 - [x] App Store Connect: App Privacy answers published (update them if the app starts collecting anything new)
 - [x] App Store Connect: 174 countries (not China mainland), header image, US/UK/Australian listings and keywords (`docs/store-listing.md`)
 - [x] App Store Connect: review contact, notes and test account
@@ -73,7 +73,7 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 - [ ] Play Store: internal → closed → open testing → production
 - [ ] App Store: TestFlight → App Review → release
-- [ ] Store links on the website (`SITE.playStoreUrl`, `SITE.appStoreUrl`) replace "Join the alpha"
+- [~] Store links on the website: iPhone (TestFlight public link) done; `SITE.playStoreUrl` waits for Google Play, then swap in the App Store link at release
 - [~] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes (`docs/release-process.md`; channels and update URL configured; publish a first update to `preview` to prove it works)
 
 ---

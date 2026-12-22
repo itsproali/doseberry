@@ -20,7 +20,7 @@ export const SITE = {
    */
   playStoreUrl: null as string | null,
   /** App Store listing or TestFlight public link (https://testflight.apple.com/join/…). */
-  appStoreUrl: null as string | null,
+  appStoreUrl: 'https://testflight.apple.com/join/WHaZJkgF' as string | null,
   /**
    * The API the website's forms and /admin call: the doseberry app on the platform server
    * (../platform-server), which serves every app from api.mdali.dev/v1/<app>. Override at build time with PUBLIC_API_URL,

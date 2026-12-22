@@ -1,10 +1,11 @@
 ---
 import { ALPHA_MAILTO, SITE } from '../site';
 
-/* Store buttons once the links exist; until then one "Join the alpha" email button. */
+/* A button per store link. While Google Play has none, Android users join by email. */
 const stores = [
   SITE.playStoreUrl && { href: SITE.playStoreUrl, label: 'Get it on Google Play' },
   SITE.appStoreUrl && { href: SITE.appStoreUrl, label: 'Get it for iPhone' },
+  SITE.appStoreUrl && !SITE.playStoreUrl && { href: ALPHA_MAILTO, label: 'Join on Android' },
 ].filter((s): s is { href: string; label: string } => !!s);
 ---
 

@@ -152,7 +152,7 @@ can be added to it later. Deploy steps: `docs/android-release.md`.
 - [x] Checked on the iOS Simulator
 - [x] Apple Developer account; Team ID `P2BKBU3P5R` in `apple-app-site-association` and `eas.json`
 - [ ] App Store Connect app (EAS Submit creates it on the first submit); `ascAppId` in `eas.json`
-- [ ] TestFlight build (`eas build -p ios --profile production --auto-submit`), external group + public link → `SITE.appStoreUrl`
+- [x] TestFlight build (`eas build -p ios --profile production --auto-submit`), external group + public link → `SITE.appStoreUrl`
 
 ## M14.5 — Sign in with Apple and Google `[~]` ← code done, waiting on Google Cloud client ids
 
