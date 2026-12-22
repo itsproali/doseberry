@@ -49,19 +49,19 @@ give the pill?”). Put it in the first line of every description and in screens
 
 ## App Store (iOS)
 
-| Field                       | Text                                                                                                   |
-| --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Name (30)                   | `Doseberry: Pet Medication`                                                                            |
-| Subtitle (30)               | `Dog & Cat Reminder + Tracker`                                                                         |
-| Keywords (100), US          | `pill,log,diary,health,care,schedule,vet,records,medicine,meds,puppy,planner,insulin,flea,sitter,dose` |
-| Keywords (100), UK          | `tablet,worming,flea,treatment,log,diary,health,care,records,schedule,vet,medicine,meds,puppy,insulin` |
-| Keywords (100), Australia   | `pill,tick,worm,log,diary,health,care,planner,journal,history,medicine,meds,puppy,kitten,family,dose`  |
-| Countries                   | 174: everywhere except China mainland (needs a security assessment and an AI-content filing)           |
-| Accessibility label         | Dark Interface only. Add VoiceOver and Larger Text after testing them on a device                      |
-| Category                    | Primary: Lifestyle · Secondary: Productivity                                                           |
-| Age rating                  | 4+                                                                                                     |
-| Support URL / Marketing URL | `https://doseberry.mdali.dev/support` / `https://doseberry.mdali.dev`                                  |
-| Privacy policy URL          | `https://doseberry.mdali.dev/privacy`                                                                  |
+| Field                       | Text                                                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Name (30)                   | `Doseberry: Pet Medication`                                                                                                                                  |
+| Subtitle (30)               | `Dog & Cat Reminder + Tracker`                                                                                                                               |
+| Keywords (100), US          | `pill,log,diary,health,care,schedule,vet,records,medicine,meds,puppy,planner,insulin,flea,sitter,dose`                                                       |
+| Keywords (100), UK          | `tablet,worming,flea,treatment,log,diary,health,care,records,schedule,vet,medicine,meds,puppy,insulin`                                                       |
+| Keywords (100), Australia   | `pill,tick,worm,log,diary,health,care,planner,journal,history,medicine,meds,puppy,kitten,family,dose`                                                        |
+| Countries                   | 147: everywhere except the EU (needs trader status under the Digital Services Act) and China mainland (needs a security assessment and an AI-content filing) |
+| Accessibility label         | Dark Interface only. Add VoiceOver and Larger Text after testing them on a device                                                                            |
+| Category                    | Primary: Lifestyle · Secondary: Productivity                                                                                                                 |
+| Age rating                  | 4+                                                                                                                                                           |
+| Support URL / Marketing URL | `https://doseberry.mdali.dev/support` / `https://doseberry.mdali.dev`                                                                                        |
+| Privacy policy URL          | `https://doseberry.mdali.dev/privacy`                                                                                                                        |
 
 Why not Medical as the second category: Doseberry gives no medical advice, and the category
 invites medical-app review questions. It doesn't affect search, only browsing.
