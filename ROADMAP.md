@@ -58,7 +58,7 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 - [x] App Store Connect: 147 countries (not the EU or China mainland), header image, US/UK/Australian listings and keywords (`docs/store-listing.md`)
 - [x] App Store Connect: review contact, notes and test account
 - [x] App Store Connect: Digital Services Act answered as “not a trader or not distributing in the EU”; the 27 EU countries are off
-- [ ] App Store Connect, owner only: identity document for the Legal Entity check (Business page)
+- [x] App Store Connect: identity check done, Free Apps Agreement active; China mainland questions answered “No”
 - [ ] Before adding the EU: declare trader status (public address, phone and email, plus a document), since a paid plan is planned
 
 #### Sign in with Apple and Google (was M14.5)
@@ -74,7 +74,7 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 ### M18 — Public release `[~]`
 
 - [ ] Play Store: internal → closed → open testing → production
-- [ ] App Store: TestFlight → App Review → release
+- [~] App Store: TestFlight → App Review → release (1.0.0, build 13, submitted December 22, 2026; manual release after approval)
 - [~] Store links on the website: iPhone (TestFlight public link) done; `SITE.playStoreUrl` waits for Google Play, then swap in the App Store link at release
 - [~] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes (`docs/release-process.md`; channels and update URL configured; publish a first update to `preview` to prove it works)
 
