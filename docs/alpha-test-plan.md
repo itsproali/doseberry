@@ -10,7 +10,7 @@ Note phone model, Android version and app version (Household → Settings, botto
 - [ ] Password under 8 characters is refused; duplicate email is refused.
 - [ ] Sign out → sign in again → same data.
 - [ ] Kill the app offline → reopen → still signed in, cached data shown.
-- [ ] _(Email on only)_ Settings → "Tap to verify" → "Send a new code" → enter code → "Verified".
+- [ ] _(Email on only)_ Sign up → no email arrives. Settings → "Tap to verify" → a code arrives → enter it → "Verified".
 - [ ] _(Email on only)_ Forgot password → code → new password → signed in; the other phone gets signed out.
 - [ ] _(Email off)_ Forgot password shows "Email isn't available yet" (known limitation).
 
@@ -89,7 +89,7 @@ Note phone model, Android version and app version (Household → Settings, botto
 
 - Archived pets and medications can't be restored in the app (the API supports it).
 - The setup guide only checks the first pet's first medication and ignores schedules.
-- Email verification is optional; the verify screen doesn't send a code on open.
+- Email verification is optional. Nothing is emailed at sign-up; the verify screen sends a code when it opens.
 - Any invite preview error, offline included, reads "Invite expired".
 - Membership changes don't sync live; a removed caregiver finds out on the next refresh.
 - No pet photos; no iOS build yet (M14).

@@ -1,6 +1,6 @@
-import { emailCodeSchema } from '@doseberry/shared';
+import { ACCOUNT_ERROR_CODES, emailCodeSchema } from '@doseberry/shared';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -12,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useSendVerification, useVerifyEmail } from '@/features/account/account-api';
 import { authErrorMessage } from '@/features/auth/auth-errors';
+import { ApiError } from '@/lib/api-client';
 import { useSession } from '@/features/auth/session-provider';
 
 export default function VerifyEmailScreen() {
@@ -20,6 +21,25 @@ export default function VerifyEmailScreen() {
   const resend = useSendVerification();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
+  const [sent, setSent] = useState(false);
+
+  // Nothing is emailed at sign-up, so ask for a code when the screen opens. The ref keeps it to one
+  // request even when effects run twice in development.
+  const requested = useRef(false);
+  const sendCode = resend.mutate;
+  useEffect(() => {
+    if (requested.current) return;
+    requested.current = true;
+    sendCode(undefined, {
+      onSuccess: () => setSent(true),
+      onError: (err) => {
+        // A code sent less than a minute ago is still valid: keep it.
+        if (err instanceof ApiError && err.code === ACCOUNT_ERROR_CODES.CODE_COOLDOWN)
+          setSent(true);
+        else setError(authErrorMessage(err));
+      },
+    });
+  }, [sendCode]);
 
   async function submit() {
     const parsed = emailCodeSchema.safeParse(code);
@@ -36,7 +56,7 @@ export default function VerifyEmailScreen() {
     <Screen underHeader>
       <Card style={styles.card}>
         <ThemedText type="label" themeColor="textSecondary">
-          Code sent to {user?.email}
+          {sent ? `Code sent to ${user?.email}` : `Sending a code to ${user?.email}…`}
         </ThemedText>
         <TextField
           label="6-digit code"
@@ -63,10 +83,13 @@ export default function VerifyEmailScreen() {
         />
         <Button
           variant="ghost"
-          title={resend.isSuccess ? 'New code sent' : 'Send a new code'}
+          title="Send a new code"
           loading={resend.isPending}
           onPress={() =>
-            resend.mutate(undefined, { onError: (err) => setError(authErrorMessage(err)) })
+            resend.mutate(undefined, {
+              onSuccess: () => setSent(true),
+              onError: (err) => setError(authErrorMessage(err)),
+            })
           }
         />
       </Card>
