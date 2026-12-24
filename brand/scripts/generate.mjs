@@ -176,6 +176,7 @@ function horizontal(markMode, textFill, tagFill) {
 }
 put('logo-horizontal.svg', horizontal('color', C.ink));
 put('logo-horizontal-white.svg', horizontal('color', C.white));
+put('logo-horizontal-white-solid.svg', horizontal('color-solid', C.white));
 put('logo-horizontal-ink.svg', horizontal(C.ink, C.ink));
 put('logo-horizontal-mono-white.svg', horizontal(C.white, C.white));
 put('logo-tagline.svg', horizontal('color', C.ink, C.muted));
@@ -258,6 +259,7 @@ const png = (svgStr, file, w, h = w) =>
 const pngs = [
   ['logo-horizontal.svg', 1600],
   ['logo-horizontal-white.svg', 1600],
+  ['logo-horizontal-white-solid.svg', 1600],
   ['logo-tagline.svg', 1600],
   ['logo-tagline-white.svg', 1600],
   ['logo-stacked.svg', 1000],

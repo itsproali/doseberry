@@ -13,16 +13,16 @@
   --amber-400: #ffc24d;
   --cyan-400: #5fe1ff;
 
-  --bg: #07050d;
-  --bg-2: #0d0916;
-  --surface: rgb(255 255 255 / 0.04);
-  --surface-strong: rgb(255 255 255 / 0.07);
-  --surface-2: rgb(255 255 255 / 0.06);
+  --bg: #171029;
+  --bg-2: #1f1636;
+  --surface: rgb(255 255 255 / 0.065);
+  --surface-strong: rgb(255 255 255 / 0.11);
+  --surface-2: rgb(255 255 255 / 0.09);
   --text: #f6f1fb;
-  --muted: #a9a0b8;
-  --faint: #6f6680;
-  --border: rgb(255 255 255 / 0.09);
-  --border-strong: rgb(255 255 255 / 0.16);
+  --muted: #c3bad3;
+  --faint: #968ca9;
+  --border: rgb(255 255 255 / 0.13);
+  --border-strong: rgb(255 255 255 / 0.22);
   --accent: var(--berry-400);
   --gradient: linear-gradient(135deg, #ff7aa6 0%, var(--berry-500) 45%, var(--violet-500) 100%);
   --gradient-text: linear-gradient(
@@ -36,7 +36,7 @@
 
   --radius: 24px;
   --radius-small: 14px;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 20px 60px -20px rgb(0 0 0 / 0.8);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 20px 60px -24px rgb(6 2 16 / 0.6);
   --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
   --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -64,10 +64,10 @@ html {
   background: var(--bg);
 }
 
+/* No background here: html paints it, and one on body would cover .backdrop (z-index -1). */
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -90,7 +90,7 @@ body {
   height: 60vmax;
   border-radius: 50%;
   filter: blur(90px);
-  opacity: 0.35;
+  opacity: 0.5;
   will-change: transform;
 }
 .backdrop .b1 {
@@ -109,7 +109,7 @@ body {
   background: radial-gradient(circle, #1fb5ff, transparent 65%);
   bottom: -35vmax;
   left: 20vmax;
-  opacity: 0.16;
+  opacity: 0.24;
   animation: drift-3 38s ease-in-out infinite alternate;
 }
 .backdrop .grid {
@@ -124,7 +124,7 @@ body {
 .backdrop .grain {
   position: absolute;
   inset: -50%;
-  opacity: 0.05;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @keyframes drift-1 {
@@ -330,16 +330,16 @@ code {
   padding: 0 0.6rem 0 1.1rem;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgb(13 9 22 / 0.55);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgb(38 27 66 / 0.35);
+  /* Unprefixed only: with a -webkit- twin the CSS minifier keeps just the twin, which Chrome ignores. */
+  backdrop-filter: blur(24px) saturate(170%);
   transition:
     background 0.3s,
     border-color 0.3s,
     box-shadow 0.3s;
 }
 .site-header[data-scrolled] .header-inner {
-  background: rgb(13 9 22 / 0.8);
+  background: rgb(38 27 66 / 0.5);
   border-color: var(--border-strong);
   box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.8);
 }
@@ -375,11 +375,8 @@ code {
 }
 .logo {
   display: block;
-  height: 36px;
+  height: 52px;
   width: auto;
-}
-.logo.light {
-  display: none;
 }
 
 .site-footer {
@@ -432,13 +429,12 @@ code {
 }
 .card {
   position: relative;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.02));
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.05));
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.75rem;
   box-shadow: var(--shadow);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   isolation: isolate;
 }
 /* Cursor spotlight on cards (pointer position set by the site script). */

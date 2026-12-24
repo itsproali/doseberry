@@ -90,7 +90,6 @@ const posts = (await getPosts()).slice(0, 3);
       </p>
       <div class="cta-row" data-reveal style="--i:3">
         <StoreButtons />
-        <a class="btn btn-ghost" href="#demo">See it in action</a>
       </div>
       <ul class="trust" data-reveal style="--i:4">
         <li>Free</li>
@@ -383,9 +382,9 @@ const posts = (await getPosts()).slice(0, 3);
   .hero-pets {
     position: absolute;
     z-index: 4;
-    left: max(-3rem, calc(50% - 24rem));
-    bottom: -2.5rem;
-    width: min(300px, 55%);
+    left: max(-7rem, calc(50% - 25rem));
+    bottom: -4.5rem;
+    width: min(230px, 42%);
     filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.6));
     animation: bob 5s ease-in-out infinite;
     pointer-events: none;
@@ -399,7 +398,7 @@ const posts = (await getPosts()).slice(0, 3);
     padding: 0.45rem 0.85rem 0.45rem 0.5rem;
     border-radius: 999px;
     border: 1px solid var(--border-strong);
-    background: rgb(20 14 32 / 0.75);
+    background: rgb(43 31 71 / 0.8);
     backdrop-filter: blur(12px);
     font-size: 0.82rem;
     font-weight: 600;
@@ -423,8 +422,8 @@ const posts = (await getPosts()).slice(0, 3);
       display: none;
     }
     .hero-pets {
-      left: 0;
-      bottom: -2.5rem;
+      left: -0.75rem;
+      bottom: -4.25rem;
     }
   }
 

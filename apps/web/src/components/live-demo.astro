@@ -7,6 +7,13 @@ const people = [
   { id: 'you', label: 'Your phone', initial: 'Y' },
   { id: 'sam', label: 'Sam’s phone', initial: 'S' },
 ];
+/** The app's tab bar, for looks only. 24×24 outline icons. */
+const tabs = [
+  { label: 'Today', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
+  { label: 'Pets', d: 'M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.5C19 15.6 12 20 12 20z' },
+  { label: 'History', d: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2' },
+  { label: 'Household', d: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6' },
+];
 ---
 
 <div class="demo" data-live-demo>
@@ -46,6 +53,14 @@ const people = [
             {person.label}
           </p>
           <ul class="doses" />
+          <div class="tabbar" aria-hidden="true">
+            {tabs.map((tab, t) => (
+              <span class:list={['tab', t === 0 && 'on']}>
+                <svg viewBox="0 0 24 24"><path d={tab.d} /></svg>
+                {tab.label}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     ))
@@ -175,17 +190,17 @@ const people = [
 
 <style>
   .demo {
-    --u: min(16px, 3.35vw);
+    --u: min(16px, calc((100vw - 2.5rem) / 29)); /* 29em wide: fits inside .wrap */
     position: relative;
     font-size: var(--u);
-    width: 30em;
-    height: 38em;
+    width: 29em;
+    height: 37em;
     margin-inline: auto;
   }
   .phone {
     position: absolute;
-    width: 17.5em;
-    height: 35.5em;
+    width: 16.5em;
+    height: 34.5em;
     border-radius: 2.8em;
     padding: 0.55em;
     background: linear-gradient(150deg, #3a3048, #120d1c 40%, #251c33);
@@ -212,10 +227,10 @@ const people = [
     height: 100%;
     border-radius: 2.3em;
     overflow: hidden;
-    padding: 2.6em 1.05em 1em;
+    padding: 2.8em 0.85em 1em;
     background:
       radial-gradient(120% 60% at 50% -10%, rgb(232 52 110 / 0.35), transparent 60%),
-      linear-gradient(180deg, #160f22, #0b0812);
+      linear-gradient(180deg, #231838, #171026);
     color: #f6f1fb;
     font-family: var(--font-body);
   }
@@ -313,8 +328,8 @@ const people = [
   .doses :global(.dose) {
     display: flex;
     align-items: center;
-    gap: 0.65em;
-    padding: 0.7em 0.7em;
+    gap: 0.55em;
+    padding: 0.8em 0.6em;
     border-radius: 1.05em;
     background: rgb(255 255 255 / 0.05);
     border: 1px solid rgb(255 255 255 / 0.07);
@@ -358,7 +373,9 @@ const people = [
     text-overflow: ellipsis;
   }
   .doses :global(.text small) {
-    font-size: 0.66em;
+    font-size: 0.64em;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
     color: #b6acc4;
   }
   .doses :global(.dose.given small) {
@@ -372,7 +389,7 @@ const people = [
     color: #fff;
     border: 0;
     border-radius: 999px;
-    padding: 0.55em 1em;
+    padding: 0.55em 0.8em;
     background: var(--gradient);
     cursor: pointer;
     box-shadow: 0 6px 18px -6px rgb(232 52 110 / 0.8);
@@ -411,6 +428,38 @@ const people = [
     70% {
       transform: scale(1.2);
     }
+  }
+  .tabbar {
+    position: absolute;
+    left: 0.7em;
+    right: 0.7em;
+    bottom: 0.7em;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 0.55em 0.3em;
+    border-radius: 1.6em;
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.09);
+  }
+  .tab {
+    display: grid;
+    justify-items: center;
+    gap: 0.25em;
+    font-size: 0.56em;
+    font-weight: 600;
+    color: #b6acc4;
+  }
+  .tab svg {
+    width: 2.1em;
+    height: 2.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tab.on {
+    color: var(--berry-300);
   }
   .toast {
     position: absolute;
@@ -460,7 +509,7 @@ const people = [
     position: absolute;
     left: 1em;
     right: 1em;
-    bottom: 1.2em;
+    bottom: 6.6em;
     padding: 0.8em;
     border-radius: 1em;
     text-align: center;

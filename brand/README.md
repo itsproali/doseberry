@@ -30,6 +30,7 @@ scripts flatten their output. `node feature-graphic.mjs ../..` writes the Play f
 | File                                 | Use                                                                        |
 | ------------------------------------ | -------------------------------------------------------------------------- |
 | `logo-horizontal(-white)`            | Default lockup: headers, website, docs. `-white` for dark backgrounds.     |
+| `logo-horizontal-white-solid`        | White name and a white paw (not a cut-out): the website header.            |
 | `logo-tagline(-white)`               | Horizontal lockup + "Pet medication reminders": store listing, decks.      |
 | `logo-stacked(-white)`               | Square spaces: splash art, social avatars, onboarding.                     |
 | `logo-horizontal-ink`, `-mono-white` | One-colour print, embossing, faxes, places that can't do gradients.        |
