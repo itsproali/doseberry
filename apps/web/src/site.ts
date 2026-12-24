@@ -33,8 +33,9 @@ export const SITE = {
    * Unset = no analytics and no cookie banner. Loads only after the visitor accepts.
    */
   gaMeasurementId: (import.meta.env.PUBLIC_GA_MEASUREMENT_ID as string | undefined) || null,
-  /** Date shown on the privacy policy and terms. Bump it when either changes. */
-  legalUpdated: '20 December 2026',
+  /** Dates shown on the privacy policy and the terms. Bump each one when its page changes. */
+  privacyUpdated: '20 December 2026',
+  termsUpdated: '24 December 2026',
 } as const;
 
 export const ALPHA_MAILTO = `mailto:${SITE.supportEmail}?subject=${encodeURIComponent('Doseberry alpha')}&body=${encodeURIComponent('Hi! I’d like to test Doseberry. My phone (Android or iPhone): \nThe Google account (Android) or Apple ID email (iPhone) I’d test with: ')}`;
