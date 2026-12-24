@@ -9,6 +9,8 @@ export async function getPosts(): Promise<Post[]> {
 }
 
 export const postUrl = (post: Post) => `/blog/${post.id}`;
+/** Cover picture, 1200 × 630. */
+export const postImage = (post: Post) => `/blog-images/${post.id}.jpg`;
 
 export function formatDate(date: Date): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });

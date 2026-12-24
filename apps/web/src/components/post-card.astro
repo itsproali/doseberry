@@ -1,6 +1,6 @@
 ---
 import { CATEGORIES } from '../content.config';
-import { formatDate, type Post, postUrl, readingMinutes } from '../lib/blog';
+import { formatDate, type Post, postImage, postUrl, readingMinutes } from '../lib/blog';
 
 interface Props {
   post: Post;
@@ -10,6 +10,7 @@ const { post, headingLevel: Heading = 'h2' } = Astro.props;
 ---
 
 <a class="card post-card" href={postUrl(post)}>
+  <img class="post-cover" src={postImage(post)} alt="" width="1200" height="630" loading="lazy" />
   <span class="eyebrow">{CATEGORIES[post.data.category]}</span>
   <Heading>{post.data.title}</Heading>
   <p class="muted">{post.data.description}</p>

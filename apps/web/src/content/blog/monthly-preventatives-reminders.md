@@ -4,6 +4,7 @@ description: 'Monthly preventatives are easy to forget because they’re rare. H
 pubDate: 2026-12-12
 category: medication-tips
 author: team
+imageAlt: 'Illustrated dog next to a calendar with one day marked by a pill'
 ---
 
 Daily medications become a habit. Monthly ones don’t. A preventative that’s due “sometime around

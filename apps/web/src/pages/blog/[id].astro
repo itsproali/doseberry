@@ -6,7 +6,7 @@ import NewsletterForm from '../../components/newsletter-form.astro';
 import PostCard from '../../components/post-card.astro';
 import { CATEGORIES } from '../../content.config';
 import Base from '../../layouts/base.astro';
-import { formatDate, getPosts, postUrl, readingMinutes } from '../../lib/blog';
+import { formatDate, getPosts, postImage, postUrl, readingMinutes } from '../../lib/blog';
 import { ALPHA_MAILTO, SITE } from '../../site';
 
 export const getStaticPaths = (async () => {
@@ -38,7 +38,7 @@ const structuredData = [
     author: { '@type': 'Organization', name: author.data.name, url: `${SITE.url}/blog/author/${author.id}` },
     publisher: { '@type': 'Organization', name: SITE.name, logo: `${SITE.url}/icon-512.png` },
     mainEntityOfPage: url,
-    image: `${SITE.url}/og.png`,
+    image: `${SITE.url}${postImage(post)}`,
   },
   {
     '@context': 'https://schema.org',
@@ -57,7 +57,12 @@ const structuredData = [
 ];
 ---
 
-<Base title={post.data.title} description={post.data.description} structuredData={structuredData}>
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={{ path: postImage(post), alt: post.data.imageAlt }}
+  structuredData={structuredData}
+>
   <article class="prose narrow">
     <p class="eyebrow">
       <a href={`/blog/category/${post.data.category}`}>{CATEGORIES[post.data.category]}</a>
@@ -75,6 +80,15 @@ const structuredData = [
       }
       <span>{readingMinutes(post)} min read</span>
     </p>
+
+    <img
+      class="post-cover"
+      src={postImage(post)}
+      alt={post.data.imageAlt}
+      width="1200"
+      height="630"
+      fetchpriority="high"
+    />
 
     <Content />
 

@@ -25,6 +25,9 @@ lifted part of each screen live in the script. Both stores reject PNGs with an a
 scripts flatten their output. `node feature-graphic.mjs ../..` writes the Play feature graphic
 (1024 × 500) and `node app-store-header.mjs ../..` the App Store header (3840 × 1646).
 
+`node blog-images.mjs ../..` draws the blog covers and in-post pictures (1200 × 630) into
+`apps/web/public/blog-images`. A new post needs a cover there named after its slug.
+
 ## Files
 
 | File                                 | Use                                                                        |

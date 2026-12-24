@@ -4,6 +4,7 @@ description: 'A simple system for families, partners and pet sitters to split me
 pubDate: 2026-12-17
 category: shared-care
 author: team
+imageAlt: 'Two illustrated people linked by a dotted line around their dog'
 ---
 
 “Did you give her the pill?” is one of the most common questions in a home with a pet on

@@ -12,11 +12,22 @@ interface Props {
   description?: string;
   /** Keep search engines out (e.g. the invite page). */
   noindex?: boolean;
+  /** Social preview, 1200 × 630. Default: the brand picture. */
+  image?: { path: string; alt: string };
   /** JSON-LD objects to embed. */
   structuredData?: Record<string, unknown>[];
 }
 
-const { title, description = SITE.description, noindex = false, structuredData = [] } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  noindex = false,
+  image = {
+    path: '/og.png',
+    alt: 'Doseberry pet medication reminder app with an illustrated dog and cat',
+  },
+  structuredData = [],
+} = Astro.props;
 // Google shows about 60 characters: long titles drop the brand suffix so the keywords stay visible.
 const fullTitle = !title
   ? `${SITE.name}: ${SITE.tagline}`
@@ -25,7 +36,7 @@ const fullTitle = !title
     : `${title} · ${SITE.name}`;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
 const canonical = new URL(path || '/', SITE.url).href;
-const ogImage = new URL('/og.png', SITE.url).href;
+const ogImage = new URL(image.path, SITE.url).href;
 const year = new Date().getFullYear();
 // iOS ships first; either store link turns the header button into "Get the app".
 const storeUrl = SITE.appStoreUrl ?? SITE.playStoreUrl;
@@ -43,7 +54,7 @@ const storeUrl = SITE.appStoreUrl ?? SITE.playStoreUrl;
       name="robots"
       content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
     />
-    <meta name="theme-color" content="#171029" />
+    <meta name="theme-color" content="#130d22" />
     <meta name="color-scheme" content="dark" />
     <script is:inline>
       // Turns on scroll-reveal styles only when JavaScript runs, so content never stays hidden.
@@ -64,10 +75,7 @@ const storeUrl = SITE.appStoreUrl ?? SITE.playStoreUrl;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Doseberry pet medication reminder app with an illustrated dog and cat"
-    />
+    <meta property="og:image:alt" content={image.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />

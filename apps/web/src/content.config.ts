@@ -33,6 +33,8 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     category: z.enum(Object.keys(CATEGORIES) as [Category, ...Category[]]),
     author: reference('authors'),
+    /** Describes the cover, public/blog-images/<slug>.jpg (made by brand/scripts/blog-images.mjs). */
+    imageAlt: z.string(),
     /** Drafts build locally (`astro dev`) but never in production. */
     draft: z.boolean().default(false),
   }),

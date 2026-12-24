@@ -4,6 +4,7 @@ description: 'Calm, practical ways to give your cat a pill or capsule, from trea
 pubDate: 2026-12-19
 category: medication-tips
 author: team
+imageAlt: 'Illustrated cat next to a food bowl, with a pill and a heart'
 ---
 
 Most cats are experts at refusing pills. The good news: with a little preparation, giving a pill
