@@ -24,7 +24,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 - Landing page live at `doseberry.mdali.dev` (Vercel; Google Analytics 4 with a consent banner once `PUBLIC_GA_MEASUREMENT_ID` is set)
 - Platform server live at `https://api.mdali.dev/v1/doseberry` (Render + Neon), email via Resend
-- iOS: build 13 (1.0.0) is in TestFlight for internal testers; the App Store listing is filled in as a draft
+- iOS: 1.0.0 (build 13) is live on the App Store since December 24, 2026; TestFlight public beta still open
 - Android: signing key and release builds on EAS, store listing and graphics ready; waiting for a Play Console account
 
 ---
@@ -74,8 +74,8 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 ### M18 — Public release `[~]`
 
 - [ ] Play Store: internal → closed → open testing → production
-- [~] App Store: TestFlight → App Review → release (1.0.0, build 13, submitted December 22, 2026; manual release after approval)
-- [~] Store links on the website: iPhone (TestFlight public link) done; `SITE.playStoreUrl` waits for Google Play, then swap in the App Store link at release
+- [x] App Store: TestFlight → App Review → release (1.0.0, build 13, released December 24, 2026)
+- [~] Store links on the website: iPhone (App Store) done; `SITE.playStoreUrl` waits for Google Play
 - [~] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes (`docs/release-process.md`; channels and update URL configured; publish a first update to `preview` to prove it works)
 
 ---

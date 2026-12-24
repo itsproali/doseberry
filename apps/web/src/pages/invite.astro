@@ -27,15 +27,15 @@ import { ALPHA_MAILTO, SITE } from '../site';
         <h2>Don’t have the app yet?</h2>
         <ol>
           <li>
-            Install Doseberry (in alpha):{' '}
+            Install Doseberry:{' '}
             {SITE.playStoreUrl && <a href={SITE.playStoreUrl}>Google Play</a>}
             {SITE.playStoreUrl && SITE.appStoreUrl && ' · '}
-            {SITE.appStoreUrl && <a href={SITE.appStoreUrl}>iPhone (TestFlight)</a>}
+            {SITE.appStoreUrl && <a href={SITE.appStoreUrl}>iPhone (App Store)</a>}
             {
               SITE.appStoreUrl && !SITE.playStoreUrl && (
                 <>
                   {' · '}
-                  <a href={ALPHA_MAILTO}>Android (email us to join)</a>
+                  <a href={ALPHA_MAILTO}>Android alpha (email us to join)</a>
                 </>
               )
             }

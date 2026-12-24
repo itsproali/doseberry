@@ -8,6 +8,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-24',
+    version: '1.0.0',
+    title: 'Doseberry is on the App Store',
+    items: [
+      'Download Doseberry for iPhone from the App Store. It’s free.',
+      'Android is still in alpha testing. Email us to join.',
+    ],
+  },
+  {
     date: '2026-12-19',
     title: 'Blog, help forms and a nudge to rate',
     items: [

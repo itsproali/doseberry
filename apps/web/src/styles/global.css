@@ -304,6 +304,17 @@ code {
   background: var(--surface-strong);
 }
 
+/* Apple's badge, unmodified: same height as .btn, no effects on the artwork itself. */
+.store-badge {
+  display: inline-flex;
+  border-radius: 9px;
+}
+.store-badge img {
+  display: block;
+  width: auto;
+  height: 52px;
+}
+
 /* Header: floating glass pill */
 .site-header {
   position: sticky;

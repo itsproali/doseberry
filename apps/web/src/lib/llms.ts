@@ -10,8 +10,8 @@ import { getPosts, postUrl } from './blog';
 const abs = (path: string) => new URL(path, SITE.url).href;
 
 const KEY_FACTS = [
-  'Platforms: iPhone and Android.',
-  'Price: free during the alpha, no ads.',
+  'Platforms: iPhone (on the App Store) and Android (alpha testing, join by email).',
+  'Price: free, no ads.',
   'Pets: dogs, cats, rabbits and any other pet; unlimited pets per household.',
   'Sharing: a household of up to six people (owner plus five caregivers) invited by link.',
   'Schedules: several times a day, chosen weekdays, or every N days (up to every 90 days); follows time zones and daylight saving.',

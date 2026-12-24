@@ -9,7 +9,7 @@ export const HOME_FAQS = [
   },
   {
     q: 'Is Doseberry free?',
-    a: 'Yes. Doseberry is free during the alpha on iPhone and Android, with no ads.',
+    a: 'Yes. Doseberry is free on iPhone and Android, with no ads.',
   },
   {
     q: 'Can my family, dog walker or pet sitter get the same reminders?',

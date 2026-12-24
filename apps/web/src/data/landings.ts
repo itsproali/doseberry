@@ -105,7 +105,7 @@ export const LANDINGS: Landing[] = [
       },
       {
         q: 'Is it free?',
-        a: 'Yes, Doseberry is free while it’s in alpha testing.',
+        a: 'Yes, Doseberry is free, with no ads.',
       },
     ],
     related: ['how-to-give-a-cat-a-pill', 'medication-log-before-vet-visit'],
@@ -194,7 +194,7 @@ export const LANDINGS: Landing[] = [
         ['Prevents double doses', 'Yes', 'Partly', 'No', 'Partly'],
         ['History for the vet', 'Yes, exportable', 'Until it’s thrown away', 'No', 'Hard to find'],
         ['Works offline', 'Yes', 'Yes', 'Yes', 'No'],
-        ['Cost', 'Free (alpha)', 'Free', 'Free', 'Free'],
+        ['Cost', 'Free', 'Free', 'Free', 'Free'],
       ],
     },
     faqs: [
