@@ -13,8 +13,8 @@
   --amber-400: #ffc24d;
   --cyan-400: #5fe1ff;
 
-  --bg: #171029;
-  --bg-2: #1f1636;
+  --bg: #130d22;
+  --bg-2: #1a122e;
   --surface: rgb(255 255 255 / 0.065);
   --surface-strong: rgb(255 255 255 / 0.11);
   --surface-2: rgb(255 255 255 / 0.09);
@@ -90,7 +90,7 @@ body {
   height: 60vmax;
   border-radius: 50%;
   filter: blur(90px);
-  opacity: 0.5;
+  opacity: 0.32;
   will-change: transform;
 }
 .backdrop .b1 {
@@ -109,7 +109,7 @@ body {
   background: radial-gradient(circle, #1fb5ff, transparent 65%);
   bottom: -35vmax;
   left: 20vmax;
-  opacity: 0.24;
+  opacity: 0.14;
   animation: drift-3 38s ease-in-out infinite alternate;
 }
 .backdrop .grid {
@@ -639,6 +639,22 @@ details[open] summary {
 .post-card:hover {
   transform: translateY(-4px);
   border-color: rgb(255 92 147 / 0.35);
+}
+.post-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-small);
+}
+.prose > .post-cover {
+  margin: 2rem 0;
+  border-radius: var(--radius);
+}
+/* Pictures inside a post. */
+.prose p > img {
+  display: block;
+  margin: 1.75rem 0;
+  border-radius: var(--radius-small);
 }
 .post-card .eyebrow {
   margin: 0;
