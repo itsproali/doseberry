@@ -144,9 +144,17 @@ it in a password manager, never in the repo.
 `apps/web/public/.well-known/assetlinks.json` lists the SHA-256 of every key that signs the app:
 
 - **EAS upload key** (signs preview APKs): in place.
-- **Play app signing key** (signs what Play installs): still to add as a second entry, then redeploy
-  the site. Until then invite links open the browser on Play installs. Find it in Play Console → Test and release → App
-  integrity → App signing → SHA-256.
+- **Play app signing key** (signs what Play installs): in place since 25 Dec 2026
+  (`B2:37:3A:…:61:2D`). Find it in Play Console → Test and release → App integrity → App signing
+  → SHA-256.
+
+Google sign-in needs one Android OAuth client per signing key, matched by SHA-1, in the
+`doseberry` Google Cloud project (Google Auth Platform → Clients):
+
+- **Doseberry Android (debug)**: development builds.
+- **Doseberry Android (EAS)**: the EAS upload key (SHA-1 `74:C0:63:…:93:88`), for preview APKs.
+- **Doseberry Android (Play)**: the Play app signing key (SHA-1 `6E:62:2A:…:D7:B7`), for Play
+  installs. Without it, Google sign-in fails with "Sign-in didn't work".
 
 Verify on a device: `adb shell pm get-app-links com.doseberry.app` should show
 `doseberry.mdali.dev: verified`. Re-verify: `adb shell pm verify-app-links --re-verify com.doseberry.app`.
