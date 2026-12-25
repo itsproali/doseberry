@@ -48,3 +48,8 @@ apps/mobile/android
 
 # Astro
 .astro/
+
+# Store builds downloaded from EAS
+apps/mobile/build/
+*.aab
+*.apk
