@@ -78,13 +78,33 @@ combines them), no competitor or brand names, no feature we don't have.
 
 ## Google Play
 
-| Field                   | Text                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| App name (30)           | `Doseberry: Pet Meds Reminder`                                                  |
-| Short description (80)  | `Pet medication reminder & tracker for dogs and cats. Share doses with family.` |
-| Category                | Lifestyle                                                                       |
-| Tags                    | Choose up to 5 from Google's list: the closest to pets, reminders and family    |
-| Contact email / website | `doseberry@mdali.dev` / `https://doseberry.mdali.dev`                           |
+| Field                   | Text                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| App name (30)           | `Doseberry: Pet Meds Tracker`                                                      |
+| Short description (80)  | `Pet medication reminder & dog and cat medicine tracker. Share doses with family.` |
+| Category                | Lifestyle                                                                          |
+| Tags                    | Calendar, House & home, Lifestyle, Productivity (Google's list has no pet tag)     |
+| Contact email / website | `doseberry@mdali.dev` / `https://doseberry.mdali.dev`                              |
+
+Play re-check, 25 Dec 2026 (AppGazers, Google Play US, popularity / difficulty):
+
+| Keyword                                                                 | Play pop / diff        | Where                          |
+| ----------------------------------------------------------------------- | ---------------------- | ------------------------------ |
+| pet medication tracker / reminder                                       | 100 / 36 · 38          | Short description, description |
+| pet medicine tracker · pet medicine app                                 | 100 / 32               | Short description, description |
+| dog medicine tracker                                                    | 100 / 29               | Short description              |
+| pet meds app · pet meds                                                 | 94 / 30 · 86/30        | Title                          |
+| pet reminder · pet reminder app                                         | 93 / 32 · 100/38       | Description                    |
+| pet care diary · pet records · cat medicine                             | 100/29 · 93/35 · 93/34 | Description                    |
+| pet meds reminder (the old title tail)                                  | 23 / 47                | Dropped: little demand         |
+| pet medication app, dog medication, family pet care, heartworm reminder | 38 / 28–34             | Low demand                     |
+
+The title carries the words Google weighs most (pet, meds, tracker); "Pet Medicine Tracker" would
+be 31 characters with the brand. The short description adds medication, reminder, medicine, dog
+and cat, so the main phrases are covered across the two fields. Four other small apps already end
+their names in "Pet Meds Reminder". "Pet tracker" (100 / 37) is mostly
+GPS-collar searches, so it is not a target. Not used: "pet
+feeding reminder" (86 / 32), because there is no feeding feature.
 
 Google indexes the full description, so Play has its own longer text. Apple doesn't, so the App
 Store text is shorter and written to convince.

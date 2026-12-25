@@ -1,4 +1,4 @@
-Doseberry is a pet medication reminder and tracker for households that share the care. Everyone gets the reminder on their own phone, anyone can tap Given, and everyone sees it. No more wondering whether someone already gave the pill, or finding out that nobody did.
+Doseberry is a pet medication tracker and reminder for households that share the care. Everyone gets the pet reminder on their own phone, anyone can tap Given, and everyone sees it. No more wondering whether someone already gave the pill, or finding out that nobody did.
 
 PET MEDICATION REMINDERS THAT FIT REAL LIFE
 • Set a pet medicine schedule for every day, chosen weekdays, or every few days, up to 12 times a day.
@@ -17,13 +17,13 @@ ONE PLACE FOR EVERY PET
 • Keep the strength, form and your vet’s instructions next to the reminder.
 • See today’s doses for all your pets at a glance: due, given, skipped or missed.
 
-A MEDICATION LOG YOU CAN TRUST
-• Every dose shows who logged it and when.
+A PET MEDS LOG YOU CAN TRUST
+• Every dose shows who logged it and when, like a pet care diary the whole household keeps together.
 • Missed doses are marked, and corrections are kept instead of overwritten.
-• Scroll back through the history when your vet asks how the treatment is going.
+• Scroll back through your pet’s medication records when your vet asks how the treatment is going.
 
 PEOPLE USE DOSEBERRY FOR
-• Daily dog medication and cat medication, from thyroid tablets to allergy chews
+• Dog medicine and cat medicine every day, from thyroid tablets to allergy chews
 • Heartworm, flea and tick prevention
 • Insulin and other twice-a-day schedules for pets with diabetes
 • Antibiotics and short courses after a vet visit
