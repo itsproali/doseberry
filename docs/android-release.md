@@ -153,8 +153,15 @@ Google sign-in needs one Android OAuth client per signing key, matched by SHA-1,
 
 - **Doseberry Android (debug)**: development builds.
 - **Doseberry Android (EAS)**: the EAS upload key (SHA-1 `74:C0:63:…:93:88`), for preview APKs.
-- **Doseberry Android (Play)**: the Play app signing key (SHA-1 `6E:62:2A:…:D7:B7`), for Play
-  installs. Without it, Google sign-in fails with "Sign-in didn't work".
+- **Doseberry Android (Play)**: the Play app signing key's hybrid certificate (SHA-1
+  `6E:62:2A:…:D7:B7`, the one Play Console shows), used by Play installs on Android 17+.
+- **Doseberry Android (Play, legacy)**: the same key's classic v3.0 certificate (SHA-1
+  `3E:4A:40:…:42:0B`; its SHA-256 `B2:37:3A:…` is the one Play Console shows), used by Play
+  installs on Android 16 and earlier. Play Console doesn't list this SHA-1: read it from an
+  installed APK with `apksigner verify --print-certs` (the "V3.0 Signer" line).
+
+Without the matching client, Google sign-in fails with "Sign-in didn't work" and logcat shows
+"This android application is not registered to use OAuth2.0".
 
 Verify on a device: `adb shell pm get-app-links com.doseberry.app` should show
 `doseberry.mdali.dev: verified`. Re-verify: `adb shell pm verify-app-links --re-verify com.doseberry.app`.
