@@ -19,6 +19,14 @@ export const SITE = {
    * by email instead of a store button.
    */
   playStoreUrl: null as string | null,
+  /**
+   * Google Play closed test, used while playStoreUrl is unset: the Google Group testers join, then
+   * the opt-in page. The store buttons open a popup with both steps.
+   */
+  playTesting: {
+    groupUrl: 'https://groups.google.com/g/doseberry-testers',
+    optInUrl: 'https://play.google.com/apps/testing/com.doseberry.app',
+  } as { groupUrl: string; optInUrl: string } | null,
   /** App Store listing. No country in the path, so Apple opens each visitor's own store. */
   appStoreUrl: 'https://apps.apple.com/app/doseberry-pet-medication/id6849749943' as string | null,
   /**

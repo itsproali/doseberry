@@ -5,6 +5,7 @@ import '@fontsource/sora/700.css';
 import '../styles/global.css';
 
 import AnalyticsConsent from '../components/analytics-consent.astro';
+import PlayTestingDialog from '../components/play-testing-dialog.astro';
 import { ALPHA_MAILTO, SITE } from '../site';
 
 interface Props {
@@ -145,6 +146,7 @@ const storeUrl = SITE.appStoreUrl ?? SITE.playStoreUrl;
       </div>
       <p class="wrap muted small">© {year} Doseberry</p>
     </footer>
+    <PlayTestingDialog />
     {!noindex && <AnalyticsConsent />}
     <script>
       import { initSite } from '../lib/site-motion';

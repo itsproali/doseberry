@@ -10,7 +10,7 @@ import { getPosts, postUrl } from './blog';
 const abs = (path: string) => new URL(path, SITE.url).href;
 
 const KEY_FACTS = [
-  'Platforms: iPhone (on the App Store) and Android (alpha testing, join by email).',
+  'Platforms: iPhone (on the App Store) and Android (Google Play closed test: join https://groups.google.com/g/doseberry-testers, then opt in at https://play.google.com/apps/testing/com.doseberry.app).',
   'Price: free, no ads.',
   'Pets: dogs, cats, rabbits and any other pet; unlimited pets per household.',
   'Sharing: a household of up to six people (owner plus five caregivers) invited by link.',

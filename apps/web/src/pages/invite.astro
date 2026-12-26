@@ -35,7 +35,13 @@ import { ALPHA_MAILTO, SITE } from '../site';
               SITE.appStoreUrl && !SITE.playStoreUrl && (
                 <>
                   {' · '}
-                  <a href={ALPHA_MAILTO}>Android alpha (email us to join)</a>
+                  {SITE.playTesting ? (
+                    <a href={SITE.playTesting.groupUrl} data-play-testing aria-haspopup="dialog">
+                      Android (closed test)
+                    </a>
+                  ) : (
+                    <a href={ALPHA_MAILTO}>Android alpha (email us to join)</a>
+                  )}
                 </>
               )
             }

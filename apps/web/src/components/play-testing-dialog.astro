@@ -1,0 +1,157 @@
+---
+import { SITE } from '../site';
+
+/*
+ * Google Play closed test: how to join, opened by any [data-play-testing] link (the store buttons).
+ * Those links point at the testers group, so without JavaScript step 1 still works.
+ */
+const testing = SITE.playTesting;
+---
+
+{
+  testing && (
+    <dialog id="play-testing" class="play-dialog card" aria-labelledby="play-testing-title">
+      <button class="play-close" type="button" aria-label="Close" data-close>
+        ×
+      </button>
+      <span class="eyebrow">Android · closed test</span>
+      <h2 id="play-testing-title">Get Doseberry on Android</h2>
+      <p class="muted">Not public on Google Play yet. Join the test in three steps.</p>
+      <ol class="play-steps">
+        <li>
+          <strong>Join the testers group</strong>
+          <span class="muted small">Use the Google account on your phone.</span>
+          <a class="btn btn-small" href={testing.groupUrl} target="_blank" rel="noopener">
+            Join group
+          </a>
+        </li>
+        <li>
+          <strong>Become a tester</strong>
+          <span class="muted small">Open the test page and tap Become a tester.</span>
+          <a class="btn btn-small btn-ghost" href={testing.optInUrl} target="_blank" rel="noopener">
+            Open test page
+          </a>
+        </li>
+        <li>
+          <strong>Install from Google Play</strong>
+          <span class="muted small">
+            Tap Download it on Google Play. It can take a few minutes to show up.
+          </span>
+        </li>
+      </ol>
+    </dialog>
+  )
+}
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#play-testing');
+  if (dialog) {
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-play-testing]')) {
+        event.preventDefault();
+        dialog.showModal();
+      } else if (target?.closest('[data-close]') || target === dialog) {
+        // A click on the dialog itself (not its content) is a click on the backdrop.
+        dialog.close();
+      }
+    });
+  }
+</script>
+
+<style>
+  /* .card sets position: relative; a modal dialog has to stay fixed to centre in the viewport. */
+  .play-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(440px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    margin: auto;
+    padding: 1.75rem;
+    color: var(--text);
+    background: linear-gradient(180deg, #241a3b, var(--bg-2));
+  }
+  /* The card's cursor spotlight bleeds 1px past the edge and would add scrollbars here. */
+  .play-dialog::before {
+    display: none;
+  }
+  .play-dialog::backdrop {
+    background: rgb(6 2 16 / 0.7);
+    backdrop-filter: blur(6px);
+  }
+  .play-dialog[open] {
+    animation: play-in 0.25s var(--ease-out);
+  }
+  @keyframes play-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .play-dialog[open] {
+      animation: none;
+    }
+  }
+  .play-dialog h2 {
+    margin: 0.5rem 0 0.35rem;
+    font-size: 1.4rem;
+  }
+  .play-dialog > p {
+    margin: 0 0 1.25rem;
+  }
+  .play-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .play-close:hover {
+    background: var(--surface-strong);
+    color: var(--text);
+  }
+  .play-steps {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .play-steps li {
+    position: relative;
+    display: grid;
+    gap: 0.3rem;
+    justify-items: start;
+    padding-left: 2.6rem;
+    counter-increment: step;
+  }
+  .play-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: -0.1rem;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: var(--gradient);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .play-steps .btn {
+    margin-top: 0.35rem;
+  }
+</style>

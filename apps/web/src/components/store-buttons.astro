@@ -2,9 +2,11 @@
 import { ALPHA_MAILTO, SITE } from '../site';
 
 /*
- * Apple's official badge for the App Store (its rules don't allow the logo in a custom button, or
- * changes to the badge). While Google Play has no listing, Android users join by email.
+ * The stores' official badges (their rules don't allow the logos in a custom button, or changes to
+ * the badges). While Google Play is a closed test, its badge opens the how-to-join popup
+ * (play-testing-dialog.astro); with no test either, Android users join by email.
  */
+const playHref = SITE.playStoreUrl ?? SITE.playTesting?.groupUrl ?? null;
 ---
 
 {
@@ -15,14 +17,19 @@ import { ALPHA_MAILTO, SITE } from '../site';
   )
 }
 {
-  SITE.playStoreUrl && (
-    <a class:list={['btn', SITE.appStoreUrl && 'btn-ghost']} href={SITE.playStoreUrl}>
-      Get it on Google Play
+  playHref && (
+    <a
+      class="store-badge"
+      href={playHref}
+      data-play-testing={!SITE.playStoreUrl || undefined}
+      aria-haspopup={!SITE.playStoreUrl ? 'dialog' : undefined}
+    >
+      <img src="/google-play-badge.svg" alt="Get it on Google Play" width="153" height="52" />
     </a>
   )
 }
 {
-  !SITE.playStoreUrl && (
+  !playHref && (
     <a class:list={['btn', SITE.appStoreUrl && 'btn-ghost']} href={ALPHA_MAILTO}>
       {SITE.appStoreUrl ? 'Join the Android alpha' : 'Join the alpha'}
     </a>
