@@ -2,7 +2,7 @@ import type { DoseItem } from '@doseberry/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { BrandGradient } from '@/components/brand-gradient';
 import { Button } from '@/components/button';
@@ -29,6 +29,7 @@ import { SyncStatus } from '@/features/sync/sync-status';
 import { useTheme } from '@/hooks/use-theme';
 import { deviceTimeZone } from '@/lib/format-date';
 import { errorMessage } from '@/lib/form-errors';
+import { enterUp } from '@/lib/motion';
 
 function greeting(date = new Date()) {
   const h = date.getHours();
@@ -160,7 +161,7 @@ export default function TodayScreen() {
           tintColor={theme.primary}
         />
       }>
-      <Animated.View entering={FadeInDown.duration(450)}>
+      <Animated.View entering={enterUp(0, 450)}>
         <BrandGradient style={styles.hero}>
           <View style={styles.heroText}>
             <ThemedText type="label" style={styles.heroMuted}>
@@ -211,7 +212,7 @@ export default function TodayScreen() {
           <ReminderStatusCard />
         </>
       ) : (
-        <Animated.View entering={FadeInDown.delay(120).duration(450)}>
+        <Animated.View entering={enterUp(120, 450)}>
           <Card style={styles.setup}>
             <Illustration name="petPals" width={250} style={styles.setupArt} />
             <ThemedText type="headline">Set up your first reminder</ThemedText>
@@ -243,7 +244,7 @@ export default function TodayScreen() {
 function DoseSection({ title, doses, now }: { title: string; doses: DoseItem[]; now: Date }) {
   if (doses.length === 0) return null;
   return (
-    <Animated.View entering={FadeInDown.duration(400)} style={styles.section}>
+    <Animated.View entering={enterUp()} style={styles.section}>
       <ThemedText type="headline">{title}</ThemedText>
       {doses.map((dose) => (
         <DoseRow key={dose.key} dose={dose} now={now} />

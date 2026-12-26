@@ -2,7 +2,7 @@ import { describeMedicationDose, type Schedule } from '@doseberry/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { BrandGradient } from '@/components/brand-gradient';
 import { Button } from '@/components/button';
@@ -25,6 +25,7 @@ import { useDeleteSchedule } from '@/features/schedules/schedules-api';
 import { useTheme } from '@/hooks/use-theme';
 import { deviceTimeZone, formatDateOnly } from '@/lib/format-date';
 import { errorMessage } from '@/lib/form-errors';
+import { enterUp } from '@/lib/motion';
 
 export default function MedicationScreen() {
   const theme = useTheme();
@@ -80,7 +81,7 @@ export default function MedicationScreen() {
         }}
       />
       <Screen underHeader>
-        <Animated.View entering={FadeInDown.duration(400)}>
+        <Animated.View entering={enterUp()}>
           <BrandGradient style={styles.hero}>
             <View style={styles.heroIcon}>
               <Icon name="pill" size={36} tintColor="#FFFFFF" />
@@ -94,7 +95,7 @@ export default function MedicationScreen() {
           </BrandGradient>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(80).duration(400)} style={styles.section}>
+        <Animated.View entering={enterUp(80)} style={styles.section}>
           <Card>
             <View style={styles.row}>
               <Icon name="instructions" size={18} color="primary" />
@@ -113,7 +114,7 @@ export default function MedicationScreen() {
           <VetLabelNote />
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(140).duration(400)} style={styles.section}>
+        <Animated.View entering={enterUp(140)} style={styles.section}>
           <View style={styles.sectionHeader}>
             <ThemedText type="headline" style={styles.fill}>
               Reminder times

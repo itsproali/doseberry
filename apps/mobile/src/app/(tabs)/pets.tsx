@@ -1,7 +1,7 @@
 import { describeAge, SPECIES_LABELS } from '@doseberry/shared';
 import { router } from 'expo-router';
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -17,6 +17,7 @@ import { PetAvatar } from '@/features/pets/pet-avatar';
 import { usePets } from '@/features/pets/pets-api';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/form-errors';
+import { enterUp } from '@/lib/motion';
 
 const addPet = () => router.push('/pet/new');
 
@@ -68,7 +69,7 @@ export default function PetsScreen() {
       ) : (
         <View style={styles.list}>
           {list.map((pet, i) => (
-            <Animated.View key={pet.id} entering={FadeInDown.delay(i * 60).duration(380)}>
+            <Animated.View key={pet.id} entering={enterUp(i * 60, 380)}>
               <Card
                 accessibilityLabel={`${pet.name}, ${SPECIES_LABELS[pet.species]}`}
                 onPress={() => router.push({ pathname: '/pet/[petId]', params: { petId: pet.id } })}

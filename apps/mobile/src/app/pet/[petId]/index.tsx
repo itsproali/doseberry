@@ -2,7 +2,7 @@ import { describeAge, SPECIES_LABELS } from '@doseberry/shared';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { BrandGradient } from '@/components/brand-gradient';
 import { Button } from '@/components/button';
@@ -22,6 +22,7 @@ import { PetAvatar } from '@/features/pets/pet-avatar';
 import { useArchivePet, usePet } from '@/features/pets/pets-api';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/form-errors';
+import { enterUp } from '@/lib/motion';
 
 export default function PetScreen() {
   const theme = useTheme();
@@ -74,7 +75,7 @@ export default function PetScreen() {
         }}
       />
       <Screen underHeader>
-        <Animated.View entering={FadeInDown.duration(400)}>
+        <Animated.View entering={enterUp()}>
           <BrandGradient style={styles.hero}>
             <View style={styles.avatarRing}>
               <PetAvatar species={pet.species} size={104} />
@@ -92,7 +93,7 @@ export default function PetScreen() {
         </Animated.View>
 
         {pet.notes ? (
-          <Animated.View entering={FadeInDown.delay(140).duration(400)}>
+          <Animated.View entering={enterUp(140)}>
             <Card>
               <View style={styles.row}>
                 <Icon name="notes" size={18} color="textSecondary" />
@@ -105,7 +106,7 @@ export default function PetScreen() {
           </Animated.View>
         ) : null}
 
-        <Animated.View entering={FadeInDown.delay(200).duration(400)} style={styles.section}>
+        <Animated.View entering={enterUp(200)} style={styles.section}>
           <View style={styles.sectionHeader}>
             <ThemedText type="headline" style={styles.fill}>
               Medications
@@ -142,7 +143,7 @@ export default function PetScreen() {
         </Animated.View>
 
         {recent.length > 0 ? (
-          <Animated.View entering={FadeInDown.delay(260).duration(400)} style={styles.section}>
+          <Animated.View entering={enterUp(260)} style={styles.section}>
             <View style={styles.sectionHeader}>
               <ThemedText type="headline" style={styles.fill}>
                 Recent doses

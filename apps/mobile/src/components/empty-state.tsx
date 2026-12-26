@@ -1,11 +1,12 @@
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
 import type { ArtName } from '@/components/illustrations/art';
 import { Illustration } from '@/components/illustrations/illustration';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { enterUp } from '@/lib/motion';
 
 type EmptyStateProps = {
   art: ArtName;
@@ -17,7 +18,7 @@ type EmptyStateProps = {
 
 export function EmptyState({ art, title, body, actionLabel, onAction }: EmptyStateProps) {
   return (
-    <Animated.View entering={FadeInDown.duration(500)} style={styles.container}>
+    <Animated.View entering={enterUp(0, 500)} style={styles.container}>
       <Illustration name={art} width={280} />
       <View style={styles.text}>
         <ThemedText type="title" style={styles.center}>

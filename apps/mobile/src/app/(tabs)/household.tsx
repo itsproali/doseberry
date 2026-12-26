@@ -8,7 +8,7 @@ import {
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { BrandGradient } from '@/components/brand-gradient';
 import { Button } from '@/components/button';
@@ -33,6 +33,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { formatShortDate } from '@/lib/format-date';
 import { config } from '@/lib/config';
 import { apiFieldErrors, errorMessage } from '@/lib/form-errors';
+import { enterUp } from '@/lib/motion';
 
 const ROLE_LABEL = { OWNER: 'Owner', CAREGIVER: 'Caregiver' } as const;
 
@@ -64,7 +65,7 @@ export default function HouseholdScreen() {
           progressBackgroundColor={theme.surface}
         />
       }>
-      <Animated.View entering={FadeInDown.duration(400)}>
+      <Animated.View entering={enterUp()}>
         <BrandGradient style={styles.hero}>
           <View style={styles.heroTop}>
             <View style={styles.heroIcon}>
@@ -104,7 +105,7 @@ export default function HouseholdScreen() {
       <ThemedText type="label" themeColor="textSecondary" style={styles.section}>
         Members
       </ThemedText>
-      <Animated.View entering={FadeInDown.delay(80).duration(400)}>
+      <Animated.View entering={enterUp(80)}>
         <Card style={styles.members}>
           {detail.isPending ? (
             <ActivityIndicator color={theme.primary} style={styles.loading} />
@@ -136,7 +137,7 @@ export default function HouseholdScreen() {
       </Animated.View>
 
       {isOwner ? (
-        <Animated.View entering={FadeInDown.delay(140).duration(400)} style={styles.inviteBlock}>
+        <Animated.View entering={enterUp(140)} style={styles.inviteBlock}>
           <View style={styles.renameRow}>
             <Button
               variant="tonal"

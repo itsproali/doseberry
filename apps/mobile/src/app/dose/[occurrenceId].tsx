@@ -9,7 +9,7 @@ import {
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
@@ -30,6 +30,7 @@ import { dismissDose, useQueuedFor } from '@/features/sync/dose-queue';
 import { useTheme } from '@/hooks/use-theme';
 import { ApiError } from '@/lib/api-client';
 import { errorMessage } from '@/lib/form-errors';
+import { enterUp } from '@/lib/motion';
 
 const LABEL: Record<DoseStatus, string> = { GIVEN: 'Given', SKIPPED: 'Skipped' };
 
@@ -144,7 +145,7 @@ export default function DoseScreen() {
     <>
       <Stack.Screen options={{ title: dose.petName }} />
       <Screen underHeader>
-        <Animated.View entering={FadeInDown.duration(400)}>
+        <Animated.View entering={enterUp()}>
           <Card style={styles.hero}>
             <View style={styles.row}>
               <PetAvatar species={dose.petSpecies} size={56} />
