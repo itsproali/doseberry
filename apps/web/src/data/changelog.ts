@@ -8,6 +8,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-26',
+    version: '1.0.1',
+    title: 'Undo, and a tap you can feel',
+    items: [
+      'Tapped Given or Skip by mistake? Undo it from Today for a few seconds after.',
+      'A light buzz confirms Given and Skip.',
+      'Marking a dose no longer flickers, and Android screens open faster.',
+    ],
+  },
+  {
     date: '2026-12-24',
     version: '1.0.0',
     title: 'Doseberry is on the App Store',

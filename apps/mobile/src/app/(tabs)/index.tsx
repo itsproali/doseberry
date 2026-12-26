@@ -30,6 +30,7 @@ import { SyncStatus } from '@/features/sync/sync-status';
 import { useTheme } from '@/hooks/use-theme';
 import { deviceTimeZone } from '@/lib/format-date';
 import { errorMessage } from '@/lib/form-errors';
+import { haptics } from '@/lib/haptics';
 import { enterUp } from '@/lib/motion';
 
 // "Good night" is a goodbye, so late-night opens keep saying "Good evening".
@@ -118,7 +119,10 @@ export default function TodayScreen() {
     setUndo({
       id: entry.id,
       message: entry.status === 'GIVEN' ? 'Marked given' : 'Skipped',
-      onUndo: () => void undoDose(entry.id),
+      onUndo: () => {
+        haptics.undone();
+        void undoDose(entry.id);
+      },
     });
   }, []);
 

@@ -14,6 +14,7 @@ import { PetAvatar } from '@/features/pets/pet-avatar';
 import { dismissDose, type QueuedDose, useQueuedFor } from '@/features/sync/dose-queue';
 
 import { noteDoseForReview } from '@/features/review/review-prompt';
+import { haptics } from '@/lib/haptics';
 
 import { effectiveStatus, useSubmitDose } from './doses-api';
 import { describeActor, describeDoseTime } from './format';
@@ -42,6 +43,8 @@ export function DoseRow({
   const time = describeDoseTime(dose);
 
   const mark = (s: DoseStatus) => {
+    if (s === 'GIVEN') haptics.given();
+    else haptics.skipped();
     void submit(
       {
         kind: 'record',

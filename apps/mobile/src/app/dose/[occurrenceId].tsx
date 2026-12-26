@@ -30,6 +30,7 @@ import { dismissDose, useQueuedFor } from '@/features/sync/dose-queue';
 import { useTheme } from '@/hooks/use-theme';
 import { ApiError } from '@/lib/api-client';
 import { errorMessage } from '@/lib/form-errors';
+import { haptics } from '@/lib/haptics';
 import { enterUp } from '@/lib/motion';
 
 const LABEL: Record<DoseStatus, string> = { GIVEN: 'Given', SKIPPED: 'Skipped' };
@@ -116,6 +117,8 @@ export default function DoseScreen() {
   });
 
   const report = (next: DoseStatus) => {
+    if (next === 'GIVEN') haptics.given();
+    else haptics.skipped();
     setNotice(null);
     const text = note.trim() || undefined;
     void submit(
