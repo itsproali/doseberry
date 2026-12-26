@@ -31,9 +31,10 @@ import { deviceTimeZone } from '@/lib/format-date';
 import { errorMessage } from '@/lib/form-errors';
 import { enterUp } from '@/lib/motion';
 
+// "Good night" is a goodbye, so late-night opens keep saying "Good evening".
 function greeting(date = new Date()) {
   const h = date.getHours();
-  if (h < 5) return 'Good night';
+  if (h < 5) return 'Good evening';
   if (h < 12) return 'Good morning';
   if (h < 18) return 'Good afternoon';
   return 'Good evening';
