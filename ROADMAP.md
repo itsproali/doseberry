@@ -25,7 +25,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - Landing page live at `doseberry.mdali.dev` (Vercel; Google Analytics 4 with a consent banner once `PUBLIC_GA_MEASUREMENT_ID` is set)
 - Platform server live at `https://api.mdali.dev/v1/doseberry` (Render + Neon), email via Resend
 - iOS: 1.0.0 (build 13) is live on the App Store since December 24, 2026; TestFlight public beta still open
-- Android: signing key and release builds on EAS, store listing and graphics ready; waiting for a Play Console account
+- Android: Play app live in closed testing (build 3, 10 of the 12 testers needed so far)
+- First OTA update (dose blink, Android navigation, greeting) published to `preview` and `production` on December 26, 2026
 
 ---
 
@@ -46,7 +47,7 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 #### Android (was M13)
 
 - [x] `eas init`, EAS-managed keystore, first production build (AAB) and preview build (APK)
-- [ ] Play Console account and app, internal testing track, first manual AAB upload
+- [x] Play Console account and app, internal testing track, first manual AAB upload
 - [ ] Test on real devices across Android versions and timezones (`docs/alpha-test-plan.md`)
 
 #### iOS (was M14)
@@ -73,10 +74,10 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 ### M18 — Public release `[~]`
 
-- [ ] Play Store: internal → closed → open testing → production
+- [~] Play Store: internal → closed → open testing → production (closed test running; needs 12 testers for 14 days)
 - [x] App Store: TestFlight → App Review → release (1.0.0, build 13, released December 24, 2026)
 - [~] Store links on the website: iPhone (App Store) done; `SITE.playStoreUrl` waits for Google Play
-- [~] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes (`docs/release-process.md`; channels and update URL configured; publish a first update to `preview` to prove it works)
+- [~] Release process: versioning, changelog page, EAS Update channel per build profile for JS-only fixes (`docs/release-process.md`; channels and update URL configured; first update published to `preview` and `production`)
 
 ---
 

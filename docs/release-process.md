@@ -41,9 +41,14 @@ The update URL is already in `app.json` (`updates.url`).
 
 Only for changes to JS/TS and assets, with no native change:
 
+`eas update` does not read the `env` blocks in `eas.json`: the bundle gets its `EXPO_PUBLIC_*`
+values from the EAS environment of the same name. `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL`
+are set there for `preview` and `production` (since 1.0.0's first update); without them the app
+would call `localhost`. Pass `--environment` to match the channel:
+
 ```bash
-eas update --channel preview --message "Fix: …"      # try it on preview builds first
-eas update --channel production --message "Fix: …"
+eas update --channel preview --environment preview --message "Fix: …"      # try it on preview builds first
+eas update --channel production --environment production --message "Fix: …"
 ```
 
 Roll back with `eas update:republish` (pick the previous update) or `eas update:roll-back-to-embedded`.
