@@ -1,4 +1,3 @@
-import * as Application from 'expo-application';
 import { router } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
@@ -19,6 +18,7 @@ import {
 import { useSession } from '@/features/auth/session-provider';
 import { useReminders } from '@/features/reminders/reminders-provider';
 import { useTheme } from '@/hooks/use-theme';
+import { appVersionLabel } from '@/lib/app-version';
 import { config } from '@/lib/config';
 import { errorMessage } from '@/lib/form-errors';
 import { telemetryAvailable, useTelemetrySharing } from '@/lib/telemetry/telemetry';
@@ -128,7 +128,7 @@ export default function SettingsScreen() {
         onPress={() => router.push('/account/delete')}
       />
       <ThemedText type="caption" themeColor="textTertiary" style={styles.center}>
-        Doseberry {Application.nativeApplicationVersion ?? ''}
+        Doseberry {appVersionLabel()}
       </ThemedText>
     </Screen>
   );

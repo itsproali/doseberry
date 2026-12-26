@@ -1,6 +1,6 @@
 import type { DoseItem } from '@doseberry/shared';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -17,6 +17,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Glows, Radius, Spacing, type ThemeColor } from '@/constants/theme';
 import { DoseRow } from '@/features/doses/dose-row';
+import { type Undo, UndoBar } from '@/features/doses/undo-bar';
 import { effectiveStatus, useDosesWindow } from '@/features/doses/doses-api';
 import { describeDoseTime, deviceDayWindow, useNow } from '@/features/doses/format';
 import { useActiveHousehold } from '@/features/households/active-household';
@@ -24,7 +25,7 @@ import { useMedications } from '@/features/medications/medications-api';
 import { usePets } from '@/features/pets/pets-api';
 import { ReminderStatusCard } from '@/features/reminders/reminder-status-card';
 import { useReminders } from '@/features/reminders/reminders-provider';
-import { type QueuedDose, useDoseQueue } from '@/features/sync/dose-queue';
+import { type QueuedDose, undoDose, useDoseQueue } from '@/features/sync/dose-queue';
 import { SyncStatus } from '@/features/sync/sync-status';
 import { useTheme } from '@/hooks/use-theme';
 import { deviceTimeZone } from '@/lib/format-date';
@@ -110,6 +111,17 @@ export default function TodayScreen() {
   const sections = useMemo(() => sortDoses(doses.data ?? [], queue, now), [doses.data, queue, now]);
   const total = doses.data?.length ?? 0;
 
+  // The last Given/Skip tapped here, while it can still be taken back.
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const closeUndo = useCallback(() => setUndo(null), []);
+  const onMarked = useCallback((entry: QueuedDose) => {
+    setUndo({
+      id: entry.id,
+      message: entry.status === 'GIVEN' ? 'Marked given' : 'Skipped',
+      onUndo: () => void undoDose(entry.id),
+    });
+  }, []);
+
   const pets = usePets(household?.id);
   const firstPet = pets.data?.[0];
   const medications = useMedications(firstPet?.id);
@@ -147,114 +159,133 @@ export default function TodayScreen() {
   ];
 
   return (
-    <Screen
-      eyebrow={
-        <View style={styles.eyebrow}>
-          <Logo size={28} />
-          <SyncStatus />
-        </View>
-      }
-      refreshControl={
-        <RefreshControl
-          refreshing={doses.isRefetching}
-          onRefresh={() => void doses.refetch()}
-          colors={[theme.primary]}
-          tintColor={theme.primary}
-        />
-      }>
-      <Animated.View entering={enterUp(0, 450)}>
-        <BrandGradient style={styles.hero}>
-          <View style={styles.heroText}>
-            <ThemedText type="label" style={styles.heroMuted}>
-              {todayLabel(now)}
-            </ThemedText>
-            <ThemedText
-              type="title"
-              style={styles.heroTitle}
-              numberOfLines={1}
-              adjustsFontSizeToFit>
-              {greeting(now)}
-            </ThemedText>
-            <View style={styles.heroChip}>
-              <Icon name="sparkle" size={14} tintColor="#FFFFFF" />
-              <ThemedText type="caption" style={styles.heroChipText}>
-                {heroMessage(doses.data, sections)}
-              </ThemedText>
-            </View>
+    <View style={styles.fill}>
+      <Screen
+        eyebrow={
+          <View style={styles.eyebrow}>
+            <Logo size={28} />
+            <SyncStatus />
           </View>
-          <ProgressRing done={sections.done.length} total={total} size={104} onBrand />
-        </BrandGradient>
-      </Animated.View>
-
-      {doses.error ? (
-        <View style={styles.section}>
-          <FormError message={errorMessage(doses.error)} />
-          <Button
-            variant="outline"
-            size="sm"
-            title="Try again"
-            onPress={() => void doses.refetch()}
+        }
+        refreshControl={
+          <RefreshControl
+            refreshing={doses.isRefetching}
+            onRefresh={() => void doses.refetch()}
+            colors={[theme.primary]}
+            tintColor={theme.primary}
           />
-        </View>
-      ) : null}
-
-      <DoseSection title="Needs attention" doses={sections.attention} now={now} />
-      <DoseSection title="Later today" doses={sections.later} now={now} />
-      <DoseSection title="Done" doses={sections.done} now={now} />
-
-      {setupDone ? (
-        <>
-          {doses.data && total === 0 ? (
-            <Card style={styles.quiet}>
-              <Icon name="checkCircle" size={28} color="success" />
-              <ThemedText type="bodyStrong">Nothing due today</ThemedText>
-            </Card>
-          ) : null}
-          <ReminderStatusCard />
-        </>
-      ) : (
-        <Animated.View entering={enterUp(120, 450)}>
-          <Card style={styles.setup}>
-            <Illustration name="petPals" width={250} style={styles.setupArt} />
-            <ThemedText type="headline">Set up your first reminder</ThemedText>
-            <View style={styles.steps}>
-              {STEPS.map((step, i) => (
-                <ListItem
-                  key={step.title}
-                  title={`${i + 1}. ${step.title}`}
-                  subtitle={subtitles[i] ?? step.body}
-                  onPress={actions[i]}
-                  trailing={
-                    done[i] ? <Icon name="checkCircle" size={24} color="success" /> : undefined
-                  }
-                  leading={
-                    <View style={[styles.stepIcon, { backgroundColor: theme[step.soft] }]}>
-                      <Icon name={step.icon} size={22} color={step.tint} />
-                    </View>
-                  }
-                />
-              ))}
+        }>
+        <Animated.View entering={enterUp(0, 450)}>
+          <BrandGradient style={styles.hero}>
+            <View style={styles.heroText}>
+              <ThemedText type="label" style={styles.heroMuted}>
+                {todayLabel(now)}
+              </ThemedText>
+              <ThemedText
+                type="title"
+                style={styles.heroTitle}
+                numberOfLines={1}
+                adjustsFontSizeToFit>
+                {greeting(now)}
+              </ThemedText>
+              <View style={styles.heroChip}>
+                <Icon name="sparkle" size={14} tintColor="#FFFFFF" />
+                <ThemedText type="caption" style={styles.heroChipText}>
+                  {heroMessage(doses.data, sections)}
+                </ThemedText>
+              </View>
             </View>
-          </Card>
+            <ProgressRing done={sections.done.length} total={total} size={104} onBrand />
+          </BrandGradient>
         </Animated.View>
-      )}
-    </Screen>
+
+        {doses.error ? (
+          <View style={styles.section}>
+            <FormError message={errorMessage(doses.error)} />
+            <Button
+              variant="outline"
+              size="sm"
+              title="Try again"
+              onPress={() => void doses.refetch()}
+            />
+          </View>
+        ) : null}
+
+        <DoseSection
+          title="Needs attention"
+          doses={sections.attention}
+          now={now}
+          onMarked={onMarked}
+        />
+        <DoseSection title="Later today" doses={sections.later} now={now} onMarked={onMarked} />
+        <DoseSection title="Done" doses={sections.done} now={now} onMarked={onMarked} />
+
+        {setupDone ? (
+          <>
+            {doses.data && total === 0 ? (
+              <Card style={styles.quiet}>
+                <Icon name="checkCircle" size={28} color="success" />
+                <ThemedText type="bodyStrong">Nothing due today</ThemedText>
+              </Card>
+            ) : null}
+            <ReminderStatusCard />
+          </>
+        ) : (
+          <Animated.View entering={enterUp(120, 450)}>
+            <Card style={styles.setup}>
+              <Illustration name="petPals" width={250} style={styles.setupArt} />
+              <ThemedText type="headline">Set up your first reminder</ThemedText>
+              <View style={styles.steps}>
+                {STEPS.map((step, i) => (
+                  <ListItem
+                    key={step.title}
+                    title={`${i + 1}. ${step.title}`}
+                    subtitle={subtitles[i] ?? step.body}
+                    onPress={actions[i]}
+                    trailing={
+                      done[i] ? <Icon name="checkCircle" size={24} color="success" /> : undefined
+                    }
+                    leading={
+                      <View style={[styles.stepIcon, { backgroundColor: theme[step.soft] }]}>
+                        <Icon name={step.icon} size={22} color={step.tint} />
+                      </View>
+                    }
+                  />
+                ))}
+              </View>
+            </Card>
+          </Animated.View>
+        )}
+      </Screen>
+      <UndoBar undo={undo} onClose={closeUndo} />
+    </View>
   );
 }
 
-function DoseSection({ title, doses, now }: { title: string; doses: DoseItem[]; now: Date }) {
+function DoseSection({
+  title,
+  doses,
+  now,
+  onMarked,
+}: {
+  title: string;
+  doses: DoseItem[];
+  now: Date;
+  onMarked: (entry: QueuedDose) => void;
+}) {
   if (doses.length === 0) return null;
   return (
     <Animated.View entering={enterUp()} style={styles.section}>
       <ThemedText type="headline">{title}</ThemedText>
       {doses.map((dose) => (
-        <DoseRow key={dose.key} dose={dose} now={now} />
+        <DoseRow key={dose.key} dose={dose} now={now} onMarked={onMarked} />
       ))}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   hero: {
     borderRadius: Radius.xl,
     padding: Spacing.four - 4,

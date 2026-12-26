@@ -52,7 +52,9 @@ export function useSubmitDose() {
   return (
     request: QueuedDose['request'],
     dose: Pick<DoseItem, 'key' | 'medicationName' | 'petName'>,
-  ) => enqueueDose(request, dose.key, `${dose.medicationName} · ${dose.petName}`, role);
+    /** Hold it for the Undo window before sending. */
+    undoable = false,
+  ) => enqueueDose(request, dose.key, `${dose.medicationName} · ${dose.petName}`, role, undoable);
 }
 
 /** What to show for a dose, counting a report still waiting on this phone. */

@@ -30,6 +30,8 @@ export type QueuedDose = {
     | { kind: 'correct'; eventId: string; body: CorrectDoseEventInput };
   /** pending: waiting to send. failed: the server refused it; shown until dismissed. */
   state: 'pending' | 'failed';
+  /** Not sent before this instant, so it can still be undone (Today's Undo). */
+  holdUntil?: string;
   error?: string;
 };
 
@@ -38,7 +40,12 @@ type Send = <T>(
   options: { method: 'POST'; body: unknown; idempotencyKey: string },
 ) => Promise<T>;
 
+/** How long a report from Today waits before it's sent: the Undo window. */
+export const UNDO_MS = 5_000;
+
 let entries: QueuedDose[] = [];
+/** The entry being sent right now; it can no longer be undone. */
+let sendingId: string | null = null;
 const listeners = new Set<() => void>();
 let loaded: Promise<void> | null = null;
 
@@ -90,6 +97,8 @@ export async function enqueueDose(
   label: string,
   /** Only for analytics: who logged it, by role. */
   role?: 'OWNER' | 'CAREGIVER',
+  /** Hold it for the Undo window before sending. */
+  undoable = false,
 ): Promise<QueuedDose> {
   const entry: QueuedDose = {
     id: randomUUID(),
@@ -99,6 +108,7 @@ export async function enqueueDose(
     queuedAt: new Date().toISOString(),
     request,
     state: 'pending',
+    holdUntil: undoable ? new Date(Date.now() + UNDO_MS).toISOString() : undefined,
   };
   emit([...entries, entry]);
   analytics.track('dose_status_recorded', {
@@ -109,6 +119,27 @@ export async function enqueueDose(
   // If the encrypted store is unavailable the entry still lives in memory and is sent.
   await save(entry).catch(() => {});
   return entry;
+}
+
+const isHeld = (e: QueuedDose, now = Date.now()) => !!e.holdUntil && Date.parse(e.holdUntil) > now;
+
+/**
+ * Takes back a report still in its Undo window. False when it's too late: it's being sent or
+ * already gone, and the server only takes corrections from then on.
+ */
+export async function undoDose(id: string): Promise<boolean> {
+  const entry = entries.find((e) => e.id === id);
+  if (!entry || entry.state !== 'pending' || id === sendingId || !isHeld(entry)) return false;
+  await remove(id);
+  return true;
+}
+
+/** The earliest instant a held report may be sent, if any is waiting. */
+export function nextHoldEnd(queue: QueuedDose[]): number | null {
+  const ends = queue
+    .filter((e) => e.state === 'pending' && isHeld(e))
+    .map((e) => Date.parse(e.holdUntil as string));
+  return ends.length ? Math.min(...ends) : null;
 }
 
 export async function dismissDose(id: string) {
@@ -153,7 +184,12 @@ export function flushQueue(
     await loadQueue();
     let sent = 0;
     for (const entry of entries.filter((e) => e.state === 'pending')) {
+      // Undone or dismissed since this loop started.
+      if (!entries.some((e) => e.id === entry.id && e.state === 'pending')) continue;
+      // Still undoable: stop here, so reports keep the order they were made in.
+      if (isHeld(entry)) break;
       const { request } = entry;
+      sendingId = entry.id;
       try {
         const event =
           request.kind === 'record'
@@ -176,6 +212,8 @@ export function flushQueue(
         const failed: QueuedDose = { ...entry, state: 'failed', error: refusal(err) };
         emit(entries.map((e) => (e.id === entry.id ? failed : e)));
         await save(failed).catch(() => {});
+      } finally {
+        sendingId = null;
       }
     }
     if (sent > 0) analytics.track('dose_event_sync_succeeded', { count: sent });

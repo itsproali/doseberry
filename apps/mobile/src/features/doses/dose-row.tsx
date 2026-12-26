@@ -11,7 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/features/auth/session-provider';
 import { PetAvatar } from '@/features/pets/pet-avatar';
-import { dismissDose, useQueuedFor } from '@/features/sync/dose-queue';
+import { dismissDose, type QueuedDose, useQueuedFor } from '@/features/sync/dose-queue';
 
 import { noteDoseForReview } from '@/features/review/review-prompt';
 
@@ -21,8 +21,19 @@ import { describeActor, describeDoseTime } from './format';
 /** Words for statuses that need action, shown in the subtitle so colour is never the only cue. */
 const ATTENTION = { due: 'Due now', overdue: 'Overdue' } as const;
 
-/** A dose on Today: who, what, when, and one big tap for Given (Skip beside it). */
-export function DoseRow({ dose, now }: { dose: DoseItem; now: Date }) {
+/**
+ * A dose on Today: who, what, when, and one big tap for Given (Skip beside it). With `onMarked`
+ * the report is held for the Undo window and handed back, so the screen can offer Undo.
+ */
+export function DoseRow({
+  dose,
+  now,
+  onMarked,
+}: {
+  dose: DoseItem;
+  now: Date;
+  onMarked?: (entry: QueuedDose) => void;
+}) {
   const { user } = useSession();
   const submit = useSubmitDose();
   const queued = useQueuedFor(dose.key);
@@ -37,7 +48,8 @@ export function DoseRow({ dose, now }: { dose: DoseItem; now: Date }) {
         body: { scheduleId: dose.scheduleId, scheduledForUtc: dose.scheduledForUtc, status: s },
       },
       dose,
-    );
+      !!onMarked,
+    ).then((entry) => onMarked?.(entry));
     void noteDoseForReview(s);
   };
 

@@ -13,7 +13,14 @@ import { ApiError } from '@/lib/api-client';
 import { clearQueryCache } from '@/lib/query-client';
 import { secureKv, wipeSecureDb } from '@/lib/secure-db';
 
-import { flushQueue, loadQueue, type QueuedDose, resetQueue, useDoseQueue } from './dose-queue';
+import {
+  flushQueue,
+  loadQueue,
+  nextHoldEnd,
+  type QueuedDose,
+  resetQueue,
+  useDoseQueue,
+} from './dose-queue';
 import { markSynced, resetSyncHealth } from './sync-health';
 
 const POLL_MS = 60_000;
@@ -84,6 +91,14 @@ export function SyncProvider({ children }: PropsWithChildren) {
     const id = setInterval(() => void flush(), RETRY_MS);
     return () => clearInterval(id);
   }, [signedIn, online, pending, flush]);
+
+  // A report held for Undo goes out as soon as its window ends, not at the next 30 s retry.
+  const holdEnd = nextHoldEnd(queue);
+  useEffect(() => {
+    if (!signedIn || !online || holdEnd === null) return;
+    const id = setTimeout(() => void flush(), Math.max(0, holdEnd - Date.now()) + 50);
+    return () => clearTimeout(id);
+  }, [signedIn, online, holdEnd, flush]);
 
   const cursor = useRef<{ householdId: string; value: string | null } | null>(null);
 
