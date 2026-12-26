@@ -23,7 +23,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 ## Status today
 
 - Landing page live at `doseberry.mdali.dev` (Vercel; Google Analytics 4 with a consent banner once `PUBLIC_GA_MEASUREMENT_ID` is set)
-- Platform server live at `https://api.mdali.dev/v1/doseberry` (Render + Neon), email via Resend
+- Platform server live at `https://api.mdali.dev/v1/doseberry` (Heroku + Neon; Render is a suspended standby), email via Resend
 - iOS: 1.0.0 (build 13) is live on the App Store since December 24, 2026; TestFlight public beta still open
 - Android: Play app live in closed testing (build 3, 10 of the 12 testers needed so far)
 - First OTA update (dose blink, Android navigation, greeting) published to `preview` and `production` on December 26, 2026
@@ -39,7 +39,7 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 #### Website (was M12.5, M16)
 
-- [~] SHA-256 fingerprints in `apps/web/public/.well-known/assetlinks.json`: EAS upload key in; add the Play app signing key once the Play app exists
+- [x] SHA-256 fingerprints in `apps/web/public/.well-known/assetlinks.json`: EAS upload key and Play app signing key (live file checked December 26, 2026)
 - [x] Web Analytics on the website (Google Analytics 4 after cookie consent); `DOSEBERRY_WEB_URL` on the platform server
 - [x] Search Console verified, sitemap submitted
 - [ ] Bing Webmaster Tools (import from Search Console) and a Core Web Vitals check after ~28 days of traffic: `docs/android-release.md` §1
@@ -64,8 +64,8 @@ Console account needs a closed test (12 testers, 14 days) before production, so 
 
 #### Sign in with Apple and Google (was M14.5)
 
-- [~] Google Cloud: consent screen + web and iOS OAuth clients, ids in EAS env and Render; Android client for the Play signing key waits for the Play app
-- [~] Apple: relay-email sender registered, key created; confirm `DOSEBERRY_APPLE_KEY_ID` and `DOSEBERRY_APPLE_PRIVATE_KEY` are set on Render (revoke on account deletion)
+- [x] Google Cloud: consent screen + web, iOS and Android OAuth clients (EAS key, Play signing key and its legacy SHA-1), ids in EAS env and Heroku
+- [x] Apple: relay-email sender registered, key created; `DOSEBERRY_APPLE_*` set on Heroku (revoke on account deletion)
 
 #### Store listings (was M15)
 
