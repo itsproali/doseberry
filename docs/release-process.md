@@ -29,10 +29,20 @@ The update URL is already in `app.json` (`updates.url`).
 2. `pnpm format && pnpm lint && pnpm typecheck && pnpm test`, then commit and tag: `git tag v1.1.0`.
 3. Build and submit:
    ```bash
-   eas build --profile production --platform all --auto-submit
+   eas build --profile production --platform all --non-interactive --no-wait
    ```
-   Android goes to the internal track (`submit.production.android.track`); promote it in Play
-   Console. iOS goes to TestFlight; submit it for review in App Store Connect.
+   Don't add `--auto-submit` without credentials for it: in non-interactive mode it fails after
+   the builds were already queued, and a retry queues a second pair (cancel the extras with
+   `eas build:cancel`).
+   - iOS: once the build finishes, send it to App Store Connect. `eas submit` takes the API key
+     only from a submit profile (`ascApiKeyPath`, `ascApiKeyIssuerId`, `ascApiKeyId`), not from
+     the `EXPO_ASC_*` values in `apps/mobile/.env.local`, so add a local profile with them for the
+     run and don't commit it: `eas submit -p ios --id <build id> --profile <that profile>
+--non-interactive`. `--what-to-test` needs an Enterprise plan; leave it out. Then submit the
+     version for review in App Store Connect.
+   - Android: there is no Google service account key for `eas submit`, so download the AAB from
+     the build page and upload it in Play Console to the track the testers are on (closed
+     testing, "Alpha", during the closed test).
 4. Update the store text (`apps/mobile/store.config.json`, `apps/mobile/store/play/`) if a feature
    changed; see [`store-listing.md`](store-listing.md).
 5. Push `main` so the website's changelog goes live.
