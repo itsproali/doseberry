@@ -14,6 +14,7 @@ import { enqueueDose, type QueuedDose } from '@/features/sync/dose-queue';
 
 export const doseKeys = {
   all: ['doses'] as const,
+  windows: ['doses', 'window'] as const,
   window: (householdId: string, from: string, to: string) =>
     ['doses', 'window', householdId, from, to] as const,
   detail: (key: string) => ['doses', 'detail', key] as const,

@@ -1,4 +1,4 @@
-import type { SyncChanges } from '@doseberry/shared';
+import type { DoseDetail, DoseEvent, DoseItem, SyncChanges } from '@doseberry/shared';
 import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useNetworkState } from 'expo-network';
 import { type PropsWithChildren, useCallback, useEffect, useRef } from 'react';
@@ -13,7 +13,7 @@ import { ApiError } from '@/lib/api-client';
 import { clearQueryCache } from '@/lib/query-client';
 import { secureKv, wipeSecureDb } from '@/lib/secure-db';
 
-import { flushQueue, loadQueue, resetQueue, useDoseQueue } from './dose-queue';
+import { flushQueue, loadQueue, type QueuedDose, resetQueue, useDoseQueue } from './dose-queue';
 import { markSynced, resetSyncHealth } from './sync-health';
 
 const POLL_MS = 60_000;
@@ -46,14 +46,36 @@ export function SyncProvider({ children }: PropsWithChildren) {
     if (status === 'signedIn') void loadQueue();
   }, [status]);
 
+  // A sent report becomes the cached dose's event before it leaves the queue. Otherwise the
+  // dose shows as not reported until the refetch lands, and Today blinks: given, due, given.
+  const applySent = useCallback(
+    async (entry: QueuedDose, event: DoseEvent) => {
+      // A refetch that started before the server had this event would bring the old state back.
+      await client.cancelQueries({ queryKey: doseKeys.all });
+      client.setQueriesData<DoseItem[]>({ queryKey: doseKeys.windows }, (items) =>
+        items?.map((d) => (d.key === entry.occurrenceKey ? { ...d, event } : d)),
+      );
+      client.setQueryData<DoseDetail>(doseKeys.detail(entry.occurrenceKey), (d) =>
+        d
+          ? {
+              ...d,
+              event,
+              history: d.history.some((e) => e.id === event.id) ? d.history : [...d.history, event],
+            }
+          : d,
+      );
+    },
+    [client],
+  );
+
   const flush = useCallback(async () => {
     if (!signedIn) return;
-    const { sent } = await flushQueue(authRequest);
+    const { sent } = await flushQueue(authRequest, applySent);
     if (sent > 0) {
       markSynced();
       await client.invalidateQueries({ queryKey: doseKeys.all });
     }
-  }, [signedIn, authRequest, client]);
+  }, [signedIn, authRequest, client, applySent]);
 
   // New report, reconnect or sign-in: try now; while anything waits, retry every 30 s.
   useEffect(() => {

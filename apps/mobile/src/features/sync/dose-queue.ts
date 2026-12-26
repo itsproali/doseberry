@@ -142,28 +142,32 @@ let flushing: Promise<{ sent: number }> | null = null;
 
 /**
  * Sends pending entries in the order they were made. Stops at the first network failure
- * (still offline); refused entries are marked failed and kept visible.
+ * (still offline); refused entries are marked failed and kept visible. `onSent` runs before a
+ * sent entry leaves the queue, so the screen can show the server's event without a gap.
  */
-export function flushQueue(send: Send): Promise<{ sent: number }> {
+export function flushQueue(
+  send: Send,
+  onSent?: (entry: QueuedDose, event: DoseEvent) => Promise<void> | void,
+): Promise<{ sent: number }> {
   flushing ??= (async () => {
     await loadQueue();
     let sent = 0;
     for (const entry of entries.filter((e) => e.state === 'pending')) {
       const { request } = entry;
       try {
-        if (request.kind === 'record') {
-          await send('/dose-events', {
-            method: 'POST',
-            body: request.body,
-            idempotencyKey: entry.id,
-          });
-        } else {
-          await send(`/dose-events/${request.eventId}/corrections`, {
-            method: 'POST',
-            body: request.body,
-            idempotencyKey: entry.id,
-          });
-        }
+        const event =
+          request.kind === 'record'
+            ? await send<DoseEvent>('/dose-events', {
+                method: 'POST',
+                body: request.body,
+                idempotencyKey: entry.id,
+              })
+            : await send<DoseEvent>(`/dose-events/${request.eventId}/corrections`, {
+                method: 'POST',
+                body: request.body,
+                idempotencyKey: entry.id,
+              });
+        await onSent?.(entry, event);
         await remove(entry.id);
         sent += 1;
       } catch (err) {
